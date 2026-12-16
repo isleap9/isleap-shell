@@ -1,0 +1,329 @@
+import QtQuick
+import qs.components
+import qs.config
+import qs.services
+
+// Wallpaper picker grid shown inside the launcher. Cards are decoded at
+// thumbnail size only, navigate in 2D with the arrow keys and show a 4-color
+// Matugen palette preview for the hovered/selected image.
+Item {
+    id: root
+
+    property bool active: false
+    property string query: ""
+    property int selectedIndex: 0
+
+    signal activated
+
+    readonly property int columns: Math.max(1, Config.launcher.wallpapers.columns || 4)
+    readonly property int visibleRows: Math.max(1, Config.launcher.wallpapers.rows || 2)
+    readonly property real gap: 12
+    readonly property real aspectRatio: root.parseAspect(Config.launcher.wallpapers.aspect)
+    readonly property real cardWidth: Math.max(1, (width - root.gap * (root.columns - 1)) / root.columns)
+    readonly property real cardHeight: Math.max(1, root.cardWidth / root.aspectRatio)
+    readonly property real itemHeight: root.cardHeight + 6 + 20
+    readonly property real cellWidth: root.cardWidth + root.gap
+    readonly property real cellHeight: root.itemHeight + root.gap
+
+    readonly property var items: {
+        const source = Wallpapers.images ?? [];
+        return root.buildItems(source, root.query);
+    }
+    implicitWidth: 0
+    implicitHeight: root.cellHeight * root.visibleRows
+
+    onActiveChanged: {
+        if (active) {
+            root.selectedIndex = 0;
+            Qt.callLater(() => flick.positionViewAtBeginning());
+            root.updatePreview();
+        }
+    }
+
+    onQueryChanged: {
+        root.selectedIndex = 0;
+        Qt.callLater(() => flick.positionViewAtBeginning());
+    }
+
+    onItemsChanged: {
+        if (root.selectedIndex >= root.items.length)
+            root.selectedIndex = Math.max(0, root.items.length - 1);
+        if (root.selectedIndex < 0)
+            root.selectedIndex = 0;
+        root.updatePreview();
+    }
+
+    onSelectedIndexChanged: {
+        if (flick.count > 0)
+            flick.positionViewAtIndex(Math.min(root.selectedIndex, flick.count - 1), GridView.Contain);
+        root.updatePreview();
+    }
+
+    function parseAspect(value: string): real {
+        const parts = String(value || "16:10").split(":");
+        const a = parseFloat(parts[0]);
+        const b = parseFloat(parts[1]);
+        return a > 0 && b > 0 ? a / b : 1.6;
+    }
+
+    function buildItems(source, query): var {
+        const list = [{
+            kind: "random",
+            key: "random",
+            path: "",
+            name: "Random",
+            url: ""
+        }];
+        const needle = String(query || "").trim().toLowerCase();
+        for (const path of source) {
+            const name = Wallpapers.baseName(path);
+            if (needle.length > 0 && name.toLowerCase().indexOf(needle) === -1)
+                continue;
+            list.push({
+                kind: "image",
+                key: path,
+                path: path,
+                name: name,
+                url: Wallpapers.urlFor(path)
+            });
+        }
+        return list;
+    }
+
+    function reset(): void {
+        root.selectedIndex = 0;
+        flick.contentY = 0;
+        root.updatePreview();
+    }
+
+    function updatePreview(): void {
+        if (!root.active) {
+            Wallpapers.requestPalette("");
+            return;
+        }
+        const item = root.items[root.selectedIndex];
+        if (!item || item.kind !== "image" || !Config.launcher.wallpapers.showPalettePreview) {
+            Wallpapers.requestPalette("");
+            return;
+        }
+        Wallpapers.requestPalette(item.path);
+    }
+
+    function move(dx: int, dy: int): void {
+        const count = root.items.length;
+        if (count === 0)
+            return;
+        const col = root.selectedIndex % root.columns;
+        const row = Math.floor(root.selectedIndex / root.columns);
+        const maxRow = Math.floor((count - 1) / root.columns);
+        const nextRow = Math.max(0, Math.min(maxRow, row + dy));
+        const nextCol = Math.max(0, Math.min(root.columns - 1, col + dx));
+        let next = nextRow * root.columns + nextCol;
+        if (next >= count)
+            next = count - 1;
+        if (next < 0)
+            next = 0;
+        root.selectedIndex = next;
+    }
+
+    function activateIndex(index: int): bool {
+        const item = root.items[index];
+        if (!item)
+            return false;
+        if (item.kind === "random") {
+            if (Wallpapers.images.length === 0)
+                return false;
+            Wallpapers.applyRandom();
+        } else {
+            Wallpapers.apply(item.path);
+        }
+        root.activated();
+        return true;
+    }
+
+    function activateSelected(): bool {
+        return root.activateIndex(root.selectedIndex);
+    }
+
+    GridView {
+        id: flick
+
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: root.width + root.gap
+        visible: Wallpapers.images.length > 0
+        clip: true
+        model: root.items
+        cellWidth: root.cellWidth
+        cellHeight: root.cellHeight
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.VerticalFlick
+        interactive: contentHeight > height
+        cacheBuffer: 240
+        keyNavigationEnabled: false
+
+        delegate: Item {
+            id: cell
+
+            required property var modelData
+            required property int index
+
+            readonly property bool selected: root.selectedIndex === index
+            readonly property bool isRandom: modelData.kind === "random"
+            readonly property bool showPalette: selected && !isRandom
+                && Config.launcher.wallpapers.showPalettePreview
+                && Wallpapers.previewPath === modelData.path
+                && Wallpapers.previewColors.length === 4
+
+            width: root.cardWidth
+            height: root.itemHeight
+
+            StyledRect {
+                id: card
+
+                width: parent.width
+                height: root.cardHeight
+                radius: 20
+                color: Colors.surface_container_high
+                border.width: cell.selected ? 2 : 0
+                border.color: Colors.primary
+                clip: true
+
+                Behavior on border.width {
+                    NumberAnimation {
+                        duration: Appearance.anim.hover
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Appearance.anim.standardCurve
+                    }
+                }
+
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: cell.selected ? 2 : 0
+                    visible: !cell.isRandom
+                    source: cell.isRandom ? "" : cell.modelData.url
+                    asynchronous: true
+                    sourceSize: Qt.size(480, 300)
+                    fillMode: Image.PreserveAspectCrop
+                    cache: false
+                    smooth: true
+                }
+
+                Column {
+                    anchors.centerIn: parent
+                    visible: cell.isRandom
+                    spacing: 6
+
+                    StyledRect {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 52
+                        height: 52
+                        radius: 26
+                        color: Colors.primary_container
+
+                        MaterialIcon {
+                            anchors.centerIn: parent
+                            icon: "shuffle"
+                            size: 26
+                            color: Colors.on_primary_container
+                        }
+                    }
+                }
+
+                Row {
+                    id: paletteStrip
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 8
+                    visible: opacity > 0
+                    opacity: cell.showPalette ? 1 : 0
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Appearance.anim.hover
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Appearance.anim.standardCurve
+                        }
+                    }
+
+                    Repeater {
+                        model: cell.showPalette ? Wallpapers.previewColors : []
+
+                        Rectangle {
+                            required property string modelData
+                            required property int index
+
+                            width: paletteStrip.width / 4
+                            height: paletteStrip.height
+                            color: modelData
+                        }
+                    }
+                }
+
+                StyledRect {
+                    visible: cell.selected
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.topMargin: 8
+                    anchors.rightMargin: 8
+                    width: 26
+                    height: 26
+                    radius: 13
+                    color: Colors.primary
+
+                    MaterialIcon {
+                        anchors.centerIn: parent
+                        icon: "check"
+                        size: 16
+                        color: Colors.on_primary
+                    }
+                }
+
+                StateLayer {
+                    radius: 20
+                    hovered: mouse.containsMouse
+                    pressed: mouse.pressed
+                }
+
+                MouseArea {
+                    id: mouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: root.selectedIndex = cell.index
+                    onClicked: root.activateIndex(cell.index)
+                }
+            }
+
+            Text {
+                y: card.height + 6
+                width: parent.width
+                height: 20
+                text: cell.isRandom ? "Random" : cell.modelData.name
+                color: Colors.on_surface_variant
+                font.family: Appearance.fonts.ui
+                font.pixelSize: 13
+                font.weight: cell.selected ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                elide: Text.ElideMiddle
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+    }
+
+    Text {
+        anchors.centerIn: parent
+        width: parent.width - 40
+        visible: Wallpapers.images.length === 0
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        text: Wallpapers.listing
+            ? "Scanning wallpaper folder…"
+            : "No wallpapers in\n" + Wallpapers.folder
+        color: Colors.on_surface_variant
+        font.family: Appearance.fonts.ui
+        font.pixelSize: Appearance.fonts.body
+    }
+}

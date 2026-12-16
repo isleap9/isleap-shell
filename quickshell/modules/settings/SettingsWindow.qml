@@ -163,6 +163,8 @@ FloatingWindow {
                             return monitorsComp;
                         case "drawers":
                             return drawersComp;
+                        case "dashboard":
+                            return dashboardComp;
                         case "launcher":
                             return launcherComp;
                         case "notifications":
@@ -201,6 +203,7 @@ FloatingWindow {
     Component { id: barComp; BarPage {} }
     Component { id: monitorsComp; MonitorsPage {} }
     Component { id: drawersComp; DrawersPage {} }
+    Component { id: dashboardComp; DashboardPage {} }
     Component { id: launcherComp; LauncherPage {} }
     Component { id: notificationsComp; NotificationsPage {} }
     Component { id: wallpaperComp; WallpaperPage {} }

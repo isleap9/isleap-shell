@@ -35,7 +35,7 @@ Item {
     readonly property int trayItemCount: SystemTray.items ? SystemTray.items.values.length : 0
 
     readonly property var enabledModules: {
-        const known = ["launcher", "workspaces", "activeWindow", "spacer", "tray", "status", "clock", "power"];
+        const known = ["launcher", "workspaces", "activeWindow", "spacer", "tray", "resources", "status", "clock", "power"];
         const disabled = Config.bar.disabled ?? [];
         const configured = Config.bar.modules ?? [];
         const list = configured.filter(name => known.includes(name) && !disabled.includes(name));
@@ -48,6 +48,16 @@ Item {
                 list.push("tray");
             else
                 list.splice(statusIndex, 0, "tray");
+        }
+
+        // Optional compact resource rings are controlled by the dashboard
+        // settings (off by default) and sit before the status capsule.
+        if (Config.dashboard.resources.barModule && !disabled.includes("resources") && !list.includes("resources")) {
+            const statusIndex = list.indexOf("status");
+            if (statusIndex === -1)
+                list.push("resources");
+            else
+                list.splice(statusIndex, 0, "resources");
         }
         return list.filter(name => name !== "tray" || root.trayItemCount > 0);
     }
@@ -167,6 +177,8 @@ Item {
                                     return spacerComp;
                                 case "tray":
                                     return trayComp;
+                                case "resources":
+                                    return resourcesComp;
                                 case "status":
                                     return statusComp;
                                 case "clock":
@@ -224,6 +236,13 @@ Item {
             screen: root.screen
             vertical: root.vertical
             edge: root.edge
+        }
+    }
+
+    Component {
+        id: resourcesComp
+        Resources {
+            vertical: root.vertical
         }
     }
 

@@ -128,7 +128,20 @@ Singleton {
         return ni === n.length ? Math.max(1, score - hi) : -1;
     }
 
+    function wallpaperPrefix(query: string): var {
+        if (query.startsWith(":w") && (query.length === 2 || /\s/.test(query.charAt(2))))
+            return query.slice(2).trimStart();
+        const lower = query.toLowerCase();
+        if (lower === "wall" || lower.startsWith("wall "))
+            return query.slice(4).trimStart();
+        return null;
+    }
+
     function prefixInfo(query: string): var {
+        const wallpaperRest = root.wallpaperPrefix(query);
+        if (wallpaperRest !== null)
+            return { mode: "wallpaper", rest: wallpaperRest };
+
         const prefixes = Config.launcher.prefixes;
         const checks = [
             { mode: "actions", prefix: prefixes.actions ?? ">" },

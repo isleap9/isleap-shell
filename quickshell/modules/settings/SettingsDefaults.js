@@ -40,7 +40,33 @@ var drawers = {
 var launcher = {
     maxResults: 4,
     showChips: true,
-    prefixes: { actions: ">", calc: "=", emoji: ":" }
+    prefixes: { actions: ">", calc: "=", emoji: ":" },
+    wallpapers: {
+        dir: "~/Pictures/walls",
+        columns: 4,
+        rows: 2,
+        aspect: "16:10",
+        showPalettePreview: true
+    }
+};
+
+var dashboard = {
+    enabled: true,
+    openOnHover: true,
+    weather: {
+        enabled: true,
+        city: "",
+        lat: null,
+        lon: null,
+        unit: "metric",
+        refreshMin: 30
+    },
+    resources: {
+        intervalMs: 2000,
+        show: ["cpu", "gpu", "ram"],
+        sparklines: true,
+        barModule: false
+    }
 };
 
 var notifications = {

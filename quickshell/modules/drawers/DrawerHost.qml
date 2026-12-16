@@ -51,13 +51,23 @@ Item {
     readonly property real cutoutHeight: Math.max(0, cutoutBottom - cutoutY)
 
     // ---- Launcher: bottom edge, centered, partial width --------------------
-    readonly property real launcherFullWidth: Config.drawers.launcherWidth
+    // Width follows the launcher content so switching to the wallpaper grid
+    // grows the drawer from launcherWidth to 1040 px with the emphasized curve.
+    property real launcherFullWidth: launcherContent.implicitWidth + root.contentPadding * 2
     property real launcherFullHeight: launcherContent.implicitHeight + root.contentPadding * 2
     readonly property real launcherProgress: root.isTarget ? Drawers.launcherProgress : 0
-    readonly property real launcherX: cutoutX + (cutoutWidth - launcherFullWidth) / 2
     readonly property real launcherWidth: Math.min(launcherFullWidth, Math.max(0, cutoutWidth))
+    readonly property real launcherX: cutoutX + (cutoutWidth - launcherWidth) / 2
     readonly property real launcherAreaHeight: launcherFullHeight * launcherProgress
     readonly property real launcherTop: cutoutBottom - launcherAreaHeight
+
+    Behavior on launcherFullWidth {
+        NumberAnimation {
+            duration: Appearance.anim.emphasized
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        }
+    }
 
     Behavior on launcherFullHeight {
         NumberAnimation {
@@ -77,6 +87,23 @@ Item {
     readonly property real powerTop: cutoutBottom - powerAreaHeight
 
     Behavior on powerFullHeight {
+        NumberAnimation {
+            duration: Appearance.anim.standard
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.standardCurve
+        }
+    }
+
+    // ---- Dashboard: top edge, centered, partial width ----------------------
+    readonly property real dashboardFullWidth: 880
+    readonly property real dashboardProgress: root.isTarget ? Drawers.dashboardProgress : 0
+    property real dashboardFullHeight: dashboardContent.implicitHeight + root.contentPadding * 2
+    readonly property real dashboardWidth: Math.min(dashboardFullWidth, Math.max(0, cutoutWidth))
+    readonly property real dashboardX: cutoutX + (cutoutWidth - dashboardWidth) / 2
+    readonly property real dashboardAreaHeight: dashboardFullHeight * dashboardProgress
+    readonly property real dashboardTop: cutoutY
+
+    Behavior on dashboardFullHeight {
         NumberAnimation {
             duration: Appearance.anim.standard
             easing.type: Easing.BezierSpline
@@ -200,6 +227,89 @@ Item {
             anchors.bottomMargin: root.contentPadding
             width: Math.min(implicitWidth, parent.width - root.contentPadding * 2)
             height: implicitHeight
+        }
+    }
+
+    // Dashboard drawer: top edge, centered, free bottom corners + flares.
+    TopDrawerBackground {
+        drawerX: root.dashboardX
+        drawerWidth: root.dashboardWidth
+        drawerTop: root.dashboardTop
+        drawerHeight: root.dashboardAreaHeight
+        topY: 0
+        visible: root.dashboardProgress > 0.0001 && root.dashboardAreaHeight > 0.01
+    }
+
+    Flare {
+        visible: root.dashboardProgress > 0.0001
+        fillCorner: "topRight"
+        x: root.dashboardX - radius + 1
+        y: root.cutoutY - 1
+        scale: root.dashboardProgress
+    }
+
+    Flare {
+        visible: root.dashboardProgress > 0.0001
+        fillCorner: "topLeft"
+        x: root.dashboardX + root.dashboardWidth - 1
+        y: root.cutoutY - 1
+        scale: root.dashboardProgress
+    }
+
+    Item {
+        id: dashboardClip
+        visible: root.dashboardProgress > 0.0001
+        x: root.dashboardX
+        y: root.dashboardTop
+        width: root.dashboardWidth
+        height: root.dashboardAreaHeight
+        clip: true
+
+        Dashboard {
+            id: dashboardContent
+            active: root.isTarget && Drawers.current === "dashboard"
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: root.contentPadding
+            width: Math.min(implicitWidth, parent.width - root.contentPadding * 2)
+            height: implicitHeight
+        }
+    }
+
+    // Hovering the top frame edge opens the dashboard when the bar is not
+    // already occupying that edge.
+    Item {
+        id: dashboardHoverSensor
+
+        readonly property bool sensorEnabled: Config.dashboard.enabled
+            && Config.dashboard.openOnHover
+            && Config.bar.edge !== "top"
+
+        visible: enabled
+        enabled: sensorEnabled
+        x: root.cutoutX
+        y: 0
+        width: root.cutoutWidth
+        height: Math.max(1, root.edgeTop)
+
+        HoverHandler {
+            id: dashboardHover
+            onHoveredChanged: {
+                if (hovered && dashboardHoverSensor.enabled && Drawers.current === "")
+                    dashboardHoverTimer.restart();
+                else if (!hovered)
+                    dashboardHoverTimer.stop();
+            }
+        }
+    }
+
+    Timer {
+        id: dashboardHoverTimer
+        interval: Math.max(0, Config.drawers.hoverDelayMs)
+        repeat: false
+        onTriggered: {
+            if (dashboardHoverSensor.enabled && Config.dashboard.enabled && Config.dashboard.openOnHover && Drawers.current === "")
+                Drawers.openOn("dashboard", root.screenName);
         }
     }
 

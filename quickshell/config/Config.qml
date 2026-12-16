@@ -18,6 +18,7 @@ Singleton {
     readonly property alias monitors: adapter.monitors
     readonly property alias drawers: adapter.drawers
     readonly property alias launcher: adapter.launcher
+    readonly property alias dashboard: adapter.dashboard
     readonly property alias notifications: adapter.notifications
     readonly property alias theming: adapter.theming
     readonly property alias keybinds: adapter.keybinds
@@ -93,6 +94,34 @@ Singleton {
                     property string actions: ">"
                     property string calc: "="
                     property string emoji: ":"
+                }
+                property JsonObject wallpapers: JsonObject {
+                    property string dir: "~/Pictures/walls"
+                    property int columns: 4
+                    property int rows: 2
+                    property string aspect: "16:10"
+                    property bool showPalettePreview: true
+                }
+            }
+
+            property JsonObject dashboard: JsonObject {
+                property bool enabled: true
+                property bool openOnHover: true
+
+                property JsonObject weather: JsonObject {
+                    property bool enabled: true
+                    property string city: ""
+                    property var lat: null
+                    property var lon: null
+                    property string unit: "metric"
+                    property int refreshMin: 30
+                }
+
+                property JsonObject resources: JsonObject {
+                    property int intervalMs: 2000
+                    property list<string> show: ["cpu", "gpu", "ram"]
+                    property bool sparklines: true
+                    property bool barModule: false
                 }
             }
 

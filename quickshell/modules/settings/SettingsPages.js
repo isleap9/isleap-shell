@@ -36,11 +36,19 @@ var pages = [
         implemented: true
     },
     {
+        id: "dashboard",
+        title: "Dashboard",
+        subtitle: "Weather location, units, resource rings and poll interval",
+        icon: "dashboard",
+        keywords: "dashboard weather city location latitude longitude lat lon units metric imperial celsius fahrenheit refresh forecast resources interval poll cpu gpu ram rings sparklines bar module",
+        implemented: true
+    },
+    {
         id: "launcher",
         title: "Launcher",
-        subtitle: "Result count, filter chips and prefix modes",
+        subtitle: "Result count, filter chips, prefixes and wallpaper grid",
         icon: "apps",
-        keywords: "launcher results chips actions calculator emoji prefixes",
+        keywords: "launcher results chips actions calculator emoji prefixes wallpapers folder grid columns rows aspect palette preview",
         implemented: true
     },
     {

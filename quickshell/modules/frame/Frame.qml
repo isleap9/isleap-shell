@@ -83,6 +83,13 @@ PanelWindow {
         }
 
         Region {
+            x: Math.round(drawerHost.dashboardX)
+            y: Math.round(drawerHost.dashboardTop)
+            width: Math.round(drawerHost.dashboardWidth)
+            height: Math.round(drawerHost.dashboardAreaHeight)
+        }
+
+        Region {
             x: Math.round(drawerHost.toastsMaskX)
             y: Math.round(drawerHost.toastsMaskY)
             width: Math.round(drawerHost.toastsMaskWidth)

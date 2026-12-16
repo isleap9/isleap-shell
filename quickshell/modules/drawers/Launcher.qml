@@ -20,19 +20,29 @@ Item {
     readonly property int groupGap: 8
     readonly property int maxVisibleRows: Math.max(1, Config.launcher.maxResults || 4)
     readonly property var categories: ["All", "Apps", "Actions", "Clipboard", "Wallpapers"]
+    readonly property var prefixInfo: Apps.prefixInfo(search.text)
+    readonly property bool wallpaperMode: root.prefixInfo.mode === "wallpaper"
+        || (root.category === "Wallpapers" && root.prefixInfo.mode === "")
+    readonly property string wallpaperQuery: root.prefixInfo.mode === "wallpaper"
+        ? root.prefixInfo.rest
+        : (root.category === "Wallpapers" ? search.text : "")
+    readonly property int expandedWidth: 1040
 
     readonly property var results: {
         const revision = Apps.applications.length; // re-evaluate once desktop entries load
+        if (root.wallpaperMode)
+            return [];
         return Apps.resultsFor(search.text, root.category, 1000);
     }
     readonly property int rowsCount: Math.max(1, Math.min(results.length, root.maxVisibleRows))
     readonly property int listHeight: rowsCount * rowHeight
+    readonly property int contentHeight: root.wallpaperMode ? wallpaperGrid.implicitHeight : root.listHeight
     readonly property bool overflow: results.length > root.maxVisibleRows
 
     readonly property int chipsBlock: Config.launcher.showChips ? root.groupGap + root.chipsHeight : 0
 
-    implicitWidth: Config.drawers.launcherWidth - 24
-    implicitHeight: listHeight + chipsBlock + groupGap + searchHeight
+    implicitWidth: (root.wallpaperMode ? root.expandedWidth : Config.drawers.launcherWidth) - 24
+    implicitHeight: root.contentHeight + chipsBlock + groupGap + searchHeight
 
     onResultsChanged: {
         if (results.length === 0)
@@ -59,6 +69,11 @@ Item {
         }
     }
 
+    onWallpaperModeChanged: {
+        if (root.wallpaperMode)
+            Wallpapers.refresh();
+    }
+
     Component.onCompleted: {
         if (active)
             search.forceActiveFocus();
@@ -68,14 +83,35 @@ Item {
         search.text = "";
         category = "All";
         selectedIndex = 0;
+        wallpaperGrid.reset();
     }
 
     function setCategory(name: string): void {
         category = name;
+        if (name !== "Wallpapers" && root.wallpaperPrefixActive())
+            search.text = "";
         selectedIndex = 0;
-        if (name === "Wallpapers")
-            Wallpaper.refreshFolder();
+        if (name === "Wallpapers") {
+            Wallpapers.refresh();
+            wallpaperGrid.reset();
+        }
         search.forceActiveFocus();
+    }
+
+    function wallpaperPrefixActive(): bool {
+        return root.prefixInfo.mode === "wallpaper";
+    }
+
+    function moveGrid(dx: int, dy: int): void {
+        wallpaperGrid.move(dx, dy);
+    }
+
+    function activateCurrent(): void {
+        if (root.wallpaperMode) {
+            wallpaperGrid.activateSelected();
+            return;
+        }
+        root.activateIndex(root.selectedIndex);
     }
 
     function cycleCategory(delta: int): void {
@@ -107,6 +143,7 @@ Item {
     ListView {
         id: list
 
+        visible: !root.wallpaperMode
         y: 0
         width: root.width
         height: root.listHeight
@@ -258,8 +295,20 @@ Item {
         }
     }
 
+    WallpaperGrid {
+        id: wallpaperGrid
+
+        visible: root.wallpaperMode
+        active: root.active && root.wallpaperMode
+        y: 0
+        width: root.width
+        height: root.contentHeight
+        query: root.wallpaperQuery
+        onActivated: Drawers.close()
+    }
+
     Rectangle {
-        visible: root.overflow
+        visible: root.overflow && !root.wallpaperMode
         x: root.width - 6
         y: list.y + list.visibleArea.yPosition * list.height
         width: 4
@@ -269,7 +318,7 @@ Item {
     }
 
     Text {
-        visible: root.results.length === 0
+        visible: !root.wallpaperMode && root.results.length === 0
         x: 68
         anchors.verticalCenter: parent.top
         anchors.verticalCenterOffset: root.rowHeight / 2
@@ -286,7 +335,7 @@ Item {
     // ---- Filter chips ------------------------------------------------------
     Row {
         visible: Config.launcher.showChips
-        y: root.listHeight + root.groupGap
+        y: root.contentHeight + root.groupGap
         spacing: 8
 
         Repeater {
@@ -295,7 +344,9 @@ Item {
             delegate: Chip {
                 required property string modelData
                 label: modelData
-                selected: root.category === modelData
+                selected: root.wallpaperMode
+                    ? modelData === "Wallpapers"
+                    : root.category === modelData
                 onClicked: root.setCategory(modelData)
             }
         }
@@ -327,7 +378,9 @@ Item {
             x: 56
             anchors.verticalCenter: parent.verticalCenter
             visible: search.text.length === 0
-            text: "Search apps, actions, = calculator..."
+            text: root.wallpaperMode
+                ? "Search wallpapers…"
+                : "Search apps, actions, = calculator, :w wallpapers..."
             color: Colors.on_surface_variant
             font.family: Appearance.fonts.ui
             font.pixelSize: 16
@@ -348,20 +401,43 @@ Item {
 
             onTextChanged: root.selectedIndex = 0
 
+            onActiveFocusChanged: {
+                if (!activeFocus)
+                    Wallpapers.requestPalette("");
+            }
+
             Keys.onUpPressed: event => {
-                root.moveSelection(-1);
+                if (root.wallpaperMode)
+                    root.moveGrid(0, -1);
+                else
+                    root.moveSelection(-1);
                 event.accepted = true;
             }
             Keys.onDownPressed: event => {
-                root.moveSelection(1);
+                if (root.wallpaperMode)
+                    root.moveGrid(0, 1);
+                else
+                    root.moveSelection(1);
                 event.accepted = true;
             }
+            Keys.onLeftPressed: event => {
+                if (root.wallpaperMode) {
+                    root.moveGrid(-1, 0);
+                    event.accepted = true;
+                }
+            }
+            Keys.onRightPressed: event => {
+                if (root.wallpaperMode) {
+                    root.moveGrid(1, 0);
+                    event.accepted = true;
+                }
+            }
             Keys.onReturnPressed: event => {
-                root.activateIndex(root.selectedIndex);
+                root.activateCurrent();
                 event.accepted = true;
             }
             Keys.onEnterPressed: event => {
-                root.activateIndex(root.selectedIndex);
+                root.activateCurrent();
                 event.accepted = true;
             }
             Keys.onEscapePressed: event => {

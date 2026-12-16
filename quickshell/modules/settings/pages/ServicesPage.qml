@@ -82,8 +82,8 @@ ColumnLayout {
 
         SettingRow {
             Layout.fillWidth: true
-            label: "Weather"
-            description: "Reserved for the weather integration; the preference is saved now."
+            label: "Weather service"
+            description: "Optional weather service preference. The live weather card is configured on the Dashboard page."
 
             M3Switch {
                 checked: Config.services.weather
