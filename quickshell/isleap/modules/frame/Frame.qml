@@ -188,7 +188,7 @@ PanelWindow {
         id: keyCatcher
         anchors.fill: parent
         z: 20
-        focus: Drawers.current !== "" && root.drawerHere
+        focus: Drawers.current !== "" && Drawers.current !== "launcher" && root.drawerHere
 
         Keys.onEscapePressed: event => {
             Drawers.close();
@@ -199,7 +199,7 @@ PanelWindow {
     Connections {
         target: Drawers
         function onCurrentChanged() {
-            if (Drawers.current !== "" && root.drawerHere)
+            if (Drawers.current !== "" && Drawers.current !== "launcher" && root.drawerHere)
                 keyCatcher.forceActiveFocus();
         }
     }

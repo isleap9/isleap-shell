@@ -42,12 +42,20 @@ Item {
 
     // ---- Launcher: bottom edge, centered, partial width --------------------
     readonly property real launcherFullWidth: Config.drawers.launcherWidth
-    readonly property real launcherFullHeight: 360
+    property real launcherFullHeight: launcherContent.implicitHeight + root.contentPadding * 2
     readonly property real launcherProgress: root.isTarget ? Drawers.launcherProgress : 0
     readonly property real launcherX: cutoutX + (cutoutWidth - launcherFullWidth) / 2
     readonly property real launcherWidth: Math.min(launcherFullWidth, Math.max(0, cutoutWidth))
     readonly property real launcherAreaHeight: launcherFullHeight * launcherProgress
     readonly property real launcherTop: cutoutBottom - launcherAreaHeight
+
+    Behavior on launcherFullHeight {
+        NumberAnimation {
+            duration: Appearance.anim.standard
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.standardCurve
+        }
+    }
 
     // ---- Toast: top-right corner, attached to top and right ----------------
     readonly property real toastFullWidth: 380
@@ -131,15 +139,26 @@ Item {
         scale: root.launcherProgress
     }
 
-    // Placeholder launcher content.
-    StyledRect {
+    // Launcher content clipped to the growing drawer area, anchored to the
+    // bottom so it is revealed upward as the drawer opens.
+    Item {
+        id: launcherClip
         visible: root.launcherProgress > 0.0001
-        x: root.launcherX + root.contentPadding
-        y: root.launcherTop + root.contentPadding
-        width: Math.max(0, root.launcherWidth - root.contentPadding * 2)
-        height: Math.max(0, root.launcherAreaHeight - root.contentPadding * 2)
-        radius: Math.min(Appearance.radii.card, height / 2)
-        color: Colors.surface_container
+        x: root.launcherX
+        y: root.launcherTop
+        width: root.launcherWidth
+        height: root.launcherAreaHeight
+        clip: true
+
+        Launcher {
+            id: launcherContent
+            active: root.isTarget && Drawers.current === "launcher"
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: root.contentPadding
+            width: Math.min(implicitWidth, parent.width - root.contentPadding * 2)
+            height: implicitHeight
+        }
     }
 
     // Toast background (surface color, free bottom-left corner, extends into
