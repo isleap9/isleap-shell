@@ -1,0 +1,6 @@
+hl.config({
+    general = {
+        ["col.active_border"]   = "rgb({{colors.primary.default.hex_stripped}})",
+        ["col.inactive_border"] = "rgb({{colors.surface.default.hex_stripped}})",
+    },
+})

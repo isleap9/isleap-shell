@@ -4,7 +4,29 @@
 # Wallpaper setting is handled by isleap's Wallpaper service (awww + matugen).
 # Always pick the most dominant source color so matugen never prompts on a TTY.
 source_color_index = 0
+reload_apps = false
+set_wallpaper = false
 
 [templates.isleap_colors]
 input_path = "~/isleap-dotfiles/matugen/templates/colors.json"
 output_path = "~/.local/state/isleap-shell/colors.json"
+
+[templates.hyprland]
+input_path = "~/isleap-dotfiles/matugen/templates/hypr-colors.lua"
+output_path = "~/.config/hypr/modules/themes/dynamic.lua"
+post_hook = "ln -sf ~/.config/hypr/modules/themes/dynamic.lua ~/.config/hypr/modules/active.lua && hyprctl reload >/dev/null 2>&1 || true"
+
+[templates.kitty]
+input_path = "~/isleap-dotfiles/matugen/templates/kitty.conf"
+output_path = "~/.config/kitty/themes/dynamic.conf"
+post_hook = "pkill -USR1 kitty >/dev/null 2>&1 || true"
+
+[templates.kde]
+input_path = "~/isleap-dotfiles/matugen/templates/kde.colors"
+output_path = "~/.local/share/color-schemes/Dynamic.colors"
+post_hook = "~/.config/hypr/scripts/apply-kde-colors.sh Dynamic >/dev/null 2>&1 || true"
+
+[templates.btop]
+input_path = "~/isleap-dotfiles/matugen/templates/btop.theme"
+output_path = "~/.config/btop/themes/dynamic.theme"
+post_hook = "ln -sf ~/.config/btop/themes/dynamic.theme ~/.config/btop/themes/active.theme; pkill -SIGUSR2 btop >/dev/null 2>&1 || true"

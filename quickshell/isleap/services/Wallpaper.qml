@@ -121,6 +121,8 @@ Singleton {
             scheme,
             "--contrast",
             contrast.toFixed(2),
+            "--source-color-index",
+            "0",
             "--quiet"
         ];
         matugenProc.running = true;
