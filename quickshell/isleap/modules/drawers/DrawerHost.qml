@@ -166,17 +166,33 @@ Item {
         }
     }
 
-    // Placeholder control center content. The drawer band itself is filled by
-    // Frame's surface shape as the cutout shrinks.
-    StyledRect {
-        id: controlCenterContent
+    // Control center content: a fixed-size card anchored to the right side,
+    // revealed as the clipped drawer area expands leftward.
+    Item {
+        id: controlCenterClip
         visible: root.controlCenterProgress > 0.0001
         x: root.controlCenterLeft + root.contentPadding
         y: root.cutoutY + root.contentPadding
         width: Math.max(0, root.controlCenterAreaWidth - root.contentPadding * 2)
         height: Math.max(0, root.cutoutHeight - root.contentPadding * 2)
-        radius: Math.min(Appearance.radii.card, width / 2)
-        color: Colors.surface_container
+        clip: true
+
+        StyledRect {
+            id: controlCenterContent
+            x: parent.width - width
+            y: 0
+            width: Math.max(0, root.controlCenterWidth - root.contentPadding * 2)
+            height: root.cutoutHeight - root.contentPadding * 2
+            radius: Appearance.radii.card
+            color: Colors.surface_container
+
+            ControlCenter {
+                id: controlCenter
+                anchors.fill: parent
+                anchors.margins: 12
+                active: root.isTarget && Drawers.current === "controlcenter"
+            }
+        }
     }
 
     // Notification toasts (top-right, attached to top/right frame).

@@ -35,6 +35,16 @@ Singleton {
             adapter.enabled = !adapter.enabled;
     }
 
+    Timer {
+        interval: 5000
+        repeat: true
+        running: !root.bluezAvailable
+        onTriggered: {
+            if (!probe.running)
+                probe.running = true;
+        }
+    }
+
     Process {
         id: probe
         running: true
