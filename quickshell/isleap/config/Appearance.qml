@@ -96,30 +96,32 @@ Singleton {
         readonly property int switchThumb: Math.round(300 * scale)
 
         // Curves are chosen by Config.appearance.curvePreset and expressed as
-        // cubic-bezier control points for Easing.BezierSpline.
+        // cubic-bezier control points for Easing.BezierSpline. Qt requires the
+        // points as [c1x, c1y, c2x, c2y, endx, endy] with the last point (1,1);
+        // a four-value CSS-style list is ignored and falls back to linear.
         readonly property string curvePreset: Config.appearance.curvePreset || "material"
         readonly property var standardCurve: {
             switch (curvePreset) {
             case "smooth":
-                return [0.4, 0, 0.2, 1];
+                return [0.4, 0, 0.2, 1, 1, 1];
             case "snappy":
-                return [0.15, 0.85, 0.3, 1];
+                return [0.15, 0.85, 0.3, 1, 1, 1];
             case "linear":
-                return [0, 0, 1, 1];
+                return [0, 0, 1, 1, 1, 1];
             default:
-                return [0.2, 0, 0, 1];
+                return [0.2, 0, 0, 1, 1, 1];
             }
         }
         readonly property var emphasizedCurve: {
             switch (curvePreset) {
             case "smooth":
-                return [0.4, 0, 0.2, 1];
+                return [0.4, 0, 0.2, 1, 1, 1];
             case "snappy":
-                return [0.1, 0.9, 0.2, 1];
+                return [0.1, 0.9, 0.2, 1, 1, 1];
             case "linear":
-                return [0, 0, 1, 1];
+                return [0, 0, 1, 1, 1, 1];
             default:
-                return [0.05, 0.7, 0.1, 1];
+                return [0.05, 0.7, 0.1, 1, 1, 1];
             }
         }
     }
