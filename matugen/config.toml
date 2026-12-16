@@ -1,5 +1,20 @@
 # Matugen configuration for isleap-shell (matugen v4 template syntax).
 # Linked to ~/.config/matugen/config.toml by scripts/install.sh.
+#
+# The shell runs matugen through scripts/matugen-run.sh, which rewrites the
+# `enabled` flags below from Config.theming.apply.* and passes the generated
+# config to matugen with -c. Running `matugen image <path>` manually uses these
+# defaults (btop disabled, everything else enabled).
+#
+# Include snippets for your existing app configs:
+#   kitty.conf:      include ./themes/isleap.conf
+#   btop.conf:       color_theme = "isleap"
+#   gtk-3.0/gtk.css: @import "isleap.css";
+#   gtk-4.0/gtk.css: @import "isleap.css";
+#   hyprland.lua:    require("modules/themes/isleap")
+#   starship.toml:   spliced automatically by scripts/starship-splice.sh
+#   Dolphin/KDE:     merged into kdeglobals by scripts/apply-kde-colors.sh
+
 [config]
 # Wallpaper setting is handled by isleap's Wallpaper service (awww + matugen).
 # Always pick the most dominant source color so matugen never prompts on a TTY.
@@ -10,23 +25,45 @@ set_wallpaper = false
 [templates.isleap_colors]
 input_path = "~/isleap-dotfiles/matugen/templates/colors.json"
 output_path = "~/.local/state/isleap-shell/colors.json"
-
-[templates.hyprland]
-input_path = "~/isleap-dotfiles/matugen/templates/hypr-colors.lua"
-output_path = "~/.config/hypr/modules/themes/dynamic.lua"
-post_hook = "ln -sf ~/.config/hypr/modules/themes/dynamic.lua ~/.config/hypr/modules/active.lua && hyprctl reload >/dev/null 2>&1 || true"
+enabled = true
 
 [templates.kitty]
 input_path = "~/isleap-dotfiles/matugen/templates/kitty.conf"
-output_path = "~/.config/kitty/themes/dynamic.conf"
-post_hook = "pkill -USR1 kitty >/dev/null 2>&1 || true"
+output_path = "~/.config/kitty/themes/isleap.conf"
+enabled = true
+post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" kitty'
 
-[templates.kde]
-input_path = "~/isleap-dotfiles/matugen/templates/kde.colors"
-output_path = "~/.local/share/color-schemes/Dynamic.colors"
-post_hook = "~/.config/hypr/scripts/apply-kde-colors.sh Dynamic >/dev/null 2>&1 || true"
+[templates.starship]
+input_path = "~/isleap-dotfiles/matugen/templates/starship.toml"
+output_path = "~/.config/isleap-shell/themes/starship.toml"
+enabled = true
+post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" starship'
 
 [templates.btop]
 input_path = "~/isleap-dotfiles/matugen/templates/btop.theme"
-output_path = "~/.config/btop/themes/dynamic.theme"
-post_hook = "ln -sf ~/.config/btop/themes/dynamic.theme ~/.config/btop/themes/active.theme; pkill -SIGUSR2 btop >/dev/null 2>&1 || true"
+output_path = "~/.config/btop/themes/isleap.theme"
+enabled = false
+post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" btop'
+
+[templates.gtk3]
+input_path = "~/isleap-dotfiles/matugen/templates/gtk.css"
+output_path = "~/.config/gtk-3.0/isleap.css"
+enabled = true
+
+[templates.gtk4]
+input_path = "~/isleap-dotfiles/matugen/templates/gtk.css"
+output_path = "~/.config/gtk-4.0/isleap.css"
+enabled = true
+post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" gtk'
+
+[templates.kde]
+input_path = "~/isleap-dotfiles/matugen/templates/kde.colors"
+output_path = "~/.local/share/color-schemes/Isleap.colors"
+enabled = true
+post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" kde'
+
+[templates.hypr_colors]
+input_path = "~/isleap-dotfiles/matugen/templates/hypr-colors.lua"
+output_path = "~/.config/hypr/modules/themes/isleap.lua"
+enabled = true
+post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" hypr'

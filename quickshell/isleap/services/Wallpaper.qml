@@ -13,6 +13,7 @@ import qs.config
 Singleton {
     id: root
 
+    readonly property string matugenRunner: Quickshell.env("HOME") + "/isleap-dotfiles/scripts/matugen-run.sh"
     readonly property string wallpaper: Config.appearance.wallpaper || ""
     readonly property string folder: {
         const configured = Config.appearance.wallpaperDir || "";
@@ -98,6 +99,13 @@ Singleton {
         debounce.restart();
     }
 
+    // Referenced from shell.qml so the pipeline starts even before the settings
+    // window (or any settings page touching Wallpaper) is instantiated.
+    function ensureStarted(): void {
+        if (root.wallpaper.length > 0)
+            root.schedule();
+    }
+
     function regenerate(): void {
         const path = root.wallpaper;
         if (path.length === 0)
@@ -112,7 +120,7 @@ Singleton {
         const scheme = Config.appearance.schemeType || "scheme-tonal-spot";
         const contrast = Number(Config.appearance.contrast ?? 0);
         matugenProc.command = [
-            "matugen",
+            root.matugenRunner,
             "image",
             path,
             "--mode",
@@ -159,6 +167,16 @@ Singleton {
         function onContrastChanged() {
             root.schedule();
         }
+    }
+
+    Connections {
+        target: Config.theming.apply
+        function onQuickshellChanged() { root.schedule(); }
+        function onHyprlandChanged() { root.schedule(); }
+        function onKittyChanged() { root.schedule(); }
+        function onStarshipChanged() { root.schedule(); }
+        function onGtkqtChanged() { root.schedule(); }
+        function onBtopChanged() { root.schedule(); }
     }
 
     Timer {

@@ -6,6 +6,8 @@ import qs.modules.frame
 import qs.modules.settings
 
 ShellRoot {
+    Component.onCompleted: Wallpaper.ensureStarted()
+
     Variants {
         model: Quickshell.screens
         Frame {}

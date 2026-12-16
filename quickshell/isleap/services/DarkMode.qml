@@ -65,22 +65,11 @@ Singleton {
         root.regeneratePalette();
     }
 
+    // Palette regeneration is centralised in Wallpaper.qml; changing
+    // Config.appearance.mode triggers its debounced matugen run.
     function regeneratePalette(): void {
-        const wallpaper = Config.appearance.wallpaper;
-        if (typeof wallpaper !== "string" || wallpaper.length === 0 || matugenProc.running)
-            return;
-        matugenProc.command = [
-            "matugen",
-            "image",
-            wallpaper,
-            "--mode",
-            root.mode,
-            "--type",
-            Config.appearance.schemeType,
-            "--contrast",
-            String(Config.appearance.contrast)
-        ];
-        matugenProc.running = true;
+        if (Config.appearance.wallpaper.length > 0)
+            Wallpaper.schedule();
     }
 
     function toggle(): void {
@@ -132,8 +121,4 @@ Singleton {
         command: []
     }
 
-    Process {
-        id: matugenProc
-        command: []
-    }
 }
