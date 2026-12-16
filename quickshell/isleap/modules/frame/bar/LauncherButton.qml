@@ -44,9 +44,8 @@ Item {
             }
         }
 
-        MaterialIcon {
+        ArchIcon {
             anchors.centerIn: parent
-            icon: "apps"
             size: 24
             color: root.active ? Colors.on_primary : Colors.on_primary_container
 
