@@ -1,0 +1,10 @@
+# Matugen configuration for isleap-shell (matugen v4 template syntax).
+# Linked to ~/.config/matugen/config.toml by scripts/install.sh.
+[config]
+# Wallpaper setting is handled by isleap's Wallpaper service (awww + matugen).
+# Always pick the most dominant source color so matugen never prompts on a TTY.
+source_color_index = 0
+
+[templates.isleap_colors]
+input_path = "~/isleap-dotfiles/matugen/templates/colors.json"
+output_path = "~/.local/state/isleap-shell/colors.json"

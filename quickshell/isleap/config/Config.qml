@@ -1,0 +1,129 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Global user settings, synced with ~/.config/isleap-shell/config.json.
+// Missing keys keep the defaults declared below; edits from QML are written
+// back to disk and external edits reload automatically.
+Singleton {
+    id: root
+
+    readonly property string configDir: Quickshell.env("HOME") + "/.config/isleap-shell"
+    readonly property string configPath: configDir + "/config.json"
+
+    readonly property alias appearance: adapter.appearance
+    readonly property alias bar: adapter.bar
+    readonly property alias drawers: adapter.drawers
+    readonly property alias launcher: adapter.launcher
+    readonly property alias notifications: adapter.notifications
+    readonly property alias theming: adapter.theming
+    readonly property alias keybinds: adapter.keybinds
+    readonly property alias services: adapter.services
+
+    FileView {
+        id: configFile
+        path: root.configPath
+        watchChanges: true
+        blockLoading: true
+        printErrors: false
+
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+
+        JsonAdapter {
+            id: adapter
+
+            property JsonObject appearance: JsonObject {
+                property string mode: "dark"
+                property string schemeType: "scheme-tonal-spot"
+                property real contrast: 0.0
+                property string wallpaper: ""
+                property var customSeed: null
+                property real animScale: 1.0
+                property int frameThickness: 12
+                property int frameRadius: 28
+                property string fontUi: "Rubik"
+                property string fontMono: "JetBrains Mono"
+            }
+
+            property JsonObject bar: JsonObject {
+                property string edge: "left"
+                property int thickness: 64
+                property bool autoHide: false
+                property list<string> modules: [
+                    "launcher",
+                    "workspaces",
+                    "activeWindow",
+                    "spacer",
+                    "status",
+                    "clock",
+                    "power"
+                ]
+                property list<string> disabled: []
+                property string workspaceStyle: "pills"
+                property int workspaceCount: 5
+                property string clockFormat: "24h"
+                property bool showDate: false
+            }
+
+            property JsonObject drawers: JsonObject {
+                property bool openOnHover: true
+                property int hoverDelayMs: 150
+                property int launcherWidth: 720
+                property int controlCenterWidth: 408
+            }
+
+            property JsonObject launcher: JsonObject {
+                property int maxResults: 4
+                property bool showChips: true
+                property JsonObject prefixes: JsonObject {
+                    property string actions: ">"
+                    property string calc: "="
+                    property string emoji: ":"
+                }
+            }
+
+            property JsonObject notifications: JsonObject {
+                property string position: "top-right"
+                property int timeoutMs: 6000
+                property bool doNotDisturb: false
+            }
+
+            property JsonObject theming: JsonObject {
+                property JsonObject apply: JsonObject {
+                    property bool quickshell: true
+                    property bool hyprland: true
+                    property bool kitty: true
+                    property bool starship: true
+                    property bool gtkqt: true
+                    property bool btop: false
+                }
+            }
+
+            property var keybinds: ({})
+
+            property JsonObject services: JsonObject {
+                property bool weather: false
+                property bool battery: true
+            }
+        }
+    }
+
+    // Create config.json with defaults if it does not exist yet.
+    Process {
+        id: mkdirProc
+        running: false
+        command: ["mkdir", "-p", root.configDir]
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode === 0 && !configFile.loaded)
+                configFile.writeAdapter();
+        }
+    }
+
+    Component.onCompleted: {
+        if (!configFile.loaded)
+            mkdirProc.running = true;
+    }
+}

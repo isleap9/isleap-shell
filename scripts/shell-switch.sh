@@ -115,7 +115,9 @@ start_shell() {
 
     mkdir -p "$STATE_DIR"
     log="$STATE_DIR/start-$cfg.log"
-    if ! qs -c "$cfg" -n -d >"$log" 2>&1; then
+    # Close the flock fd (9) in the long-lived child, otherwise the shell
+    # process inherits the lock and every later switch blocks forever.
+    if ! qs -c "$cfg" -n -d >"$log" 2>&1 9>&-; then
         printf 'shell-switch: error: failed to launch %s:\n' "$cfg" >&2
         tail -n 5 "$log" >&2 || true
         return 1
