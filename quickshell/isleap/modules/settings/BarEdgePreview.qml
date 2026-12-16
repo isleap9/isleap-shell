@@ -1,10 +1,14 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
+import qs.modules.frame
 
-// Miniature live preview of the frame cutout and bar edge for the Bar page.
-// Clicking an edge of the preview selects it too.
+// Live miniature preview of the frame and bar. The real Bar component is
+// rendered at a reduced scale inside the preview cutout, using the current
+// Config values so edge, thickness, module order/visibility, workspace style
+// and clock format all match the actual bar.
 Item {
     id: root
 
@@ -12,12 +16,17 @@ Item {
     signal edgePicked(string value)
 
     readonly property bool vertical: edge === "left" || edge === "right"
-    readonly property real previewBar: 30
-    readonly property real previewFrame: 8
+    // 560x320 preview at 0.45 gives a virtual 1244x711 canvas, enough for the
+    // full bar with all modules even at the maximum workspace count.
+    readonly property real stageScale: 0.45
+    readonly property real previewBar: Config.bar.thickness * root.stageScale
+    readonly property real previewFrame: Config.appearance.frameThickness * root.stageScale
+    readonly property real previewRadius: Config.appearance.frameRadius * root.stageScale
     readonly property string hoveredEdge: hoverArea.edge
 
-    implicitWidth: 420
-    implicitHeight: 196
+    implicitWidth: 560
+    implicitHeight: 320
+    clip: true
 
     StyledRect {
         id: frame
@@ -38,7 +47,7 @@ Item {
 
     StyledRect {
         id: cutout
-        radius: 12
+        radius: Math.min(root.previewRadius, Math.min(width, height) / 2)
         color: Colors.surface_container
 
         x: root.edge === "left" ? root.previewBar : root.previewFrame
@@ -74,99 +83,51 @@ Item {
                 easing.bezierCurve: Appearance.anim.standardCurve
             }
         }
+        Behavior on radius {
+            NumberAnimation {
+                duration: Appearance.anim.standard
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.standardCurve
+            }
+        }
 
         // Faux desktop window so the cutout reads as the visible desktop.
         StyledRect {
             anchors.centerIn: parent
-            width: Math.min(parent.width - 40, 210)
-            height: Math.min(parent.height - 40, 110)
-            radius: 12
+            width: Math.min(parent.width - 60, 360)
+            height: Math.min(parent.height - 60, 190)
+            radius: 16
             color: Colors.surface_container_high
             opacity: 0.85
 
             Row {
                 anchors.centerIn: parent
-                spacing: 6
-                Rectangle { width: 34; height: 8; radius: 4; color: Colors.primary }
-                Rectangle { width: 20; height: 8; radius: 4; color: Colors.secondary_container }
-                Rectangle { width: 44; height: 8; radius: 4; color: Colors.tertiary_container }
+                spacing: 8
+                Rectangle { width: 56; height: 12; radius: 6; color: Colors.primary }
+                Rectangle { width: 32; height: 12; radius: 6; color: Colors.secondary_container }
+                Rectangle { width: 72; height: 12; radius: 6; color: Colors.tertiary_container }
             }
         }
     }
 
-    StyledRect {
-        id: strip
-        z: 2
-        radius: 14
-        color: Colors.surface_container_low
+    // Render the actual Bar at real component sizes, then scale it down so the
+    // preview is an exact miniature of the configured bar.
+    Item {
+        id: barStage
 
-        x: root.edge === "left" ? 0 : root.edge === "right" ? parent.width - root.previewBar : 0
-        y: root.edge === "top" ? 0 : root.edge === "bottom" ? parent.height - root.previewBar : 0
-        width: root.vertical ? root.previewBar : parent.width
-        height: root.vertical ? parent.height : root.previewBar
+        width: root.width / root.stageScale
+        height: root.height / root.stageScale
+        scale: root.stageScale
+        transformOrigin: Item.TopLeft
+        clip: false
 
-        Behavior on x {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
-        }
-        Behavior on y {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
-        }
-        Behavior on width {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
-        }
-        Behavior on height {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
-        }
-
-        // Vertical module mock: launcher, workspaces, status, clock, power.
-        Column {
-            visible: root.vertical
-            anchors.centerIn: parent
-            spacing: 6
-
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 14; height: 14; radius: 7; color: Colors.primary_container }
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 10; height: 30; radius: 5; color: Colors.surface_container_highest
-                Rectangle { anchors.centerIn: parent; width: 4; height: 14; radius: 2; color: Colors.primary }
-            }
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 10; height: 20; radius: 5; color: Colors.secondary_container }
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 10; height: 4; radius: 2; color: Colors.on_surface_variant }
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 10; height: 4; radius: 2; color: Colors.on_surface_variant }
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 12; height: 12; radius: 6; color: Colors.tertiary_container }
-        }
-
-        // Horizontal module mock.
-        Row {
-            visible: !root.vertical
-            anchors.centerIn: parent
-            spacing: 6
-
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; radius: 7; color: Colors.primary_container }
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 30; height: 10; radius: 5; color: Colors.surface_container_highest
-                Rectangle { anchors.centerIn: parent; width: 14; height: 4; radius: 2; color: Colors.primary }
-            }
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 20; height: 10; radius: 5; color: Colors.secondary_container }
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 8; radius: 4; color: Colors.on_surface_variant }
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: Colors.tertiary_container }
+        Bar {
+            anchors.fill: parent
+            screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
+            edge: root.edge
+            thickness: Config.bar.thickness
+            revealBar: true
+            enabled: false
         }
     }
 
