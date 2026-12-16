@@ -90,9 +90,9 @@ end
 
 -- Drawers
 hl.bind("SUPER + Space", run("launcher"))
+hl.bind("SUPER + X",     run("dashboard"))
 hl.bind("SUPER + N",     run("sidebar"))
 hl.bind("SUPER + K",     run("showall"))
-hl.bind("SUPER + D",     hl.dsp.exec_cmd("qs ipc call drawers toggle dashboard"))
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs ipc call drawers toggle power"))
 
 -- Session / shell
@@ -204,8 +204,9 @@ Include snippets for existing app configs:
 - **Wallpaper picker empty**: choose the folder in Settings → Launcher →
   Wallpaper picker (default `~/Pictures/walls`; this machine is set to
   `~/Pictures/Wallpapers`). Thumbnails are decoded asynchronously at 480×300.
-- **Opening the dashboard without a keybind**: click the clock on the bar, or
-  run `qs ipc call drawers toggle dashboard`. Hovering the top frame edge also
-  works when the bar is not on the top edge.
+- **Opening the dashboard**: press `SUPER + X` (default in Settings →
+  Keybinds and `scripts/shell-action.sh dashboard`), click the clock on the
+  bar, or run `qs ipc call drawers toggle dashboard`. Hovering the top frame
+  edge also works when the bar is not on the top edge.
 - **Quickshell Qt version warning**: rebuild the `quickshell` package after
   Qt updates (`yay -S quickshell`).

@@ -42,6 +42,11 @@ media_cmd() {
 if [[ $active == caelestia ]]; then
     case "$action" in
         launcher)          caelestia_global launcher ;;
+        dashboard)
+            if ! qs ipc call drawers toggle dashboard >/dev/null 2>&1; then
+                qs ipc call dashboard toggle >/dev/null 2>&1 || true
+            fi
+            ;;
         sidebar)           caelestia_global sidebar ;;
         session)           caelestia_global session ;;
         clearNotifs)       caelestia_global clearNotifs ;;
@@ -64,6 +69,7 @@ fi
 # isleap
 case "$action" in
     launcher)          isleap_ipc drawers toggle launcher ;;
+    dashboard)         isleap_ipc drawers toggle dashboard ;;
     sidebar)           isleap_ipc drawers toggle controlcenter ;;
     session)           isleap_ipc drawers toggle power ;;
     clearNotifs)       isleap_ipc notifs clear ;;

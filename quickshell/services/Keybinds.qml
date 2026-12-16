@@ -22,6 +22,13 @@ Singleton {
             action: "launcher"
         },
         {
+            id: "dashboard",
+            label: "Open dashboard",
+            description: "Toggle the top-edge dashboard drawer.",
+            defaultKey: "SUPER + X",
+            action: "dashboard"
+        },
+        {
             id: "sidebar",
             label: "Control center",
             description: "Toggle the control center drawer.",
