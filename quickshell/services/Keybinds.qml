@@ -33,7 +33,7 @@ Singleton {
             label: "Open settings",
             description: "Toggle the floating settings window.",
             defaultKey: "SUPER + P",
-            command: "qs -c isleap ipc call settings toggle"
+            command: "qs ipc call settings toggle"
         },
         {
             id: "showall",
