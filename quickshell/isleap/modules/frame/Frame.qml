@@ -81,10 +81,17 @@ PanelWindow {
         }
 
         Region {
-            x: Math.round(drawerHost.toastX)
-            y: Math.round(drawerHost.toastY)
-            width: Math.round(drawerHost.toastWidth)
-            height: Math.round(drawerHost.toastAreaHeight)
+            x: Math.round(drawerHost.toastsMaskX)
+            y: Math.round(drawerHost.toastsMaskY)
+            width: Math.round(drawerHost.toastsMaskWidth)
+            height: Math.round(drawerHost.toastsMaskHeight)
+        }
+
+        Region {
+            x: Math.round(drawerHost.osdMaskX)
+            y: Math.round(drawerHost.osdMaskY)
+            width: Math.round(drawerHost.osdMaskWidth)
+            height: Math.round(drawerHost.osdMaskHeight)
         }
     }
 

@@ -19,6 +19,10 @@ Item {
     property string screenName: ""
 
     readonly property bool isTarget: Drawers.targetScreen === "" || Drawers.targetScreen === screenName
+    readonly property bool screenFocused: {
+        const monitor = Hypr.focusedMonitor;
+        return !monitor || monitor.name === root.screenName;
+    }
 
     readonly property int frameThickness: Config.appearance.frameThickness
     readonly property int barThickness: Config.bar.thickness
@@ -57,20 +61,21 @@ Item {
         }
     }
 
-    // ---- Toast: top-right corner, attached to top and right ----------------
-    readonly property real toastFullWidth: 380
-    readonly property real toastFullHeight: 140
-    readonly property real toastProgress: root.isTarget ? Drawers.toastProgress : 0
-    readonly property real toastWidth: toastFullWidth
-    readonly property real toastX: cutoutRight - toastFullWidth
-    readonly property real toastY: cutoutY
-    readonly property real toastAreaHeight: toastFullHeight * toastProgress
-
     // ---- Control center: right edge, full height ---------------------------
     readonly property real controlCenterLeft: cutoutRight
     readonly property real controlCenterAreaWidth: Math.max(0, controlCenterWidth * controlCenterProgress)
 
     readonly property int contentPadding: 12
+
+    // Input mask regions exposed to Frame.
+    readonly property alias toastsMaskX: toasts.maskX
+    readonly property alias toastsMaskY: toasts.maskY
+    readonly property alias toastsMaskWidth: toasts.maskWidth
+    readonly property alias toastsMaskHeight: toasts.maskHeight
+    readonly property alias osdMaskX: osd.maskX
+    readonly property alias osdMaskY: osd.maskY
+    readonly property alias osdMaskWidth: osd.maskWidth
+    readonly property alias osdMaskHeight: osd.maskHeight
 
     // Launcher background (surface color, free top corners, extends into the
     // bottom frame so there is no seam along the junction).
@@ -161,76 +166,6 @@ Item {
         }
     }
 
-    // Toast background (surface color, free bottom-left corner, extends into
-    // the top and right frame).
-    Shape {
-        id: toastBackground
-        anchors.fill: parent
-        visible: root.toastProgress > 0.0001 && root.toastAreaHeight > 0.01
-
-        ShapePath {
-            id: toastPath
-
-            fillColor: Colors.surface
-            strokeColor: "transparent"
-            strokeWidth: 0
-
-            readonly property real r: Math.min(Appearance.radii.cardLarge, root.toastAreaHeight, root.toastWidth / 2)
-            readonly property real left: root.toastX
-            readonly property real right: root.width
-            readonly property real top: 0
-            readonly property real bottom: root.toastY + root.toastAreaHeight
-
-            startX: toastPath.left
-            startY: toastPath.top
-            PathLine { x: toastPath.right; y: toastPath.top }
-            PathLine { x: toastPath.right; y: toastPath.bottom }
-            PathLine { x: toastPath.left + toastPath.r; y: toastPath.bottom }
-            PathArc {
-                x: toastPath.left
-                y: toastPath.bottom - toastPath.r
-                radiusX: toastPath.r
-                radiusY: toastPath.r
-                direction: PathArc.Clockwise
-            }
-
-            Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
-            }
-        }
-    }
-
-    Flare {
-        visible: root.toastProgress > 0.0001
-        fillCorner: "topRight"
-        x: root.toastX - radius + 1
-        y: root.toastY - 1
-        scale: root.toastProgress
-    }
-
-    Flare {
-        visible: root.toastProgress > 0.0001
-        fillCorner: "topRight"
-        x: root.cutoutRight - radius + 1
-        y: root.toastY + root.toastAreaHeight - 1
-        scale: root.toastProgress
-    }
-
-    // Placeholder toast content.
-    StyledRect {
-        visible: root.toastProgress > 0.0001
-        x: root.toastX + root.contentPadding
-        y: root.toastY + root.contentPadding
-        width: Math.max(0, root.toastWidth - root.contentPadding * 2)
-        height: Math.max(0, root.toastAreaHeight - root.contentPadding * 2)
-        radius: Math.min(Appearance.radii.card, height / 2)
-        color: Colors.surface_container
-    }
-
     // Placeholder control center content. The drawer band itself is filled by
     // Frame's surface shape as the cutout shrinks.
     StyledRect {
@@ -242,5 +177,23 @@ Item {
         height: Math.max(0, root.cutoutHeight - root.contentPadding * 2)
         radius: Math.min(Appearance.radii.card, width / 2)
         color: Colors.surface_container
+    }
+
+    // Notification toasts (top-right, attached to top/right frame).
+    Toasts {
+        id: toasts
+        cutoutTop: root.cutoutY
+        cutoutRight: root.cutoutRight
+        screenFocused: root.screenFocused
+    }
+
+    // Volume / brightness OSD (edge opposite the bar).
+    Osd {
+        id: osd
+        cutoutX: root.cutoutX
+        cutoutY: root.cutoutY
+        cutoutRight: root.cutoutRight
+        cutoutBottom: root.cutoutBottom
+        screenFocused: root.screenFocused
     }
 }

@@ -12,7 +12,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var names: ["launcher", "controlcenter", "toast"]
+    readonly property var names: ["launcher", "controlcenter"]
 
     property string current: ""
     property string targetScreen: ""
@@ -22,7 +22,6 @@ Singleton {
 
     property real launcherProgress: current === "launcher" ? 1 : 0
     property real controlCenterProgress: current === "controlcenter" ? 1 : 0
-    property real toastProgress: current === "toast" ? 1 : 0
 
     Behavior on launcherProgress {
         NumberAnimation {
@@ -32,13 +31,6 @@ Singleton {
         }
     }
     Behavior on controlCenterProgress {
-        NumberAnimation {
-            duration: Appearance.anim.emphasized
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
-        }
-    }
-    Behavior on toastProgress {
         NumberAnimation {
             duration: Appearance.anim.emphasized
             easing.type: Easing.BezierSpline
