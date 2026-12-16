@@ -129,4 +129,10 @@ PanelWindow {
             }
         }
     }
+
+    Bar {
+        screen: root.modelData
+        edge: root.barEdge
+        thickness: root.barThickness
+    }
 }
