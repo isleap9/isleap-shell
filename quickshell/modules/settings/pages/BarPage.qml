@@ -262,7 +262,7 @@ ColumnLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Clock format"
-            description: "24-hour, 12-hour, or time with the date beside it."
+            description: "24-hour, 12-hour, or time with the date beside it. Clicking the clock toggles the dashboard."
 
             Segmented {
                 segmentWidth: 96

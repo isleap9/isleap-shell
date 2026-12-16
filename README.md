@@ -127,7 +127,7 @@ The shell never edits your main Hyprland config.
   prefix expands the drawer from 720 to 1040 px and shows a scrollable 4×2
   thumbnail grid (configurable columns/rows/aspect) with 2D arrow navigation,
   Enter to apply, Random card and a cached 4-color Matugen preview strip.
-- **Dashboard** (top edge, hover top frame edge or IPC `drawers toggle dashboard`):
+- **Dashboard** (top edge; click the bar clock, hover the top frame edge when the bar is not on top, or run `qs ipc call drawers toggle dashboard`):
   Open-Meteo weather (city geocoded once and stored as lat/lon, or enter
   coordinates manually; metric/imperial; 5-day forecast; cached offline) and
   system resource rings for CPU, GPU and RAM with a 60-second sparkline.
@@ -202,7 +202,10 @@ Include snippets for existing app configs:
   forecast is cached in `~/.local/state/isleap-shell/weather-cache.json` and
   is shown with an “Offline” badge if refreshing fails.
 - **Wallpaper picker empty**: choose the folder in Settings → Launcher →
-  Wallpaper picker (default `~/Pictures/walls`). Thumbnails are decoded
-  asynchronously at 480×300.
+  Wallpaper picker (default `~/Pictures/walls`; this machine is set to
+  `~/Pictures/Wallpapers`). Thumbnails are decoded asynchronously at 480×300.
+- **Opening the dashboard without a keybind**: click the clock on the bar, or
+  run `qs ipc call drawers toggle dashboard`. Hovering the top frame edge also
+  works when the bar is not on the top edge.
 - **Quickshell Qt version warning**: rebuild the `quickshell` package after
   Qt updates (`yay -S quickshell`).

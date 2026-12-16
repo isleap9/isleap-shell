@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.components
 import qs.config
 import qs.services
 
@@ -8,6 +9,8 @@ Item {
     id: root
 
     property bool vertical: true
+
+    signal clicked
 
     readonly property bool use12h: Config.bar.clockFormat === "12h"
     readonly property bool withDate: Config.bar.showDate || Config.bar.clockFormat === "with date"
@@ -95,5 +98,19 @@ Item {
             font.family: Appearance.fonts.ui
             font.pixelSize: 11
         }
+    }
+
+    StateLayer {
+        radius: 18
+        hovered: clockMouse.containsMouse
+        pressed: clockMouse.pressed
+    }
+
+    MouseArea {
+        id: clockMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.clicked()
     }
 }

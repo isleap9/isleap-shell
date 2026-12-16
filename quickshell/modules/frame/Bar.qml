@@ -259,6 +259,7 @@ Item {
         id: clockComp
         BarClock {
             vertical: root.vertical
+            onClicked: Drawers.toggle("dashboard")
         }
     }
 
