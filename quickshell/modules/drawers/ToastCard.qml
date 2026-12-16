@@ -105,27 +105,29 @@ Item {
         const top = root.y0;
         const bottom = root.y1;
         const r = root.cornerRadius;
-        const w = root.width;
-        const h = root.height;
+        const left = root.cutoutLeft;
+        const frameTop = root.cutoutTop;
+        const right = root.cutoutRight;
+        const frameBottom = root.cutoutBottom;
         const P = root.px;
 
         if (root.attached) {
             if (root.alignRight && root.alignTop) {
-                return `M ${P(x0)} 0 L ${P(w)} 0 L ${P(w)} ${P(bottom)} L ${P(x0 + r)} ${P(bottom)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0)} ${P(bottom - r)} L ${P(x0)} 0 Z`;
+                return `M ${P(x0)} ${P(frameTop)} L ${P(right)} ${P(frameTop)} L ${P(right)} ${P(bottom)} L ${P(x0 + r)} ${P(bottom)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0)} ${P(bottom - r)} L ${P(x0)} ${P(frameTop)} Z`;
             }
             if (!root.alignRight && root.alignTop) {
-                return `M 0 0 L ${P(x1)} 0 L ${P(x1)} ${P(bottom - r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1 - r)} ${P(bottom)} L 0 ${P(bottom)} Z`;
+                return `M ${P(left)} ${P(frameTop)} L ${P(x1)} ${P(frameTop)} L ${P(x1)} ${P(bottom - r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1 - r)} ${P(bottom)} L ${P(left)} ${P(bottom)} Z`;
             }
             if (root.alignRight && !root.alignTop) {
-                return `M ${P(x0 + r)} ${P(top)} L ${P(w)} ${P(top)} L ${P(w)} ${P(h)} L ${P(x0)} ${P(h)} L ${P(x0)} ${P(top + r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0 + r)} ${P(top)} Z`;
+                return `M ${P(x0 + r)} ${P(top)} L ${P(right)} ${P(top)} L ${P(right)} ${P(frameBottom)} L ${P(x0)} ${P(frameBottom)} L ${P(x0)} ${P(top + r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0 + r)} ${P(top)} Z`;
             }
-            return `M 0 ${P(top)} L ${P(x1 - r)} ${P(top)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1)} ${P(top + r)} L ${P(x1)} ${P(h)} L 0 ${P(h)} Z`;
+            return `M ${P(left)} ${P(top)} L ${P(x1 - r)} ${P(top)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1)} ${P(top + r)} L ${P(x1)} ${P(frameBottom)} L ${P(left)} ${P(frameBottom)} Z`;
         }
 
         if (root.alignRight) {
-            return `M ${P(x0 + r)} ${P(top)} L ${P(w)} ${P(top)} L ${P(w)} ${P(bottom)} L ${P(x0 + r)} ${P(bottom)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0)} ${P(bottom - r)} L ${P(x0)} ${P(top + r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0 + r)} ${P(top)} Z`;
+            return `M ${P(x0 + r)} ${P(top)} L ${P(right)} ${P(top)} L ${P(right)} ${P(bottom)} L ${P(x0 + r)} ${P(bottom)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0)} ${P(bottom - r)} L ${P(x0)} ${P(top + r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0 + r)} ${P(top)} Z`;
         }
-        return `M 0 ${P(top)} L ${P(x1 - r)} ${P(top)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1)} ${P(top + r)} L ${P(x1)} ${P(bottom - r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1 - r)} ${P(bottom)} L 0 ${P(bottom)} Z`;
+        return `M ${P(left)} ${P(top)} L ${P(x1 - r)} ${P(top)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1)} ${P(top + r)} L ${P(x1)} ${P(bottom - r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1 - r)} ${P(bottom)} L ${P(left)} ${P(bottom)} Z`;
     }
 
     function buildFlares(): var {
