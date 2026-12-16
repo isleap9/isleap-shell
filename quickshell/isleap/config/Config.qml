@@ -15,6 +15,7 @@ Singleton {
 
     readonly property alias appearance: adapter.appearance
     readonly property alias bar: adapter.bar
+    readonly property alias monitors: adapter.monitors
     readonly property alias drawers: adapter.drawers
     readonly property alias launcher: adapter.launcher
     readonly property alias notifications: adapter.notifications
@@ -68,6 +69,12 @@ Singleton {
                 property int workspaceCount: 5
                 property string clockFormat: "24h"
                 property bool showDate: false
+            }
+
+            property JsonObject monitors: JsonObject {
+                property string main: ""
+                property var barHidden: []
+                property string popups: "focused"
             }
 
             property JsonObject drawers: JsonObject {

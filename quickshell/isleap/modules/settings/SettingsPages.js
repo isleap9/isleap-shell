@@ -20,6 +20,14 @@ var pages = [
         implemented: true
     },
     {
+        id: "monitors",
+        title: "Monitors",
+        subtitle: "Arrangement, resolution, scaling and main monitor",
+        icon: "monitor",
+        keywords: "monitors displays screen resolution refresh scale rotation orientation vrr mirror hdr icc position arrange main monitor bar visibility popups",
+        implemented: true
+    },
+    {
         id: "drawers",
         title: "Drawers",
         subtitle: "Drawer widths, hover behavior and timing",

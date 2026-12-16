@@ -29,11 +29,13 @@ Item {
     readonly property int frameThickness: Config.appearance.frameThickness
     readonly property int barThickness: Config.bar.thickness
     readonly property string barEdge: Config.bar.edge
+    readonly property bool barHiddenHere: (Config.monitors.barHidden ?? []).includes(screenName)
+    readonly property int barEdgeThickness: root.barHiddenHere ? frameThickness : barThickness
 
-    readonly property int edgeLeft: barEdge === "left" ? barThickness : frameThickness
-    readonly property int edgeRight: barEdge === "right" ? barThickness : frameThickness
-    readonly property int edgeTop: barEdge === "top" ? barThickness : frameThickness
-    readonly property int edgeBottom: barEdge === "bottom" ? barThickness : frameThickness
+    readonly property int edgeLeft: barEdge === "left" ? barEdgeThickness : frameThickness
+    readonly property int edgeRight: barEdge === "right" ? barEdgeThickness : frameThickness
+    readonly property int edgeTop: barEdge === "top" ? barEdgeThickness : frameThickness
+    readonly property int edgeBottom: barEdge === "bottom" ? barEdgeThickness : frameThickness
 
     readonly property real controlCenterWidth: Config.drawers.controlCenterWidth
     readonly property real controlCenterProgress: root.isTarget ? Drawers.controlCenterProgress : 0

@@ -17,8 +17,10 @@ Scope {
     readonly property int barThickness: Config.bar.thickness
     readonly property string barEdge: Config.bar.edge
 
+    readonly property bool barHiddenHere: (Config.monitors.barHidden ?? []).includes(root.modelData.name)
+
     function thicknessFor(edge: string): int {
-        return edge === barEdge ? barThickness : frameThickness;
+        return edge === barEdge && !root.barHiddenHere ? barThickness : frameThickness;
     }
 
     component EdgeReserve: PanelWindow {

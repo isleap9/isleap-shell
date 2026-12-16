@@ -43,6 +43,15 @@ Singleton {
     }
 
     function focusedScreenName(): string {
+        if (Config.monitors.popups === "main") {
+            const screens = Quickshell.screens;
+            const chosen = screens.find(screen => screen.name === Config.monitors.main);
+            if (chosen)
+                return chosen.name;
+            const biggest = [...screens].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+            if (biggest)
+                return biggest.name;
+        }
         const monitor = Hyprland.focusedMonitor;
         if (monitor?.name)
             return monitor.name;

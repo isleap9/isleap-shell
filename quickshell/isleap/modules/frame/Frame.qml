@@ -36,11 +36,13 @@ PanelWindow {
     readonly property int frameThickness: Config.appearance.frameThickness
     readonly property int barThickness: Config.bar.thickness
     readonly property string barEdge: Config.bar.edge
+    readonly property bool barHiddenHere: (Config.monitors.barHidden ?? []).includes(modelData.name)
+    readonly property int barEdgeThickness: root.barHiddenHere ? frameThickness : barThickness
 
-    readonly property int edgeLeft: barEdge === "left" ? barThickness : frameThickness
-    readonly property int edgeRight: barEdge === "right" ? barThickness : frameThickness
-    readonly property int edgeTop: barEdge === "top" ? barThickness : frameThickness
-    readonly property int edgeBottom: barEdge === "bottom" ? barThickness : frameThickness
+    readonly property int edgeLeft: barEdge === "left" ? barEdgeThickness : frameThickness
+    readonly property int edgeRight: barEdge === "right" ? barEdgeThickness : frameThickness
+    readonly property int edgeTop: barEdge === "top" ? barEdgeThickness : frameThickness
+    readonly property int edgeBottom: barEdge === "bottom" ? barEdgeThickness : frameThickness
 
     readonly property real controlCenterInset: drawerHere
         ? Config.drawers.controlCenterWidth * Drawers.controlCenterProgress
@@ -164,6 +166,7 @@ PanelWindow {
     }
 
     Bar {
+        visible: !root.barHiddenHere
         screen: root.modelData
         edge: root.barEdge
         thickness: root.barThickness

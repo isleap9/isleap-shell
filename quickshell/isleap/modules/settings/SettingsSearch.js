@@ -24,6 +24,16 @@ var entries = [
     { page: "bar", title: "Clock format", description: "24-hour, 12-hour or date clock", keywords: "clock format time 24h 12h date" },
     { page: "bar", title: "Show date", description: "Show a short date next to the clock", keywords: "clock date show" },
 
+    { page: "monitors", title: "Monitor arrangement", description: "Drag monitors to arrange them and pick the main monitor", keywords: "monitors displays screen arrangement position layout drag main extend mirror" },
+    { page: "monitors", title: "Resolution and refresh rate", description: "Choose resolution and refresh rate per monitor", keywords: "monitors resolution refresh rate mode display hz" },
+    { page: "monitors", title: "Scale and orientation", description: "Scale, rotation and flipped orientation", keywords: "monitors scale hidpi rotation transform flip orientation" },
+    { page: "monitors", title: "VRR and mirroring", description: "Variable refresh rate and mirror another display", keywords: "monitors vrr mirror display variable refresh" },
+    { page: "monitors", title: "Monitor enabled and screen", description: "Disable a monitor or toggle its screen (DPMS)", keywords: "monitors disabled enable power screen dpms" },
+    { page: "monitors", title: "Identify monitor", description: "Show the monitor name on screen for a few seconds", keywords: "monitors identify label name" },
+    { page: "monitors", title: "Monitor bar visibility", description: "Choose which monitors show the bar", keywords: "monitors bar visibility hide show" },
+    { page: "monitors", title: "Popup monitor", description: "Open shell popups on focused or main monitor", keywords: "monitors popups launcher control center main focused" },
+    { page: "monitors", title: "Monitor advanced color", description: "Bit depth, color management, HDR brightness and ICC profile", keywords: "monitors advanced hdr color management bit depth icc srgb wide gamut" },
+
     { page: "drawers", title: "Open on hover", description: "Open drawers when hovering bar controls", keywords: "drawer hover open" },
     { page: "drawers", title: "Hover delay", description: "Delay before hover opens a drawer", keywords: "hover delay timeout drawer" },
     { page: "drawers", title: "Launcher width", description: "Maximum width of the bottom launcher", keywords: "launcher width drawer size" },

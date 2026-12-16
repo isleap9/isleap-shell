@@ -23,6 +23,12 @@ var bar = {
     showDate: false
 };
 
+var monitors = {
+    main: "",
+    barHidden: [],
+    popups: "focused"
+};
+
 var drawers = {
     openOnHover: true,
     hoverDelayMs: 150,
