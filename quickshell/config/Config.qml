@@ -61,6 +61,7 @@ Singleton {
                     "workspaces",
                     "activeWindow",
                     "spacer",
+                    "tray",
                     "status",
                     "clock",
                     "power"

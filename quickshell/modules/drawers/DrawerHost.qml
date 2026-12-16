@@ -67,6 +67,23 @@ Item {
         }
     }
 
+    // ---- Power menu: bottom edge, centered, partial width ------------------
+    readonly property real powerFullWidth: 640
+    property real powerFullHeight: powerContent.implicitHeight + root.contentPadding * 2
+    readonly property real powerProgress: root.isTarget ? Drawers.powerProgress : 0
+    readonly property real powerX: cutoutX + (cutoutWidth - powerFullWidth) / 2
+    readonly property real powerWidth: Math.min(powerFullWidth, Math.max(0, cutoutWidth))
+    readonly property real powerAreaHeight: powerFullHeight * powerProgress
+    readonly property real powerTop: cutoutBottom - powerAreaHeight
+
+    Behavior on powerFullHeight {
+        NumberAnimation {
+            duration: Appearance.anim.standard
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.standardCurve
+        }
+    }
+
     // ---- Control center: right edge, full height ---------------------------
     readonly property real controlCenterLeft: cutoutRight
     readonly property real controlCenterAreaWidth: Math.max(0, controlCenterWidth * controlCenterProgress)
@@ -74,6 +91,10 @@ Item {
     readonly property int contentPadding: 12
 
     // Input mask regions exposed to Frame.
+    readonly property alias powerMaskX: powerClip.x
+    readonly property alias powerMaskY: powerClip.y
+    readonly property alias powerMaskWidth: powerClip.width
+    readonly property alias powerMaskHeight: powerClip.height
     readonly property alias toastsMaskX: toasts.maskX
     readonly property alias toastsMaskY: toasts.maskY
     readonly property alias toastsMaskWidth: toasts.maskWidth
@@ -89,53 +110,13 @@ Item {
 
     // Launcher background (surface color, free top corners, extends into the
     // bottom frame so there is no seam along the junction).
-    Shape {
-        id: launcherBackground
-        anchors.fill: parent
+    BottomDrawerBackground {
+        drawerX: root.launcherX
+        drawerWidth: root.launcherWidth
+        drawerTop: root.launcherTop
+        drawerHeight: root.launcherAreaHeight
+        bottomY: root.height
         visible: root.launcherProgress > 0.0001 && root.launcherAreaHeight > 0.01
-
-        ShapePath {
-            id: launcherPath
-
-            fillColor: Colors.surface
-            strokeColor: "transparent"
-            strokeWidth: 0
-
-            readonly property real r: Math.min(Appearance.radii.drawer, root.launcherAreaHeight, root.launcherWidth / 2)
-            readonly property real left: root.launcherX
-            readonly property real right: root.launcherX + root.launcherWidth
-            readonly property real top: root.launcherTop
-            readonly property real bottom: root.height
-
-            startX: launcherPath.left + launcherPath.r
-            startY: launcherPath.top
-            PathLine { x: launcherPath.right - launcherPath.r; y: launcherPath.top }
-            PathArc {
-                x: launcherPath.right
-                y: launcherPath.top + launcherPath.r
-                radiusX: launcherPath.r
-                radiusY: launcherPath.r
-                direction: PathArc.Clockwise
-            }
-            PathLine { x: launcherPath.right; y: launcherPath.bottom }
-            PathLine { x: launcherPath.left; y: launcherPath.bottom }
-            PathLine { x: launcherPath.left; y: launcherPath.top + launcherPath.r }
-            PathArc {
-                x: launcherPath.left + launcherPath.r
-                y: launcherPath.top
-                radiusX: launcherPath.r
-                radiusY: launcherPath.r
-                direction: PathArc.Clockwise
-            }
-
-            Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
-            }
-        }
     }
 
     Flare {
@@ -176,6 +157,52 @@ Item {
         }
     }
 
+    // Power menu drawer: same bottom-edge geometry as the launcher, compact.
+    BottomDrawerBackground {
+        drawerX: root.powerX
+        drawerWidth: root.powerWidth
+        drawerTop: root.powerTop
+        drawerHeight: root.powerAreaHeight
+        bottomY: root.height
+        visible: root.powerProgress > 0.0001 && root.powerAreaHeight > 0.01
+    }
+
+    Flare {
+        visible: root.powerProgress > 0.0001
+        fillCorner: "bottomRight"
+        x: root.powerX - radius + 1
+        y: root.cutoutBottom - radius + 1
+        scale: root.powerProgress
+    }
+
+    Flare {
+        visible: root.powerProgress > 0.0001
+        fillCorner: "bottomLeft"
+        x: root.powerX + root.powerWidth - 1
+        y: root.cutoutBottom - radius + 1
+        scale: root.powerProgress
+    }
+
+    Item {
+        id: powerClip
+        visible: root.powerProgress > 0.0001
+        x: root.powerX
+        y: root.powerTop
+        width: root.powerWidth
+        height: root.powerAreaHeight
+        clip: true
+
+        PowerMenu {
+            id: powerContent
+            active: root.isTarget && Drawers.current === "power"
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: root.contentPadding
+            width: Math.min(implicitWidth, parent.width - root.contentPadding * 2)
+            height: implicitHeight
+        }
+    }
+
     // Control center content: a fixed-size card anchored to the right side,
     // revealed as the clipped drawer area expands leftward.
     Item {
@@ -202,6 +229,7 @@ Item {
                 anchors.margins: 12
                 active: root.isTarget && Drawers.current === "controlcenter"
                 onSettingsRequested: root.settingsRequested()
+                onPowerRequested: Drawers.toggle("power")
             }
         }
     }

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.SystemTray
 import qs.config
 import qs.services
 import "bar"
@@ -31,10 +32,24 @@ Item {
     readonly property bool vertical: edge === "left" || edge === "right"
     readonly property bool autoHidden: Config.bar.autoHide && !root.revealBar
 
+    readonly property int trayItemCount: SystemTray.items ? SystemTray.items.values.length : 0
+
     readonly property var enabledModules: {
-        const known = ["launcher", "workspaces", "activeWindow", "spacer", "status", "clock", "power"];
+        const known = ["launcher", "workspaces", "activeWindow", "spacer", "tray", "status", "clock", "power"];
         const disabled = Config.bar.disabled ?? [];
-        return (Config.bar.modules ?? []).filter(name => known.includes(name) && !disabled.includes(name));
+        const configured = Config.bar.modules ?? [];
+        const list = configured.filter(name => known.includes(name) && !disabled.includes(name));
+
+        // Older config files predate the tray module: keep it visible by
+        // default next to the status capsule unless it is explicitly disabled.
+        if (!configured.includes("tray") && !disabled.includes("tray")) {
+            const statusIndex = list.indexOf("status");
+            if (statusIndex === -1)
+                list.push("tray");
+            else
+                list.splice(statusIndex, 0, "tray");
+        }
+        return list.filter(name => name !== "tray" || root.trayItemCount > 0);
     }
 
     readonly property real stripX: edge === "right" ? width - thickness : 0
@@ -150,6 +165,8 @@ Item {
                                     return activeWindowComp;
                                 case "spacer":
                                     return spacerComp;
+                                case "tray":
+                                    return trayComp;
                                 case "status":
                                     return statusComp;
                                 case "clock":
@@ -199,6 +216,15 @@ Item {
     Component {
         id: spacerComp
         Item {}
+    }
+
+    Component {
+        id: trayComp
+        Tray {
+            screen: root.screen
+            vertical: root.vertical
+            edge: root.edge
+        }
     }
 
     Component {

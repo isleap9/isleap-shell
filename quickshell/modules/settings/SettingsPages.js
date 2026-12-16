@@ -16,7 +16,7 @@ var pages = [
         title: "Bar",
         subtitle: "Bar edge, thickness, modules, workspaces and clock",
         icon: "toolbar",
-        keywords: "edge left top right bottom thickness frame auto hide modules order reorder launcher workspaces status clock power workspace style count date",
+        keywords: "edge left top right bottom thickness frame auto hide modules order reorder launcher workspaces active window spacer system tray tray icons status clock power workspace style count date",
         implemented: true
     },
     {

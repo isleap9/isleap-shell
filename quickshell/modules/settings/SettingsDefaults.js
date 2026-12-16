@@ -16,7 +16,7 @@ var bar = {
     edge: "left",
     thickness: 64,
     autoHide: false,
-    modules: ["launcher", "workspaces", "activeWindow", "spacer", "status", "clock", "power"],
+    modules: ["launcher", "workspaces", "activeWindow", "spacer", "tray", "status", "clock", "power"],
     disabled: [],
     workspaceStyle: "pills",
     workspaceCount: 5,

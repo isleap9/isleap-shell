@@ -19,7 +19,7 @@ var entries = [
     { page: "bar", title: "Bar thickness", description: "Width of the bar strip on its edge", keywords: "thickness width size bar" },
     { page: "bar", title: "Frame thickness", description: "Border around the desktop on other edges", keywords: "frame border thickness size" },
     { page: "bar", title: "Auto-hide", description: "Hide bar modules until the pointer touches the edge", keywords: "auto hide reveal bar" },
-    { page: "bar", title: "Modules", description: "Toggle and reorder bar modules", keywords: "modules launcher workspaces active window spacer status clock power reorder toggle" },
+    { page: "bar", title: "Modules", description: "Toggle and reorder bar modules", keywords: "modules launcher workspaces active window spacer system tray tray icons status clock power reorder toggle" },
     { page: "bar", title: "Workspace style", description: "Pills, dots or numbers workspace indicators", keywords: "workspace style pills dots numbers capsule" },
     { page: "bar", title: "Workspace count", description: "Number of workspace slots shown", keywords: "workspace count number slots" },
     { page: "bar", title: "Clock format", description: "24-hour, 12-hour or date clock", keywords: "clock format time 24h 12h date" },

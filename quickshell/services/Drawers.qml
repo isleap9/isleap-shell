@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     readonly property var sections: ["audio", "network", "bluetooth", "battery"]
-    readonly property var names: ["launcher", "controlcenter"].concat(root.sections)
+    readonly property var names: ["launcher", "controlcenter", "power"].concat(root.sections)
 
     property string current: ""
     property string targetScreen: ""
@@ -21,11 +21,13 @@ Singleton {
 
     readonly property bool anyOpen: current !== ""
     readonly property bool launcherOpen: current === "launcher"
+    readonly property bool powerOpen: current === "power"
     readonly property bool sectionOpen: root.sections.indexOf(current) !== -1
     readonly property string section: sectionOpen ? current : lastSection
 
     property real launcherProgress: current === "launcher" ? 1 : 0
     property real controlCenterProgress: current === "controlcenter" ? 1 : 0
+    property real powerProgress: current === "power" ? 1 : 0
     property real sectionProgress: sectionOpen ? 1 : 0
 
     Behavior on launcherProgress {
@@ -36,6 +38,13 @@ Singleton {
         }
     }
     Behavior on controlCenterProgress {
+        NumberAnimation {
+            duration: Appearance.anim.emphasized
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        }
+    }
+    Behavior on powerProgress {
         NumberAnimation {
             duration: Appearance.anim.emphasized
             easing.type: Easing.BezierSpline

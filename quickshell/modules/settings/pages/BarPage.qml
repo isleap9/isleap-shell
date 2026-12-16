@@ -14,7 +14,7 @@ ColumnLayout {
     spacing: 16
 
     readonly property var knownModules: [
-        "launcher", "workspaces", "activeWindow", "spacer", "status", "clock", "power"
+        "launcher", "workspaces", "activeWindow", "spacer", "tray", "status", "clock", "power"
     ]
 
     readonly property var moduleMeta: ({
@@ -22,6 +22,7 @@ ColumnLayout {
         workspaces: { label: "Workspaces", icon: "workspaces", description: "Workspace switcher capsule." },
         activeWindow: { label: "Active window", icon: "web_asset", description: "Icon of the focused window." },
         spacer: { label: "Spacer", icon: "space_bar", description: "Expands to push the modules apart." },
+        tray: { label: "System tray", icon: "widgets", description: "Status icons from tray applications." },
         status: { label: "Status", icon: "wifi", description: "Wi-Fi, Bluetooth, volume and battery status." },
         clock: { label: "Clock", icon: "schedule", description: "Time and optional date." },
         power: { label: "Power", icon: "power_settings_new", description: "Opens the session actions." }
@@ -37,8 +38,16 @@ ColumnLayout {
                 result.push(name);
         }
         for (const name of root.knownModules) {
-            if (!result.includes(name))
-                result.push(name);
+            if (result.includes(name))
+                continue;
+            if (name === "tray") {
+                const statusIndex = result.indexOf("status");
+                if (statusIndex !== -1) {
+                    result.splice(statusIndex, 0, name);
+                    continue;
+                }
+            }
+            result.push(name);
         }
         return result;
     }

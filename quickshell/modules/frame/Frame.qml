@@ -90,6 +90,13 @@ PanelWindow {
         }
 
         Region {
+            x: Math.round(drawerHost.powerMaskX)
+            y: Math.round(drawerHost.powerMaskY)
+            width: Math.round(drawerHost.powerMaskWidth)
+            height: Math.round(drawerHost.powerMaskHeight)
+        }
+
+        Region {
             x: Math.round(drawerHost.osdMaskX)
             y: Math.round(drawerHost.osdMaskY)
             width: Math.round(drawerHost.osdMaskWidth)
@@ -184,6 +191,7 @@ PanelWindow {
         launcherOpen: Drawers.launcherOpen && root.drawerHere
 
         onLauncherRequested: Drawers.toggle("launcher")
+        onPowerRequested: Drawers.toggle("power")
         onSectionRequested: section => Drawers.toggle(section)
         onLauncherHovered: hovered => {
             if (hovered && Config.drawers.openOnHover && Drawers.current === "")
