@@ -63,6 +63,8 @@ Item {
     function setCategory(name: string): void {
         category = name;
         selectedIndex = 0;
+        if (name === "Wallpapers")
+            Wallpaper.refreshFolder();
         search.forceActiveFocus();
     }
 

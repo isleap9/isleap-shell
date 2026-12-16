@@ -22,7 +22,7 @@ Singleton {
             name: "Open Control Center",
             description: "Toggle the control center drawer",
             icon: "tune",
-            command: ["qs", "-c", "isleap", "ipc", "call", "drawers", "toggle", "controlcenter"]
+            command: ["qs", "ipc", "call", "drawers", "toggle", "controlcenter"]
         },
         {
             id: "action:reload-hyprland",
@@ -251,6 +251,40 @@ Singleton {
         }));
     }
 
+    function wallpaperName(path: string): string {
+        const parts = String(path || "").split("/");
+        const file = parts[parts.length - 1] || String(path || "");
+        return file.replace(/\.[^.]+$/, "");
+    }
+
+    function wallpaperResults(query: string, limit: int): var {
+        const needle = query.trim();
+        const scored = [];
+        for (const path of (Wallpaper.folderImages ?? [])) {
+            const name = root.wallpaperName(path);
+            const score = root.fuzzyScore(name, needle);
+            if (score > 0)
+                scored.push({ path: path, name: name, score: needle ? score : 0 });
+        }
+        if (needle)
+            scored.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+        else
+            scored.sort((a, b) => a.name.localeCompare(b.name));
+
+        return scored.slice(0, limit).map(item => ({
+            kind: "wallpaper",
+            id: "wallpaper:" + item.path,
+            appId: "",
+            name: item.name,
+            description: "Set as wallpaper",
+            icon: "wallpaper",
+            iconImage: Wallpaper.urlFor(item.path),
+            emoji: "",
+            copyText: "",
+            payload: item.path
+        }));
+    }
+
     function resultsFor(query: string, category: string, limit: int): var {
         const max = Math.max(1, limit || 4);
         const prefix = root.prefixInfo(query);
@@ -264,8 +298,9 @@ Singleton {
         switch (category) {
         case "Actions":
             return root.actionResults(query, max);
-        case "Clipboard":
         case "Wallpapers":
+            return root.wallpaperResults(query, max);
+        case "Clipboard":
             return [];
         default:
             return root.appResults(query, max);
@@ -286,6 +321,12 @@ Singleton {
         case "action":
             if (result.payload?.command?.length) {
                 Quickshell.execDetached(result.payload.command);
+                return true;
+            }
+            return false;
+        case "wallpaper":
+            if (result.payload) {
+                Wallpaper.setWallpaper(result.payload);
                 return true;
             }
             return false;
