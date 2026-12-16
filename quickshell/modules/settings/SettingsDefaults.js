@@ -5,6 +5,7 @@ var appearance = {
     mode: "dark",
     schemeType: "scheme-tonal-spot",
     contrast: 0.0,
+    avatar: "",
     animScale: 1.0,
     curvePreset: "material",
     frameThickness: 12,

@@ -6,9 +6,9 @@ var pages = [
     {
         id: "appearance",
         title: "Appearance",
-        subtitle: "Wallpaper, Material palette and per-app theming",
+        subtitle: "Wallpaper, user icon, Material palette and per-app theming",
         icon: "palette",
-        keywords: "wallpaper mode dark light scheme type contrast palette colors theming kitty starship gtk qt btop hyprland quickshell",
+        keywords: "wallpaper user avatar profile icon mode dark light scheme type contrast palette colors theming kitty starship gtk qt btop hyprland quickshell",
         implemented: true
     },
     {

@@ -20,6 +20,7 @@ ColumnLayout {
         Config.appearance.mode = Defaults.appearance.mode;
         Config.appearance.schemeType = Defaults.appearance.schemeType;
         Config.appearance.contrast = Defaults.appearance.contrast;
+        Config.appearance.avatar = Defaults.appearance.avatar;
         Config.theming.apply.quickshell = Defaults.themingApply.quickshell;
         Config.theming.apply.hyprland = Defaults.themingApply.hyprland;
         Config.theming.apply.kitty = Defaults.themingApply.kitty;
@@ -47,6 +48,79 @@ ColumnLayout {
         currentFolder: "file://" + Quickshell.env("HOME") + "/Pictures/Wallpapers"
         nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif)"]
         onAccepted: Wallpaper.setWallpaper(selectedFile)
+    }
+
+    FileDialog {
+        id: avatarDialog
+        title: "Choose a user icon"
+        currentFolder: "file://" + Quickshell.env("HOME") + "/Pictures"
+        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif *.avif)"]
+        onAccepted: Profile.setAvatar(selectedFile)
+    }
+
+    Card {
+        Layout.fillWidth: true
+        title: "User icon"
+        subtitle: "Shown in the control center header. Leave empty to use the default person icon."
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 16
+
+            UserAvatar {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredWidth: 64
+                Layout.preferredHeight: 64
+                diameter: 64
+                iconSize: 34
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 3
+
+                Text {
+                    Layout.fillWidth: true
+                    text: Profile.avatarPath.length > 0 ? Profile.avatarName : "Default icon"
+                    color: Colors.on_surface
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: Appearance.fonts.body
+                    font.weight: Appearance.fonts.weightMedium
+                    elide: Text.ElideMiddle
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: Profile.avatarPath.length > 0
+                        ? Profile.avatarPath
+                        : "No image selected"
+                    color: Colors.on_surface_variant
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: Appearance.fonts.caption
+                    elide: Text.ElideMiddle
+                }
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 8
+
+                PillButton {
+                    text: "Choose icon"
+                    icon: "image"
+                    filled: true
+                    onClicked: avatarDialog.open()
+                }
+
+                PillButton {
+                    text: "Remove"
+                    icon: "delete"
+                    interactive: Profile.avatarPath.length > 0
+                    onClicked: Profile.clearAvatar()
+                }
+            }
+        }
     }
 
     Card {

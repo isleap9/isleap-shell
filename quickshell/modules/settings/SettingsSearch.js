@@ -2,6 +2,7 @@
 
 // Cross-page search index. Each entry maps a control to its settings page.
 var entries = [
+    { page: "appearance", title: "User icon", description: "Choose an image shown in the control center header", keywords: "user avatar profile icon image account person face control center" },
     { page: "appearance", title: "Wallpaper", description: "Choose an image or regenerate the palette", keywords: "wallpaper image file awww matugen choose" },
     { page: "appearance", title: "Mode", description: "Dark or light Material surface palette", keywords: "dark light mode theme appearance" },
     { page: "appearance", title: "Scheme type", description: "Matugen color generation style and chips", keywords: "scheme tonal spot vibrant expressive fidelity content neutral monochrome rainbow fruit salad smart palette matugen" },

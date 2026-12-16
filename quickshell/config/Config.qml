@@ -42,6 +42,7 @@ Singleton {
                 property real contrast: 0.0
                 property string wallpaper: ""
                 property string wallpaperDir: ""
+                property string avatar: ""
                 property var customSeed: null
                 property real animScale: 1.0
                 property string curvePreset: "material"

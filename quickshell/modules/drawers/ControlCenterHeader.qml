@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import Quickshell
 import qs.components
 import qs.config
@@ -26,22 +27,40 @@ Item {
         precision: SystemClock.Minutes
     }
 
+    FileDialog {
+        id: avatarDialog
+        title: "Choose a user icon"
+        currentFolder: "file://" + Quickshell.env("HOME") + "/Pictures"
+        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif *.avif)"]
+        onAccepted: Profile.setAvatar(selectedFile)
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 12
 
-        StyledRect {
+        Item {
             Layout.preferredWidth: 48
             Layout.preferredHeight: 48
             Layout.alignment: Qt.AlignVCenter
-            radius: 24
-            color: Colors.primary_container
 
-            MaterialIcon {
-                anchors.centerIn: parent
-                icon: "person"
-                size: 26
-                color: Colors.on_primary_container
+            UserAvatar {
+                anchors.fill: parent
+                diameter: 48
+            }
+
+            StateLayer {
+                radius: 24
+                hovered: avatarMouse.containsMouse
+                pressed: avatarMouse.pressed
+            }
+
+            MouseArea {
+                id: avatarMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: avatarDialog.open()
             }
         }
 
