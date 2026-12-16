@@ -21,6 +21,10 @@ Singleton {
     property bool lastMuted: false
     property int lastBrightness: -1
 
+    // The control center already shows the volume/brightness sliders, so an
+    // OSD on top of it would cut through the drawer. Suppress it while open.
+    readonly property bool blockedByControlCenter: Drawers.current === "controlcenter"
+
     readonly property int percent: Math.round(Math.max(0, Math.min(1, value)) * 100)
     readonly property string label: {
 
@@ -60,6 +64,14 @@ Singleton {
         id: hideTimer
         interval: 1600
         onTriggered: root.active = false
+    }
+
+    Connections {
+        target: Drawers
+        function onCurrentChanged() {
+            if (root.blockedByControlCenter)
+                root.dismiss();
+        }
     }
 
     Connections {
@@ -112,6 +124,8 @@ Singleton {
     }
 
     function showVolume(): void {
+        if (root.blockedByControlCenter)
+            return;
         kind = "volume";
         value = Audio.volume;
         muted = Audio.muted;
@@ -120,6 +134,8 @@ Singleton {
     }
 
     function showBrightness(): void {
+        if (root.blockedByControlCenter)
+            return;
         kind = "brightness";
         value = Brightness.percent / 100;
         muted = false;
