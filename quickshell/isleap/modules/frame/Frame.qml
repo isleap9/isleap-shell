@@ -177,6 +177,11 @@ PanelWindow {
         id: drawerHost
         screenName: root.modelData.name
         z: 10
+
+        onSettingsRequested: {
+            Drawers.close();
+            Settings.show();
+        }
     }
 
     // Dismiss on outside click (Hyprland focus grab) or Escape. Only the

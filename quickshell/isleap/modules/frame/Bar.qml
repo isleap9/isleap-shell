@@ -19,12 +19,14 @@ Item {
     required property int thickness
 
     property bool launcherOpen: false
+    property bool revealBar: false
 
     signal sectionRequested(string section)
     signal launcherRequested
     signal powerRequested
 
     readonly property bool vertical: edge === "left" || edge === "right"
+    readonly property bool autoHidden: Config.bar.autoHide && !root.revealBar
 
     readonly property var enabledModules: {
         const known = ["launcher", "workspaces", "activeWindow", "spacer", "status", "clock", "power"];
@@ -44,57 +46,110 @@ Item {
         width: root.stripWidth
         height: root.stripHeight
 
-        GridLayout {
+        // Subtle handle shown when auto-hide is active.
+        Rectangle {
+            visible: root.autoHidden
+            anchors.centerIn: parent
+            width: root.vertical ? 4 : 36
+            height: root.vertical ? 36 : 4
+            radius: 2
+            color: Colors.outline_variant
+            opacity: 0.8
+        }
+
+        Item {
+            id: stripContent
             anchors.fill: parent
-            anchors.margins: 6
-            columns: root.vertical ? 1 : Math.max(1, moduleRepeater.count)
-            rows: root.vertical ? Math.max(1, moduleRepeater.count) : 1
-            columnSpacing: 8
-            rowSpacing: 8
+            enabled: !root.autoHidden
+            opacity: root.autoHidden ? 0 : 1
 
-            Repeater {
-                id: moduleRepeater
-                model: root.enabledModules
+            transform: Translate {
+                x: root.autoHidden ? (root.edge === "left" ? -root.thickness / 2 : root.edge === "right" ? root.thickness / 2 : 0) : 0
+                y: root.autoHidden ? (root.edge === "top" ? -root.thickness / 2 : root.edge === "bottom" ? root.thickness / 2 : 0) : 0
 
-                delegate: Item {
-                    id: moduleHolder
+                Behavior on x {
+                    NumberAnimation {
+                        duration: Appearance.anim.standard
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Appearance.anim.standardCurve
+                    }
+                }
+                Behavior on y {
+                    NumberAnimation {
+                        duration: Appearance.anim.standard
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Appearance.anim.standardCurve
+                    }
+                }
+            }
 
-                    required property string modelData
-                    readonly property bool isSpacer: modelData === "spacer"
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Appearance.anim.standard
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.anim.standardCurve
+                }
+            }
 
-                    implicitWidth: moduleLoader.item ? moduleLoader.item.implicitWidth : 0
-                    implicitHeight: moduleLoader.item ? moduleLoader.item.implicitHeight : 0
+            GridLayout {
+                anchors.fill: parent
+                anchors.margins: 6
+                columns: root.vertical ? 1 : Math.max(1, moduleRepeater.count)
+                rows: root.vertical ? Math.max(1, moduleRepeater.count) : 1
+                columnSpacing: 8
+                rowSpacing: 8
 
-                    Layout.fillWidth: !root.vertical && isSpacer
-                    Layout.fillHeight: root.vertical && isSpacer
-                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Repeater {
+                    id: moduleRepeater
+                    model: root.enabledModules
 
-                    Loader {
-                        id: moduleLoader
-                        anchors.fill: parent
-                        sourceComponent: {
-                            switch (moduleHolder.modelData) {
-                            case "launcher":
-                                return launcherComp;
-                            case "workspaces":
-                                return workspacesComp;
-                            case "activeWindow":
-                                return activeWindowComp;
-                            case "spacer":
-                                return spacerComp;
-                            case "status":
-                                return statusComp;
-                            case "clock":
-                                return clockComp;
-                            case "power":
-                                return powerComp;
-                            default:
-                                return null;
+                    delegate: Item {
+                        id: moduleHolder
+
+                        required property string modelData
+                        readonly property bool isSpacer: modelData === "spacer"
+
+                        implicitWidth: moduleLoader.item ? moduleLoader.item.implicitWidth : 0
+                        implicitHeight: moduleLoader.item ? moduleLoader.item.implicitHeight : 0
+
+                        Layout.fillWidth: !root.vertical && isSpacer
+                        Layout.fillHeight: root.vertical && isSpacer
+                        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+
+                        Loader {
+                            id: moduleLoader
+                            anchors.fill: parent
+                            sourceComponent: {
+                                switch (moduleHolder.modelData) {
+                                case "launcher":
+                                    return launcherComp;
+                                case "workspaces":
+                                    return workspacesComp;
+                                case "activeWindow":
+                                    return activeWindowComp;
+                                case "spacer":
+                                    return spacerComp;
+                                case "status":
+                                    return statusComp;
+                                case "clock":
+                                    return clockComp;
+                                case "power":
+                                    return powerComp;
+                                default:
+                                    return null;
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+
+        // Hover detector over the whole bar strip. HoverHandler does not grab
+        // presses, so modules underneath keep receiving clicks and wheel events.
+        HoverHandler {
+            id: stripHover
+            onHoveredChanged: root.revealBar = hovered
         }
     }
 

@@ -3,6 +3,7 @@ import Quickshell
 import qs.config
 import qs.services
 import qs.modules.frame
+import qs.modules.settings
 
 ShellRoot {
     Variants {
@@ -14,4 +15,6 @@ ShellRoot {
         model: Quickshell.screens
         Reserve {}
     }
+
+    SettingsWindow {}
 }

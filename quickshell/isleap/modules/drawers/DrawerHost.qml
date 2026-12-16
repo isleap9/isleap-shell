@@ -18,6 +18,8 @@ Item {
 
     property string screenName: ""
 
+    signal settingsRequested
+
     readonly property bool isTarget: Drawers.targetScreen === "" || Drawers.targetScreen === screenName
     readonly property bool screenFocused: {
         const monitor = Hypr.focusedMonitor;
@@ -191,6 +193,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 12
                 active: root.isTarget && Drawers.current === "controlcenter"
+                onSettingsRequested: root.settingsRequested()
             }
         }
     }

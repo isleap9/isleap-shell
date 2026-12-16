@@ -1,0 +1,183 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.config
+
+// Wallpaper + Matugen pipeline. Sets the wallpaper with awww (starting the
+// daemon if it is not running) and regenerates
+// ~/.local/state/isleap-shell/colors.json whenever the wallpaper, mode,
+// scheme type or contrast changes. Debounced so sliders don't spawn a
+// matugen process per pixel, and serialized so runs never overlap.
+Singleton {
+    id: root
+
+    readonly property string wallpaper: Config.appearance.wallpaper || ""
+    readonly property string sourceUrl: {
+        if (wallpaper.length === 0)
+            return "";
+        return "file://" + encodeURI(wallpaper);
+    }
+    readonly property string fileName: {
+        if (wallpaper.length === 0)
+            return "";
+        const parts = wallpaper.split("/");
+        return parts[parts.length - 1] || wallpaper;
+    }
+
+    property bool busy: false
+    property bool pending: false
+    property int lastExitCode: 0
+    property string appliedWallpaper: ""
+    property string queuedWallpaper: ""
+    property int daemonAttempts: 0
+
+    function toLocalPath(input): string {
+        let value = String(input ?? "").trim();
+        if (value.startsWith("file://")) {
+            value = value.slice(7);
+            try {
+                value = decodeURIComponent(value);
+            } catch (error) {
+                // keep the raw path if it is not valid percent-encoding
+            }
+        }
+        return value;
+    }
+
+    function setWallpaper(input): void {
+        const path = toLocalPath(input);
+        if (path.length === 0)
+            return;
+        Config.appearance.wallpaper = path;
+        applyWallpaper(path, true);
+        schedule();
+    }
+
+    function applyWallpaper(path, force): void {
+        if (!path || path.length === 0)
+            return;
+        if (!force && path === root.appliedWallpaper)
+            return;
+        root.appliedWallpaper = path;
+        root.queuedWallpaper = path;
+        if (!awwwQuery.running)
+            awwwQuery.running = true;
+    }
+
+    function schedule(): void {
+        if (root.wallpaper.length === 0)
+            return;
+        debounce.restart();
+    }
+
+    function regenerate(): void {
+        const path = root.wallpaper;
+        if (path.length === 0)
+            return;
+        if (root.busy) {
+            root.pending = true;
+            return;
+        }
+        root.pending = false;
+        root.busy = true;
+        const mode = Config.appearance.mode || "dark";
+        const scheme = Config.appearance.schemeType || "scheme-tonal-spot";
+        const contrast = Number(Config.appearance.contrast ?? 0);
+        matugenProc.command = [
+            "matugen",
+            "image",
+            path,
+            "--mode",
+            mode,
+            "--type",
+            scheme,
+            "--contrast",
+            contrast.toFixed(2),
+            "--quiet"
+        ];
+        matugenProc.running = true;
+    }
+
+    Component.onCompleted: {
+        if (root.wallpaper.length > 0) {
+            root.applyWallpaper(root.wallpaper, true);
+            root.schedule();
+        }
+    }
+
+    Connections {
+        target: Config.appearance
+
+        function onWallpaperChanged() {
+            root.applyWallpaper(root.wallpaper, false);
+            root.schedule();
+        }
+
+        function onModeChanged() {
+            root.schedule();
+        }
+
+        function onSchemeTypeChanged() {
+            root.schedule();
+        }
+
+        function onContrastChanged() {
+            root.schedule();
+        }
+    }
+
+    Timer {
+        id: debounce
+        interval: 250
+        repeat: false
+        onTriggered: root.regenerate()
+    }
+
+    Timer {
+        id: daemonTimer
+        interval: 450
+        repeat: false
+        onTriggered: {
+            if (root.queuedWallpaper.length > 0 && !awwwQuery.running)
+                awwwQuery.running = true;
+        }
+    }
+
+    Process {
+        id: awwwQuery
+        command: ["awww", "query"]
+        onExited: (exitCode, exitStatus) => {
+            const path = root.queuedWallpaper;
+            root.queuedWallpaper = "";
+            if (path.length === 0)
+                return;
+            if (exitCode === 0) {
+                root.daemonAttempts = 0;
+                Quickshell.execDetached(["awww", "img", path]);
+                return;
+            }
+            if (root.daemonAttempts < 3) {
+                if (root.daemonAttempts === 0)
+                    Quickshell.execDetached(["awww-daemon"]);
+                root.daemonAttempts += 1;
+                root.queuedWallpaper = path;
+                daemonTimer.restart();
+            }
+        }
+    }
+
+    Process {
+        id: matugenProc
+        command: []
+        onExited: (exitCode, exitStatus) => {
+            root.lastExitCode = exitCode;
+            root.busy = false;
+            if (root.pending) {
+                root.pending = false;
+                root.regenerate();
+            }
+        }
+    }
+}

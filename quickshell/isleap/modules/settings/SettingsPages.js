@@ -1,0 +1,86 @@
+.pragma library
+
+// Navigation entries for the settings window. Pages with implemented: false
+// show a placeholder until their step adds the real controls.
+var pages = [
+    {
+        id: "appearance",
+        title: "Appearance",
+        subtitle: "Wallpaper, Material palette and per-app theming",
+        icon: "palette",
+        keywords: "wallpaper mode dark light scheme type contrast palette colors theming kitty starship gtk qt btop hyprland quickshell",
+        implemented: true
+    },
+    {
+        id: "bar",
+        title: "Bar",
+        subtitle: "Bar edge, thickness, modules, workspaces and clock",
+        icon: "toolbar",
+        keywords: "edge left top right bottom thickness frame auto hide modules order reorder launcher workspaces status clock power workspace style count date",
+        implemented: true
+    },
+    {
+        id: "drawers",
+        title: "Drawers",
+        subtitle: "Drawer widths, hover behavior and timing",
+        icon: "view_sidebar",
+        keywords: "launcher control center toast osd width hover delay",
+        implemented: false
+    },
+    {
+        id: "launcher",
+        title: "Launcher",
+        subtitle: "Result count, filter chips and prefix modes",
+        icon: "apps",
+        keywords: "launcher results chips actions calculator emoji prefixes",
+        implemented: false
+    },
+    {
+        id: "notifications",
+        title: "Notifications",
+        subtitle: "Toast position, timeout and do not disturb",
+        icon: "notifications",
+        keywords: "notifications toast timeout dnd do not disturb position",
+        implemented: false
+    },
+    {
+        id: "wallpaper",
+        title: "Wallpaper",
+        subtitle: "Browse and pick wallpapers from a folder",
+        icon: "wallpaper",
+        keywords: "wallpaper image gallery folder picker awww",
+        implemented: false
+    },
+    {
+        id: "animations",
+        title: "Animations",
+        subtitle: "Animation scale and motion curves",
+        icon: "animation",
+        keywords: "animation scale motion duration easing curve",
+        implemented: false
+    },
+    {
+        id: "keybinds",
+        title: "Keybinds",
+        subtitle: "Show and edit Hyprland Lua keybind snippets",
+        icon: "keyboard",
+        keywords: "keybinds shortcuts hyprland lua keys",
+        implemented: false
+    },
+    {
+        id: "services",
+        title: "Services",
+        subtitle: "Weather, battery and other optional services",
+        icon: "dns",
+        keywords: "services weather battery",
+        implemented: false
+    },
+    {
+        id: "about",
+        title: "About",
+        subtitle: "Shell version, dependencies and credits",
+        icon: "info",
+        keywords: "about version credits license dependencies",
+        implemented: false
+    }
+];
