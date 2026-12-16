@@ -36,9 +36,16 @@ Item {
     onOpenChanged: {
         if (!root.open)
             return;
+        // mapToItem is not a reactive binding: it must be sampled after the
+        // layout/scroll position settles, not once at component creation.
+        Qt.callLater(() => {
+            if (root.open)
+                menu.at = root.mapToItem(overlay, 0, 0);
+        });
+        const options = root.options ?? [];
         let index = 0;
-        for (let i = 0; i < root.options.length; i++) {
-            if (String(root.options[i].value) === String(root.current)) {
+        for (let i = 0; i < options.length; i++) {
+            if (String(options[i].value) === String(root.current)) {
                 index = i;
                 break;
             }
@@ -117,6 +124,18 @@ Item {
         z: 1000
         visible: root.open
 
+        Connections {
+            target: overlay
+            function onWidthChanged() {
+                if (root.open)
+                    menu.at = root.mapToItem(overlay, 0, 0);
+            }
+            function onHeightChanged() {
+                if (root.open)
+                    menu.at = root.mapToItem(overlay, 0, 0);
+            }
+        }
+
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.AllButtons
@@ -127,7 +146,7 @@ Item {
         StyledRect {
             id: menu
 
-            readonly property point at: root.mapToItem(overlay, 0, 0)
+            property point at: Qt.point(0, 0)
             readonly property real spaceBelow: overlay.height - (at.y + root.height + 6) - 8
             readonly property real spaceAbove: at.y - 6 - 8
             readonly property real natural: Math.max(list.contentHeight, 44) + 12
