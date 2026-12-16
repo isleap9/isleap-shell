@@ -27,6 +27,48 @@ Singleton {
             || state === UPowerDeviceState.PendingCharge;
     }
 
+    readonly property string stateText: {
+        if (!available)
+            return "No battery";
+        switch (device.state) {
+        case UPowerDeviceState.Charging:
+            return "Charging";
+        case UPowerDeviceState.Discharging:
+            return "On battery";
+        case UPowerDeviceState.FullyCharged:
+            return "Fully charged";
+        case UPowerDeviceState.Empty:
+            return "Empty";
+        case UPowerDeviceState.PendingCharge:
+            return "Pending charge";
+        case UPowerDeviceState.PendingDischarge:
+            return "Pending discharge";
+        default:
+            return "Unknown";
+        }
+    }
+
+    readonly property int secondsRemaining: {
+        if (!available)
+            return 0;
+        const value = charging ? device.timeToFull : device.timeToEmpty;
+        return Math.max(0, Math.round(Number(value) || 0));
+    }
+
+    readonly property string timeText: {
+        const total = root.secondsRemaining;
+        if (total <= 0)
+            return "";
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.round((total % 3600) / 60);
+        if (hours <= 0)
+            return minutes + " min";
+        return hours + " h " + minutes + " min";
+    }
+
+    readonly property bool healthAvailable: available && !!device.healthSupported
+    readonly property int healthPercent: healthAvailable ? Math.round(device.healthPercentage || 0) : 0
+
     readonly property string icon: {
         if (!available)
             return "power";

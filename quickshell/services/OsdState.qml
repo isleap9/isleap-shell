@@ -21,9 +21,10 @@ Singleton {
     property bool lastMuted: false
     property int lastBrightness: -1
 
-    // The control center already shows the volume/brightness sliders, so an
-    // OSD on top of it would cut through the drawer. Suppress it while open.
-    readonly property bool blockedByControlCenter: Drawers.current === "controlcenter"
+    // The control center and audio popup already show the volume slider, so an
+    // OSD on top would duplicate feedback / cut through the drawer. Suppress
+    // it while those drawers are open.
+    readonly property bool blockedByDrawer: Drawers.current === "controlcenter" || Drawers.current === "audio"
 
     readonly property int percent: Math.round(Math.max(0, Math.min(1, value)) * 100)
     readonly property string label: {
@@ -69,7 +70,7 @@ Singleton {
     Connections {
         target: Drawers
         function onCurrentChanged() {
-            if (root.blockedByControlCenter)
+            if (root.blockedByDrawer)
                 root.dismiss();
         }
     }
@@ -124,7 +125,7 @@ Singleton {
     }
 
     function showVolume(): void {
-        if (root.blockedByControlCenter)
+        if (root.blockedByDrawer)
             return;
         kind = "volume";
         value = Audio.volume;
@@ -134,7 +135,7 @@ Singleton {
     }
 
     function showBrightness(): void {
-        if (root.blockedByControlCenter)
+        if (root.blockedByDrawer)
             return;
         kind = "brightness";
         value = Brightness.percent / 100;

@@ -17,6 +17,7 @@ Item {
     anchors.fill: parent
 
     property string screenName: ""
+    property point statusAnchor: Qt.point(-1, -1)
 
     signal settingsRequested
 
@@ -40,6 +41,7 @@ Item {
     readonly property real controlCenterWidth: Config.drawers.controlCenterWidth
     readonly property real controlCenterProgress: root.isTarget ? Drawers.controlCenterProgress : 0
     readonly property real controlCenterInset: controlCenterWidth * controlCenterProgress
+    readonly property real sectionProgress: root.isTarget ? Drawers.sectionProgress : 0
 
     readonly property real cutoutX: edgeLeft
     readonly property real cutoutY: edgeTop
@@ -80,6 +82,10 @@ Item {
     readonly property alias osdMaskY: osd.maskY
     readonly property alias osdMaskWidth: osd.maskWidth
     readonly property alias osdMaskHeight: osd.maskHeight
+    readonly property alias sectionMaskX: sectionPopup.maskX
+    readonly property alias sectionMaskY: sectionPopup.maskY
+    readonly property alias sectionMaskWidth: sectionPopup.maskWidth
+    readonly property alias sectionMaskHeight: sectionPopup.maskHeight
 
     // Launcher background (surface color, free top corners, extends into the
     // bottom frame so there is no seam along the junction).
@@ -217,6 +223,20 @@ Item {
         cutoutY: root.cutoutY
         cutoutRight: root.cutoutRight
         cutoutBottom: root.cutoutBottom
+        screenFocused: root.screenFocused
+    }
+
+    // Focused status popup attached to the bar edge (audio, Wi-Fi, Bluetooth,
+    // battery).
+    SectionPopup {
+        id: sectionPopup
+        cutoutX: root.cutoutX
+        cutoutY: root.cutoutY
+        cutoutRight: root.cutoutRight
+        cutoutBottom: root.cutoutBottom
+        anchorX: root.statusAnchor.x
+        anchorY: root.statusAnchor.y
+        progress: root.sectionProgress
         screenFocused: root.screenFocused
     }
 }

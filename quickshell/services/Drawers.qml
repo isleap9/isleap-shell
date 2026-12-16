@@ -12,16 +12,21 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var names: ["launcher", "controlcenter"]
+    readonly property var sections: ["audio", "network", "bluetooth", "battery"]
+    readonly property var names: ["launcher", "controlcenter"].concat(root.sections)
 
     property string current: ""
     property string targetScreen: ""
+    property string lastSection: "audio"
 
     readonly property bool anyOpen: current !== ""
     readonly property bool launcherOpen: current === "launcher"
+    readonly property bool sectionOpen: root.sections.indexOf(current) !== -1
+    readonly property string section: sectionOpen ? current : lastSection
 
     property real launcherProgress: current === "launcher" ? 1 : 0
     property real controlCenterProgress: current === "controlcenter" ? 1 : 0
+    property real sectionProgress: sectionOpen ? 1 : 0
 
     Behavior on launcherProgress {
         NumberAnimation {
@@ -37,9 +42,20 @@ Singleton {
             easing.bezierCurve: Appearance.anim.emphasizedCurve
         }
     }
+    Behavior on sectionProgress {
+        NumberAnimation {
+            duration: Appearance.anim.emphasized
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        }
+    }
 
     function isValid(name: string): bool {
         return root.names.indexOf(name) !== -1;
+    }
+
+    function isSection(name: string): bool {
+        return root.sections.indexOf(name) !== -1;
     }
 
     function focusedScreenName(): string {
@@ -70,6 +86,8 @@ Singleton {
     function open(name: string): void {
         if (!isValid(name))
             return;
+        if (root.isSection(name))
+            root.lastSection = name;
         root.targetScreen = root.focusedScreenName();
         root.current = name;
     }

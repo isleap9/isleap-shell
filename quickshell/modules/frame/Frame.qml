@@ -95,6 +95,13 @@ PanelWindow {
             width: Math.round(drawerHost.osdMaskWidth)
             height: Math.round(drawerHost.osdMaskHeight)
         }
+
+        Region {
+            x: Math.round(drawerHost.sectionMaskX)
+            y: Math.round(drawerHost.sectionMaskY)
+            width: Math.round(drawerHost.sectionMaskWidth)
+            height: Math.round(drawerHost.sectionMaskHeight)
+        }
     }
 
     Shape {
@@ -165,7 +172,11 @@ PanelWindow {
         }
     }
 
+    property string hoveredSection: "audio"
+
     Bar {
+        id: bar
+
         visible: !root.barHiddenHere
         screen: root.modelData
         edge: root.barEdge
@@ -173,7 +184,7 @@ PanelWindow {
         launcherOpen: Drawers.launcherOpen && root.drawerHere
 
         onLauncherRequested: Drawers.toggle("launcher")
-        onSectionRequested: section => Drawers.open("controlcenter")
+        onSectionRequested: section => Drawers.toggle(section)
         onLauncherHovered: hovered => {
             if (hovered && Config.drawers.openOnHover && Drawers.current === "")
                 launcherHoverTimer.restart();
@@ -181,10 +192,12 @@ PanelWindow {
                 launcherHoverTimer.stop();
         }
         onSectionHovered: (section, hovered) => {
-            if (hovered && Config.drawers.openOnHover && Drawers.current === "")
+            if (hovered && Config.drawers.openOnHover && Drawers.current === "") {
+                root.hoveredSection = section;
                 sectionHoverTimer.restart();
-            else
+            } else {
                 sectionHoverTimer.stop();
+            }
         }
     }
 
@@ -204,13 +217,14 @@ PanelWindow {
         repeat: false
         onTriggered: {
             if (Config.drawers.openOnHover && Drawers.current === "")
-                Drawers.open("controlcenter");
+                Drawers.open(root.hoveredSection);
         }
     }
 
     DrawerHost {
         id: drawerHost
         screenName: root.modelData.name
+        statusAnchor: bar.statusAnchor
         z: 10
 
         onSettingsRequested: {

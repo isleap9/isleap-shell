@@ -20,6 +20,7 @@ Item {
 
     property bool launcherOpen: false
     property bool revealBar: false
+    property point statusAnchor: Qt.point(width / 2, height / 2)
 
     signal sectionRequested(string section)
     signal launcherRequested
@@ -114,6 +115,23 @@ Item {
                         implicitWidth: moduleLoader.item ? moduleLoader.item.implicitWidth : 0
                         implicitHeight: moduleLoader.item ? moduleLoader.item.implicitHeight : 0
 
+                        function syncStatusAnchor(): void {
+                            if (moduleHolder.modelData !== "status" || !moduleLoader.item)
+                                return;
+                            const point = moduleLoader.mapToItem(root, moduleLoader.width / 2, moduleLoader.height / 2);
+                            root.statusAnchor = Qt.point(point.x, point.y);
+                        }
+
+                        onXChanged: syncStatusAnchor()
+                        onYChanged: syncStatusAnchor()
+                        onWidthChanged: syncStatusAnchor()
+                        onHeightChanged: syncStatusAnchor()
+                        Component.onCompleted: Qt.callLater(syncStatusAnchor)
+                        Component.onDestruction: {
+                            if (moduleHolder.modelData === "status")
+                                root.statusAnchor = Qt.point(root.width / 2, root.height / 2);
+                        }
+
                         Layout.fillWidth: !root.vertical && isSpacer
                         Layout.fillHeight: root.vertical && isSpacer
                         Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
@@ -121,6 +139,7 @@ Item {
                         Loader {
                             id: moduleLoader
                             anchors.fill: parent
+                            onItemChanged: moduleHolder.syncStatusAnchor()
                             sourceComponent: {
                                 switch (moduleHolder.modelData) {
                                 case "launcher":
