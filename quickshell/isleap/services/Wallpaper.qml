@@ -13,7 +13,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string matugenRunner: Quickshell.env("HOME") + "/isleap-dotfiles/scripts/matugen-run.sh"
+    readonly property string matugenRunner: Quickshell.env("HOME") + "/Documents/GitHub/isleap-shell/scripts/matugen-run.sh"
     readonly property string wallpaper: Config.appearance.wallpaper || ""
     readonly property string folder: {
         const configured = Config.appearance.wallpaperDir || "";

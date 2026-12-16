@@ -94,7 +94,7 @@ stop_shell() {
 check_config() {
     local cfg=$1 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
     if [[ $cfg == isleap && ! -f "$config_home/quickshell/isleap/shell.qml" ]]; then
-        printf 'shell-switch: error: isleap config not found at %s (link ~/isleap-dotfiles/quickshell/isleap there or run scripts/install.sh)\n' \
+        printf 'shell-switch: error: isleap config not found at %s (link ~/Documents/GitHub/isleap-shell/quickshell/isleap there or run scripts/install.sh)\n' \
             "$config_home/quickshell/isleap/shell.qml" >&2
         return 1
     fi

@@ -1,7 +1,7 @@
 # Prompts to paste into opencode (in order)
 
 Setup once:
-1. Put `AGENTS.md` in the root of your dotfiles repo (opencode reads it automatically). If your repo is not at `~/isleap-dotfiles`, edit section 2 first.
+1. Put `AGENTS.md` in the root of your dotfiles repo (opencode reads it automatically). If your repo is not at `~/Documents/GitHub/isleap-shell`, edit section 2 first.
 2. Start opencode in that repo with DeepSeek selected. Paste the prompts below one at a time. Do not move on until the step's check passes. If DeepSeek drifts, say: "Re-read AGENTS.md section N and redo this step."
 
 ---

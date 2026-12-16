@@ -17,7 +17,7 @@ You are helping build a desktop shell for an Arch Linux + Hyprland setup, writte
 
 - Arch Linux, daily driver. NVIDIA GPU, single GPU. Avoid heavy shader effects; keep animation cheap.
 - Hyprland 0.55+, launched through `start-hyprland` by greetd. The Hyprland config is Lua (not hyprlang). Lua gotchas: comments use `--` not `#`; `~` is not valid in `require()` paths (use `os.getenv("HOME")`); keys like `col.active_border` need bracket notation `["col.active_border"]`. Monitor overrides live in `~/.config/caelestia/hypr-user.lua` from the old setup. Read the existing Lua files first and follow their structure.
-- Quickshell (Qt 6 / QML). Run with `qs -c isleap`. Config directory: `~/.config/quickshell/isleap/` which is a symlink into the dotfiles repo at `~/isleap-dotfiles/quickshell/isleap/`.
+- Quickshell (Qt 6 / QML). Run with `qs -c isleap`. Config directory: `~/.config/quickshell/isleap/` which is a symlink into this repo at `~/Documents/GitHub/isleap-shell/quickshell/isleap/`.
 - Theming: Matugen (Material You color generation from the wallpaper). Wallpaper daemon: awww.
 - Other apps that should follow the palette: Kitty, Starship, btop, GTK/Qt (and KDE color schemes for Dolphin), Fish prompt colors, Hyprland window borders.
 - Fonts: Rubik (UI), JetBrains Mono (terminal/mono), Material Symbols Rounded (icons).
@@ -25,7 +25,7 @@ You are helping build a desktop shell for an Arch Linux + Hyprland setup, writte
 ## 2. Repository layout
 
 ```
-isleap-dotfiles/
+isleap-shell/
   quickshell/isleap/
     shell.qml                      entry point
     config/

@@ -23,47 +23,47 @@ reload_apps = false
 set_wallpaper = false
 
 [templates.isleap_colors]
-input_path = "~/isleap-dotfiles/matugen/templates/colors.json"
+input_path = "~/Documents/GitHub/isleap-shell/matugen/templates/colors.json"
 output_path = "~/.local/state/isleap-shell/colors.json"
 enabled = true
 
 [templates.kitty]
-input_path = "~/isleap-dotfiles/matugen/templates/kitty.conf"
+input_path = "~/Documents/GitHub/isleap-shell/matugen/templates/kitty.conf"
 output_path = "~/.config/kitty/themes/isleap.conf"
 enabled = true
-post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" kitty'
+post_hook = 'bash "$HOME/Documents/GitHub/isleap-shell/scripts/theme-hook.sh" kitty'
 
 [templates.starship]
-input_path = "~/isleap-dotfiles/matugen/templates/starship.toml"
+input_path = "~/Documents/GitHub/isleap-shell/matugen/templates/starship.toml"
 output_path = "~/.config/isleap-shell/themes/starship.toml"
 enabled = true
-post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" starship'
+post_hook = 'bash "$HOME/Documents/GitHub/isleap-shell/scripts/theme-hook.sh" starship'
 
 [templates.btop]
-input_path = "~/isleap-dotfiles/matugen/templates/btop.theme"
+input_path = "~/Documents/GitHub/isleap-shell/matugen/templates/btop.theme"
 output_path = "~/.config/btop/themes/isleap.theme"
 enabled = false
-post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" btop'
+post_hook = 'bash "$HOME/Documents/GitHub/isleap-shell/scripts/theme-hook.sh" btop'
 
 [templates.gtk3]
-input_path = "~/isleap-dotfiles/matugen/templates/gtk.css"
+input_path = "~/Documents/GitHub/isleap-shell/matugen/templates/gtk.css"
 output_path = "~/.config/gtk-3.0/isleap.css"
 enabled = true
 
 [templates.gtk4]
-input_path = "~/isleap-dotfiles/matugen/templates/gtk.css"
+input_path = "~/Documents/GitHub/isleap-shell/matugen/templates/gtk.css"
 output_path = "~/.config/gtk-4.0/isleap.css"
 enabled = true
-post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" gtk'
+post_hook = 'bash "$HOME/Documents/GitHub/isleap-shell/scripts/theme-hook.sh" gtk'
 
 [templates.kde]
-input_path = "~/isleap-dotfiles/matugen/templates/kde.colors"
+input_path = "~/Documents/GitHub/isleap-shell/matugen/templates/kde.colors"
 output_path = "~/.local/share/color-schemes/Isleap.colors"
 enabled = true
-post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" kde'
+post_hook = 'bash "$HOME/Documents/GitHub/isleap-shell/scripts/theme-hook.sh" kde'
 
 [templates.hypr_colors]
-input_path = "~/isleap-dotfiles/matugen/templates/hypr-colors.lua"
+input_path = "~/Documents/GitHub/isleap-shell/matugen/templates/hypr-colors.lua"
 output_path = "~/.config/hypr/modules/themes/isleap.lua"
 enabled = true
-post_hook = 'bash "$HOME/isleap-dotfiles/scripts/theme-hook.sh" hypr'
+post_hook = 'bash "$HOME/Documents/GitHub/isleap-shell/scripts/theme-hook.sh" hypr'
