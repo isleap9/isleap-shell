@@ -34,6 +34,10 @@ Item {
     readonly property real anchorCenterX: anchorX >= 0 ? anchorX : cutoutX + (cutoutRight - cutoutX) / 2
     readonly property real anchorCenterY: anchorY >= 0 ? anchorY : cutoutY + (cutoutBottom - cutoutY) / 2
 
+    // When the popup sits close to a perpendicular frame edge, snap it flush
+    // so it grows out of the frame instead of leaving a thin gap.
+    readonly property real edgeSnap: 56
+
     readonly property real fullX: {
         if (edge === "right")
             return cutoutRight - fullWidth;
@@ -43,7 +47,12 @@ Item {
         const maxX = cutoutRight - fullWidth;
         if (maxX <= minX)
             return cutoutX;
-        return Math.max(minX, Math.min(maxX, anchorCenterX - fullWidth / 2));
+        const raw = anchorCenterX - fullWidth / 2;
+        if (raw <= minX + edgeSnap)
+            return minX;
+        if (raw >= maxX - edgeSnap)
+            return maxX;
+        return Math.max(minX, Math.min(maxX, raw));
     }
     readonly property real fullY: {
         if (edge === "bottom")
@@ -54,7 +63,12 @@ Item {
         const maxY = cutoutBottom - fullHeight;
         if (maxY <= minY)
             return cutoutY;
-        return Math.max(minY, Math.min(maxY, anchorCenterY - fullHeight / 2));
+        const raw = anchorCenterY - fullHeight / 2;
+        if (raw <= minY + edgeSnap)
+            return minY;
+        if (raw >= maxY - edgeSnap)
+            return maxY;
+        return Math.max(minY, Math.min(maxY, raw));
     }
 
     readonly property real areaX: edge === "right" ? cutoutRight - fullWidth * progress : fullX
