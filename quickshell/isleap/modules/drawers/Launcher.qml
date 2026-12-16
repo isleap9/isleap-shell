@@ -18,15 +18,16 @@ Item {
     readonly property int searchHeight: 64
     readonly property int chipsHeight: 36
     readonly property int groupGap: 8
-    readonly property int maxResults: Math.max(1, Config.launcher.maxResults || 4)
+    readonly property int maxVisibleRows: Math.max(1, Config.launcher.maxResults || 4)
     readonly property var categories: ["All", "Apps", "Actions", "Clipboard", "Wallpapers"]
 
     readonly property var results: {
         const revision = Apps.applications.length; // re-evaluate once desktop entries load
-        return Apps.resultsFor(search.text, root.category, root.maxResults);
+        return Apps.resultsFor(search.text, root.category, 1000);
     }
-    readonly property int rowsCount: Math.max(1, results.length)
+    readonly property int rowsCount: Math.max(1, Math.min(results.length, root.maxVisibleRows))
     readonly property int listHeight: rowsCount * rowHeight
+    readonly property bool overflow: results.length > root.maxVisibleRows
 
     readonly property int chipsBlock: Config.launcher.showChips ? root.groupGap + root.chipsHeight : 0
 
@@ -40,6 +41,15 @@ Item {
             selectedIndex = results.length - 1;
         else if (selectedIndex < 0)
             selectedIndex = 0;
+        Qt.callLater(() => {
+            if (list.count > 0)
+                list.positionViewAtIndex(Math.min(root.selectedIndex, list.count - 1), ListView.Contain);
+        });
+    }
+
+    onSelectedIndexChanged: {
+        if (list.count > 0)
+            list.positionViewAtIndex(Math.min(root.selectedIndex, list.count - 1), ListView.Contain);
     }
 
     onActiveChanged: {
@@ -94,8 +104,17 @@ Item {
     }
 
     // ---- Result list -------------------------------------------------------
-    Repeater {
+    ListView {
+        id: list
+
+        y: 0
+        width: root.width
+        height: root.listHeight
+        clip: true
         model: root.results
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.VerticalFlick
+        interactive: root.overflow
 
         delegate: Item {
             id: row
@@ -104,8 +123,7 @@ Item {
             required property int index
             readonly property bool selected: root.selectedIndex === index
 
-            y: index * root.rowHeight
-            width: root.width
+            width: list.width
             height: root.rowHeight
 
             StyledRect {
@@ -238,6 +256,16 @@ Item {
                 onClicked: root.activateIndex(row.index)
             }
         }
+    }
+
+    Rectangle {
+        visible: root.overflow
+        x: root.width - 6
+        y: list.y + list.visibleArea.yPosition * list.height
+        width: 4
+        height: Math.max(24, list.visibleArea.heightRatio * list.height)
+        radius: 2
+        color: Colors.outline_variant
     }
 
     Text {
