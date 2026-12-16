@@ -59,6 +59,7 @@ Singleton {
         readonly property int card: 24
         readonly property int cardLarge: 28
         readonly property int drawer: 36
+        readonly property int flare: 28
         readonly property int frame: Config.appearance.frameRadius
     }
 

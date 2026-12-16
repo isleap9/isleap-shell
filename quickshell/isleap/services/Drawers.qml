@@ -1,0 +1,107 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import qs.config
+
+// Shared drawer state + animated progress values. Only one drawer is open at
+// a time; DrawerHost and Frame read the same progress values so the cutout,
+// flares and input mask stay in sync during the emphasized animation.
+Singleton {
+    id: root
+
+    readonly property var names: ["launcher", "controlcenter", "toast"]
+
+    property string current: ""
+    property string targetScreen: ""
+
+    readonly property bool anyOpen: current !== ""
+    readonly property bool launcherOpen: current === "launcher"
+
+    property real launcherProgress: current === "launcher" ? 1 : 0
+    property real controlCenterProgress: current === "controlcenter" ? 1 : 0
+    property real toastProgress: current === "toast" ? 1 : 0
+
+    Behavior on launcherProgress {
+        NumberAnimation {
+            duration: Appearance.anim.emphasized
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        }
+    }
+    Behavior on controlCenterProgress {
+        NumberAnimation {
+            duration: Appearance.anim.emphasized
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        }
+    }
+    Behavior on toastProgress {
+        NumberAnimation {
+            duration: Appearance.anim.emphasized
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        }
+    }
+
+    function isValid(name: string): bool {
+        return root.names.indexOf(name) !== -1;
+    }
+
+    function focusedScreenName(): string {
+        const monitor = Hyprland.focusedMonitor;
+        if (monitor?.name)
+            return monitor.name;
+        return Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "";
+    }
+
+    function toggle(name: string): void {
+        if (!isValid(name))
+            return;
+        if (root.current === name)
+            root.close();
+        else
+            root.open(name);
+    }
+
+    function open(name: string): void {
+        if (!isValid(name))
+            return;
+        root.targetScreen = root.focusedScreenName();
+        root.current = name;
+    }
+
+    function close(): void {
+        root.current = "";
+    }
+
+    function isOpen(name: string): bool {
+        return root.current === name;
+    }
+
+    IpcHandler {
+        target: "drawers"
+
+        function toggle(name: string): void {
+            root.toggle(name);
+        }
+
+        function open(name: string): void {
+            root.open(name);
+        }
+
+        function close(): void {
+            root.close();
+        }
+
+        function list(): string {
+            return root.names.join(",");
+        }
+
+        function isOpen(name: string): bool {
+            return root.isOpen(name);
+        }
+    }
+}

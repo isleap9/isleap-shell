@@ -3,12 +3,16 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
 import qs.services
+import qs.modules.drawers
 
 // One full-screen frame window per screen. Draws the surface-colored frame
 // around a rounded cutout (the visible desktop) using the odd-even fill rule.
+// Full-height drawers shrink the cutout so the frame shape itself becomes the
+// drawer surface; partial drawers are rendered by DrawerHost on top.
 PanelWindow {
     id: root
 
@@ -24,7 +28,10 @@ PanelWindow {
         bottom: true
     }
 
+    readonly property bool drawerHere: Drawers.targetScreen === "" || Drawers.targetScreen === modelData.name
+
     WlrLayershell.namespace: "isleap-frame"
+    WlrLayershell.keyboardFocus: Drawers.current !== "" && drawerHere ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     readonly property int frameThickness: Config.appearance.frameThickness
     readonly property int barThickness: Config.bar.thickness
@@ -35,17 +42,22 @@ PanelWindow {
     readonly property int edgeTop: barEdge === "top" ? barThickness : frameThickness
     readonly property int edgeBottom: barEdge === "bottom" ? barThickness : frameThickness
 
-    readonly property int cutoutX: edgeLeft
-    readonly property int cutoutY: edgeTop
-    readonly property int cutoutWidth: Math.max(0, width - edgeLeft - edgeRight)
-    readonly property int cutoutHeight: Math.max(0, height - edgeTop - edgeBottom)
-    readonly property int cutoutRadius: Math.max(
+    readonly property real controlCenterInset: drawerHere
+        ? Config.drawers.controlCenterWidth * Drawers.controlCenterProgress
+        : 0
+
+    readonly property real cutoutX: edgeLeft
+    readonly property real cutoutY: edgeTop
+    readonly property real cutoutWidth: Math.max(0, width - edgeLeft - edgeRight - controlCenterInset)
+    readonly property real cutoutHeight: Math.max(0, height - edgeTop - edgeBottom)
+    readonly property real cutoutRadius: Math.max(
         0,
-        Math.min(Config.appearance.frameRadius, Math.floor(Math.min(cutoutWidth, cutoutHeight) / 2))
+        Math.min(Config.appearance.frameRadius, Math.min(cutoutWidth, cutoutHeight) / 2)
     )
 
-    // Only the frame ring accepts pointer input; the cutout lets clicks reach
-    // windows/desktop underneath. Drawer regions will be added later.
+    // Frame ring + open partial drawers accept pointer input; the cutout lets
+    // clicks reach windows/desktop underneath. The full-height drawer band is
+    // already part of the frame ring because the cutout shrinks.
     mask: Region {
         x: 0
         y: 0
@@ -53,12 +65,26 @@ PanelWindow {
         height: root.height
 
         Region {
-            x: root.cutoutX
-            y: root.cutoutY
-            width: root.cutoutWidth
-            height: root.cutoutHeight
-            radius: root.cutoutRadius
+            x: Math.round(root.cutoutX)
+            y: Math.round(root.cutoutY)
+            width: Math.round(root.cutoutWidth)
+            height: Math.round(root.cutoutHeight)
+            radius: Math.round(root.cutoutRadius)
             intersection: Intersection.Subtract
+        }
+
+        Region {
+            x: Math.round(drawerHost.launcherX)
+            y: Math.round(drawerHost.launcherTop)
+            width: Math.round(drawerHost.launcherWidth)
+            height: Math.round(drawerHost.launcherAreaHeight)
+        }
+
+        Region {
+            x: Math.round(drawerHost.toastX)
+            y: Math.round(drawerHost.toastY)
+            width: Math.round(drawerHost.toastWidth)
+            height: Math.round(drawerHost.toastAreaHeight)
         }
     }
 
@@ -134,5 +160,47 @@ PanelWindow {
         screen: root.modelData
         edge: root.barEdge
         thickness: root.barThickness
+        launcherOpen: Drawers.launcherOpen && root.drawerHere
+
+        onLauncherRequested: Drawers.toggle("launcher")
+        onSectionRequested: section => Drawers.open("controlcenter")
+    }
+
+    DrawerHost {
+        id: drawerHost
+        screenName: root.modelData.name
+        z: 10
+    }
+
+    // Dismiss on outside click (Hyprland focus grab) or Escape. Only the
+    // target screen's window grabs; two simultaneous grabs cancel each other.
+    HyprlandFocusGrab {
+        id: focusGrab
+        active: Drawers.current !== "" && root.drawerHere
+        windows: [root]
+        onCleared: {
+            if (Drawers.current !== "" && root.drawerHere)
+                Drawers.close();
+        }
+    }
+
+    Item {
+        id: keyCatcher
+        anchors.fill: parent
+        z: 20
+        focus: Drawers.current !== "" && root.drawerHere
+
+        Keys.onEscapePressed: event => {
+            Drawers.close();
+            event.accepted = true;
+        }
+    }
+
+    Connections {
+        target: Drawers
+        function onCurrentChanged() {
+            if (Drawers.current !== "" && root.drawerHere)
+                keyCatcher.forceActiveFocus();
+        }
     }
 }
