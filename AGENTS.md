@@ -4,7 +4,7 @@ You are helping build a desktop shell for an Arch Linux + Hyprland setup, writte
 
 ## 0. Working rules (follow strictly)
 
-1. Work in small steps. After each step the shell must still start. Run `qs -c isleap` and read the log output. Fix every error and warning before moving on.
+1. Work in small steps. After each step the shell must still start. Run `qs -n -d` and read the log output. Fix every error and warning before moving on.
 2. Never invent Quickshell APIs. Before using a type, check the docs at https://quickshell.org/docs (types: PanelWindow, Variants, FileView, JsonAdapter, Process, Region, Quickshell.Hyprland, Quickshell.Services.Pipewire, Mpris, Notifications, UPower, DesktopEntries). If you cannot verify an API, say so and ask rather than guessing.
 3. Read the user's existing files before changing anything. Never delete or overwrite user files outside this project. Show a diff for anything you replace.
 4. Licensing: end-4/dots-hyprland and caelestia-dots/shell are GPL-3.0. Use them only as inspiration for architecture. Write the code fresh. If you ever copy a snippet, keep its license header and tell the user.
@@ -17,7 +17,7 @@ You are helping build a desktop shell for an Arch Linux + Hyprland setup, writte
 
 - Arch Linux, daily driver. NVIDIA GPU, single GPU. Avoid heavy shader effects; keep animation cheap.
 - Hyprland 0.55+, launched through `start-hyprland` by greetd. The Hyprland config is Lua (not hyprlang). Lua gotchas: comments use `--` not `#`; `~` is not valid in `require()` paths (use `os.getenv("HOME")`); keys like `col.active_border` need bracket notation `["col.active_border"]`. Monitor overrides live in `~/.config/caelestia/hypr-user.lua` from the old setup. Read the existing Lua files first and follow their structure.
-- Quickshell (Qt 6 / QML). Run with `qs -c isleap`. Config directory: `~/.config/quickshell/isleap/` which is a symlink into this repo at `~/Documents/GitHub/isleap-shell/quickshell/isleap/`.
+- Quickshell (Qt 6 / QML). Run with `qs -n -d`. Config directory: `~/.config/quickshell/` which is a symlink into this repo at `~/Documents/GitHub/isleap-shell/quickshell/`.
 - Theming: Matugen (Material You color generation from the wallpaper). Wallpaper daemon: awww.
 - Other apps that should follow the palette: Kitty, Starship, btop, GTK/Qt (and KDE color schemes for Dolphin), Fish prompt colors, Hyprland window borders.
 - Fonts: Rubik (UI), JetBrains Mono (terminal/mono), Material Symbols Rounded (icons).
@@ -26,7 +26,7 @@ You are helping build a desktop shell for an Arch Linux + Hyprland setup, writte
 
 ```
 isleap-shell/
-  quickshell/isleap/
+  quickshell/
     shell.qml                      entry point
     config/
       Config.qml                   singleton, JsonAdapter over config.json (all settings)
@@ -73,7 +73,7 @@ A flare is a square of side R=28 placed where the drawer meets the frame. The fi
 - One full-screen `PanelWindow` per screen (use `Variants` over `Quickshell.screens`) with transparent background, `exclusionMode: ExclusionMode.Ignore`, anchored on all four edges. Draw the frame as one `Shape` whose `ShapePath` uses `fillRule: ShapePath.OddEvenFill`: outer rectangle plus the inner rounded rectangle (the cutout). Drawers are `Item`s in the same color, plus their flares.
 - Limit mouse input to the frame, bar and open drawers with a `mask: Region { ... }` so the desktop below stays clickable. Update the mask when drawers open or close.
 - Reserve space for tiled windows with small separate `PanelWindow`s, one per edge, each with an `exclusiveZone` equal to that edge's thickness (bar thickness on the bar edge, frame thickness elsewhere). Then set Hyprland `gaps_out` small (e.g. 8) and window `rounding` to 20 so windows look inset in the cutout.
-- Hover or keybind opens drawers. Keybinds are registered in the Hyprland Lua config and call `qs -c isleap ipc call drawers toggle launcher` (use Quickshell `IpcHandler`).
+- Hover or keybind opens drawers. Keybinds are registered in the Hyprland Lua config and call `qs ipc call drawers toggle launcher` (use Quickshell `IpcHandler`).
 
 ## 4. Design tokens
 
@@ -169,7 +169,7 @@ State layer: every interactive item gets a `StateLayer` overlay: hover 8% of `on
 
 ## 8. Definition of done
 
-- `qs -c isleap` starts with no errors or warnings on a fresh login.
+- `qs -n -d` starts with no errors or warnings on a fresh login.
 - Bar works on all four edges, switchable live from settings, with correct reserved space for tiled windows.
 - Launcher, control center, toasts and OSD all grow out of the frame with flares, open and close smoothly, and never leave input regions stuck.
 - Changing the wallpaper regenerates the palette and every enabled app recolors without restart.

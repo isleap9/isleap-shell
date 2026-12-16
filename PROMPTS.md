@@ -18,7 +18,7 @@ List missing packages with the exact pacman/AUR names, and any place where AGENT
 ## Step 1: Scaffold, colors, config
 
 Create the repo layout from AGENTS.md section 2 (only what this step needs). Implement `config/Config.qml` (JsonAdapter over `~/.config/isleap-shell/config.json` with the schema in section 6), `config/Appearance.qml` (tokens, radii, motion curves, fallback colors from section 4) and `services/Colors.qml` (loads `~/.local/state/isleap-shell/colors.json`, live reload). Write `matugen/config.toml` and `matugen/templates/colors.json`. Add `shell.qml` showing a single test rectangle that uses `Colors.primary`.
-Check: `qs -c isleap` runs clean; running `matugen image <wallpaper>` changes the rectangle's color live.
+Check: `qs -n -d` runs clean; running `matugen image <wallpaper>` changes the rectangle's color live.
 
 ## Step 2: The frame
 
@@ -32,7 +32,7 @@ Check: change `bar.edge` in config.json by hand and the bar and reserved space m
 
 ## Step 4: Drawer framework and flares
 
-Implement `modules/drawers/DrawerHost.qml` and `Flare.qml`: a drawer attaches to an edge, animates from size 0 with the emphasized curve, draws flares at partial-width junctions (section 3, flare geometry), updates the input mask, and closes on Esc or outside click. Add an IpcHandler (`qs -c isleap ipc call drawers toggle <name>`). Use a placeholder rectangle as content.
+Implement `modules/drawers/DrawerHost.qml` and `Flare.qml`: a drawer attaches to an edge, animates from size 0 with the emphasized curve, draws flares at partial-width junctions (section 3, flare geometry), updates the input mask, and closes on Esc or outside click. Add an IpcHandler (`qs ipc call drawers toggle <name>`). Use a placeholder rectangle as content.
 Check: toggling a bottom drawer, a right full-height drawer and a top-right drawer all look seamless with the frame (no visible seams between drawer and frame color), including mid-animation.
 
 ## Step 5: Launcher

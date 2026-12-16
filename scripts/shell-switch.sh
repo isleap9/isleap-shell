@@ -2,7 +2,7 @@
 # shell-switch.sh — switch between the Caelestia shell and the isleap shell.
 #
 # Both shells are Quickshell configs ("caelestia" is installed system-wide,
-# "isleap" is this repo symlinked into ~/.config/quickshell/isleap).
+# "isleap" is this repo symlinked at ~/.config/quickshell).
 # Only one may run at a time: they would fight over layer surfaces, exclusive
 # zones and the notification server.
 #
@@ -93,9 +93,9 @@ stop_shell() {
 
 check_config() {
     local cfg=$1 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-    if [[ $cfg == isleap && ! -f "$config_home/quickshell/isleap/shell.qml" ]]; then
-        printf 'shell-switch: error: isleap config not found at %s (link ~/Documents/GitHub/isleap-shell/quickshell/isleap there or run scripts/install.sh)\n' \
-            "$config_home/quickshell/isleap/shell.qml" >&2
+    if [[ $cfg == isleap && ! -f "$config_home/quickshell/shell.qml" ]]; then
+        printf 'shell-switch: error: isleap config not found at %s (link ~/Documents/GitHub/isleap-shell/quickshell there)\n' \
+            "$config_home/quickshell/shell.qml" >&2
         return 1
     fi
     return 0

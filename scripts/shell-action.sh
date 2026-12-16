@@ -2,7 +2,7 @@
 # shell-action.sh — run a shell-agnostic keybind action against the active shell.
 #
 # Hyprland keybinds call `shell-action.sh <action>` instead of hardcoding
-# `caelestia:*` global shortcuts or `qs -c isleap ipc call ...`.
+# `caelestia:*` global shortcuts or `qs ipc call ...`.
 # When isleap gains a real equivalent for an action, update its branch below.
 
 set -uo pipefail
@@ -23,7 +23,7 @@ caelestia_global() {
 }
 
 isleap_ipc() {
-    qs -c isleap ipc call "$@" >/dev/null 2>&1 || true
+    qs ipc call "$@" >/dev/null 2>&1 || true
 }
 
 brightness_step() {
