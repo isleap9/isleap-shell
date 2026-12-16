@@ -6,13 +6,13 @@ import qs.services
 import qs.modules.settings.pages
 import "SettingsPages.js" as PageCatalog
 
-// Floating settings window: left navigation with page search, right panel on
-// surface_container with the selected page. Opened from the control center.
+// Floating settings window: left navigation with cross-page search, right
+// panel on surface_container with the selected page and per-page reset.
 FloatingWindow {
     id: win
 
     visible: Settings.opened
-    title: "Settings"
+    title: "Quickshell Settings"
     color: "transparent"
     implicitWidth: 1100
     implicitHeight: 760
@@ -37,6 +37,9 @@ FloatingWindow {
         function onOpenedChanged() {
             if (Settings.opened)
                 rootItem.forceActiveFocus();
+        }
+        function onPageChanged() {
+            pageFlick.contentY = 0;
         }
     }
 
@@ -75,7 +78,6 @@ FloatingWindow {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.leftMargin: 24
-            anchors.rightMargin: 20
             anchors.topMargin: 24
             anchors.bottomMargin: 20
             width: 220
@@ -83,6 +85,11 @@ FloatingWindow {
             selectedId: Settings.page
 
             onPageSelected: pageId => {
+                Settings.page = pageId;
+                rootItem.forceActiveFocus();
+            }
+            onResultSelected: pageId => {
+                nav.clearQuery();
                 Settings.page = pageId;
                 rootItem.forceActiveFocus();
             }
@@ -118,6 +125,13 @@ FloatingWindow {
                 anchors.topMargin: 24
                 title: win.currentPage ? win.currentPage.title : ""
                 subtitle: win.currentPage ? win.currentPage.subtitle : ""
+                canReset: !win.currentPage || win.currentPage.resettable !== false
+                onResetRequested: {
+                    rootItem.forceActiveFocus();
+                    const page = pageLoader.item;
+                    if (page && typeof page.resetPage === "function")
+                        page.resetPage();
+                }
                 onCloseRequested: Settings.hide()
             }
 
@@ -145,6 +159,22 @@ FloatingWindow {
                             return appearanceComp;
                         case "bar":
                             return barComp;
+                        case "drawers":
+                            return drawersComp;
+                        case "launcher":
+                            return launcherComp;
+                        case "notifications":
+                            return notificationsComp;
+                        case "wallpaper":
+                            return wallpaperComp;
+                        case "animations":
+                            return animationsComp;
+                        case "keybinds":
+                            return keybindsComp;
+                        case "services":
+                            return servicesComp;
+                        case "about":
+                            return aboutComp;
                         default:
                             return placeholderComp;
                         }
@@ -165,16 +195,16 @@ FloatingWindow {
         }
     }
 
-    Component {
-        id: appearanceComp
-        AppearancePage {}
-    }
-
-    Component {
-        id: barComp
-        BarPage {}
-    }
-
+    Component { id: appearanceComp; AppearancePage {} }
+    Component { id: barComp; BarPage {} }
+    Component { id: drawersComp; DrawersPage {} }
+    Component { id: launcherComp; LauncherPage {} }
+    Component { id: notificationsComp; NotificationsPage {} }
+    Component { id: wallpaperComp; WallpaperPage {} }
+    Component { id: animationsComp; AnimationsPage {} }
+    Component { id: keybindsComp; KeybindsPage {} }
+    Component { id: servicesComp; ServicesPage {} }
+    Component { id: aboutComp; AboutPage {} }
     Component {
         id: placeholderComp
         PlaceholderPage {

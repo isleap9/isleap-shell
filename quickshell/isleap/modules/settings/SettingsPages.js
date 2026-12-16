@@ -1,6 +1,6 @@
 .pragma library
 
-// Navigation entries for the settings window. Pages with implemented: false
+// Navigation entries for the settings window. Pages with implemented: true
 // show a placeholder until their step adds the real controls.
 var pages = [
     {
@@ -25,7 +25,7 @@ var pages = [
         subtitle: "Drawer widths, hover behavior and timing",
         icon: "view_sidebar",
         keywords: "launcher control center toast osd width hover delay",
-        implemented: false
+        implemented: true
     },
     {
         id: "launcher",
@@ -33,7 +33,7 @@ var pages = [
         subtitle: "Result count, filter chips and prefix modes",
         icon: "apps",
         keywords: "launcher results chips actions calculator emoji prefixes",
-        implemented: false
+        implemented: true
     },
     {
         id: "notifications",
@@ -41,7 +41,7 @@ var pages = [
         subtitle: "Toast position, timeout and do not disturb",
         icon: "notifications",
         keywords: "notifications toast timeout dnd do not disturb position",
-        implemented: false
+        implemented: true
     },
     {
         id: "wallpaper",
@@ -49,7 +49,7 @@ var pages = [
         subtitle: "Browse and pick wallpapers from a folder",
         icon: "wallpaper",
         keywords: "wallpaper image gallery folder picker awww",
-        implemented: false
+        implemented: true
     },
     {
         id: "animations",
@@ -57,7 +57,7 @@ var pages = [
         subtitle: "Animation scale and motion curves",
         icon: "animation",
         keywords: "animation scale motion duration easing curve",
-        implemented: false
+        implemented: true
     },
     {
         id: "keybinds",
@@ -65,7 +65,7 @@ var pages = [
         subtitle: "Show and edit Hyprland Lua keybind snippets",
         icon: "keyboard",
         keywords: "keybinds shortcuts hyprland lua keys",
-        implemented: false
+        implemented: true
     },
     {
         id: "services",
@@ -73,7 +73,7 @@ var pages = [
         subtitle: "Weather, battery and other optional services",
         icon: "dns",
         keywords: "services weather battery",
-        implemented: false
+        implemented: true
     },
     {
         id: "about",
@@ -81,6 +81,7 @@ var pages = [
         subtitle: "Shell version, dependencies and credits",
         icon: "info",
         keywords: "about version credits license dependencies",
-        implemented: false
+        implemented: true,
+        resettable: false
     }
 ];

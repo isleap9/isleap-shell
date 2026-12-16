@@ -95,8 +95,32 @@ Singleton {
         readonly property int hover: Math.round(150 * scale)
         readonly property int switchThumb: Math.round(300 * scale)
 
-        // easeOut-ish curves defined in ctrl-point form for Easing.BezierSpline
-        readonly property var standardCurve: [0.2, 0, 0, 1]
-        readonly property var emphasizedCurve: [0.05, 0.7, 0.1, 1]
+        // Curves are chosen by Config.appearance.curvePreset and expressed as
+        // cubic-bezier control points for Easing.BezierSpline.
+        readonly property string curvePreset: Config.appearance.curvePreset || "material"
+        readonly property var standardCurve: {
+            switch (curvePreset) {
+            case "smooth":
+                return [0.4, 0, 0.2, 1];
+            case "snappy":
+                return [0.15, 0.85, 0.3, 1];
+            case "linear":
+                return [0, 0, 1, 1];
+            default:
+                return [0.2, 0, 0, 1];
+            }
+        }
+        readonly property var emphasizedCurve: {
+            switch (curvePreset) {
+            case "smooth":
+                return [0.4, 0, 0.2, 1];
+            case "snappy":
+                return [0.1, 0.9, 0.2, 1];
+            case "linear":
+                return [0, 0, 1, 1];
+            default:
+                return [0.05, 0.7, 0.1, 1];
+            }
+        }
     }
 }

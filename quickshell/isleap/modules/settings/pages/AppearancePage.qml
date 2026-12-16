@@ -6,6 +6,7 @@ import qs.components
 import qs.config
 import qs.services
 import qs.modules.settings
+import "../SettingsDefaults.js" as Defaults
 
 // Appearance settings: wallpaper, mode, scheme type, contrast, palette
 // preview and per-app theming toggles. Every control writes straight to
@@ -14,6 +15,18 @@ ColumnLayout {
     id: root
 
     spacing: 16
+
+    function resetPage(): void {
+        Config.appearance.mode = Defaults.appearance.mode;
+        Config.appearance.schemeType = Defaults.appearance.schemeType;
+        Config.appearance.contrast = Defaults.appearance.contrast;
+        Config.theming.apply.quickshell = Defaults.themingApply.quickshell;
+        Config.theming.apply.hyprland = Defaults.themingApply.hyprland;
+        Config.theming.apply.kitty = Defaults.themingApply.kitty;
+        Config.theming.apply.starship = Defaults.themingApply.starship;
+        Config.theming.apply.gtkqt = Defaults.themingApply.gtkqt;
+        Config.theming.apply.btop = Defaults.themingApply.btop;
+    }
 
     readonly property var schemeTypes: [
         { value: "scheme-tonal-spot", label: "Tonal Spot" },

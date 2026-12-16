@@ -14,10 +14,17 @@ Singleton {
     id: root
 
     readonly property string wallpaper: Config.appearance.wallpaper || ""
+    readonly property string folder: {
+        const configured = Config.appearance.wallpaperDir || "";
+        if (configured.length > 0)
+            return configured;
+        return Quickshell.env("HOME") + "/Pictures/Wallpapers";
+    }
+    readonly property string folderUrl: "file://" + encodeURI(folder)
     readonly property string sourceUrl: {
         if (wallpaper.length === 0)
             return "";
-        return "file://" + encodeURI(wallpaper);
+        return urlFor(wallpaper);
     }
     readonly property string fileName: {
         if (wallpaper.length === 0)
@@ -32,6 +39,25 @@ Singleton {
     property string appliedWallpaper: ""
     property string queuedWallpaper: ""
     property int daemonAttempts: 0
+
+    property var folderImages: []
+    property bool listing: false
+    property bool listPending: false
+    property bool folderReady: false
+
+    function urlFor(path: string): string {
+        return "file://" + encodeURI(path);
+    }
+
+    function refreshFolder(): void {
+        if (listProc.running) {
+            root.listPending = true;
+            return;
+        }
+        root.listing = true;
+        listProc.command = ["find", root.folder, "-maxdepth", "1", "-type", "f", "-print"];
+        listProc.running = true;
+    }
 
     function toLocalPath(input): string {
         let value = String(input ?? "").trim();
@@ -105,6 +131,7 @@ Singleton {
             root.applyWallpaper(root.wallpaper, true);
             root.schedule();
         }
+        root.refreshFolder();
     }
 
     Connections {
@@ -113,6 +140,10 @@ Singleton {
         function onWallpaperChanged() {
             root.applyWallpaper(root.wallpaper, false);
             root.schedule();
+        }
+
+        function onWallpaperDirChanged() {
+            root.refreshFolder();
         }
 
         function onModeChanged() {
@@ -177,6 +208,30 @@ Singleton {
             if (root.pending) {
                 root.pending = false;
                 root.regenerate();
+            }
+        }
+    }
+
+    Process {
+        id: listProc
+        command: []
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = String(this.text || "").split("\n");
+                const images = lines
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0)
+                    .filter(line => /\.(png|jpe?g|webp|bmp|gif|jfif|avif)$/i.test(line));
+                images.sort((a, b) => a.localeCompare(b));
+                root.folderImages = images;
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            root.listing = false;
+            root.folderReady = true;
+            if (root.listPending) {
+                root.listPending = false;
+                root.refreshFolder();
             }
         }
     }

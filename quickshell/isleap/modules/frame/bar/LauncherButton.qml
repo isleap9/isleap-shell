@@ -10,6 +10,7 @@ Item {
     property bool active: false
 
     signal clicked
+    signal hoveredChanged(bool hovered)
 
     implicitWidth: 44
     implicitHeight: 44
@@ -69,6 +70,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
+            onContainsMouseChanged: root.hoveredChanged(containsMouse)
             onClicked: root.clicked()
         }
     }

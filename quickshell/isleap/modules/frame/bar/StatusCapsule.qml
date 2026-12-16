@@ -13,6 +13,7 @@ StyledRect {
     property bool vertical: true
 
     signal sectionRequested(string section)
+    signal sectionHovered(string section, bool hovered)
 
     readonly property int cellSize: 28
     readonly property int padding: 8
@@ -105,6 +106,7 @@ StyledRect {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onContainsMouseChanged: root.sectionHovered(statusCell.modelData.section, containsMouse)
                     onClicked: root.sectionRequested(statusCell.modelData.section)
                 }
             }

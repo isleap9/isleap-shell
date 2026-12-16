@@ -1,0 +1,100 @@
+.pragma library
+
+// Cross-page search index. Each entry maps a control to its settings page.
+var entries = [
+    { page: "appearance", title: "Wallpaper", description: "Choose an image or regenerate the palette", keywords: "wallpaper image file awww matugen choose" },
+    { page: "appearance", title: "Mode", description: "Dark or light Material surface palette", keywords: "dark light mode theme appearance" },
+    { page: "appearance", title: "Scheme type", description: "Matugen color generation style and chips", keywords: "scheme tonal spot vibrant expressive fidelity content neutral monochrome rainbow fruit salad smart palette matugen" },
+    { page: "appearance", title: "Contrast", description: "Boost or soften color separation", keywords: "contrast color palette" },
+    { page: "appearance", title: "Palette preview", description: "Live Material color role swatches", keywords: "palette preview swatch colors roles" },
+    { page: "appearance", title: "Quickshell theming", description: "Apply generated palette to the shell", keywords: "quickshell shell theming colors" },
+    { page: "appearance", title: "Hyprland theming", description: "Generated window border colors", keywords: "hyprland border theming" },
+    { page: "appearance", title: "Kitty theming", description: "Generated terminal color palette", keywords: "kitty terminal theming colors" },
+    { page: "appearance", title: "Starship theming", description: "Generated prompt palette", keywords: "starship prompt theming colors" },
+    { page: "appearance", title: "GTK / Qt theming", description: "Application theme colors and KDE scheme", keywords: "gtk qt kde dolphin theming colors" },
+    { page: "appearance", title: "btop theming", description: "System monitor theme", keywords: "btop system monitor theming" },
+
+    { page: "bar", title: "Bar edge", description: "Move the bar to left, top, right or bottom", keywords: "edge left top right bottom position bar preview" },
+    { page: "bar", title: "Bar thickness", description: "Width of the bar strip on its edge", keywords: "thickness width size bar" },
+    { page: "bar", title: "Frame thickness", description: "Border around the desktop on other edges", keywords: "frame border thickness size" },
+    { page: "bar", title: "Auto-hide", description: "Hide bar modules until the pointer touches the edge", keywords: "auto hide reveal bar" },
+    { page: "bar", title: "Modules", description: "Toggle and reorder bar modules", keywords: "modules launcher workspaces active window spacer status clock power reorder toggle" },
+    { page: "bar", title: "Workspace style", description: "Pills, dots or numbers workspace indicators", keywords: "workspace style pills dots numbers capsule" },
+    { page: "bar", title: "Workspace count", description: "Number of workspace slots shown", keywords: "workspace count number slots" },
+    { page: "bar", title: "Clock format", description: "24-hour, 12-hour or date clock", keywords: "clock format time 24h 12h date" },
+    { page: "bar", title: "Show date", description: "Show a short date next to the clock", keywords: "clock date show" },
+
+    { page: "drawers", title: "Open on hover", description: "Open drawers when hovering bar controls", keywords: "drawer hover open" },
+    { page: "drawers", title: "Hover delay", description: "Delay before hover opens a drawer", keywords: "hover delay timeout drawer" },
+    { page: "drawers", title: "Launcher width", description: "Maximum width of the bottom launcher", keywords: "launcher width drawer size" },
+    { page: "drawers", title: "Control center width", description: "Width of the right control center", keywords: "control center width drawer size" },
+
+    { page: "launcher", title: "Maximum results", description: "Number of launcher result rows", keywords: "launcher results max rows limit" },
+    { page: "launcher", title: "Filter chips", description: "Show launcher category chips", keywords: "launcher chips categories filter" },
+    { page: "launcher", title: "Actions prefix", description: "Prefix character for shell actions", keywords: "launcher prefix actions" },
+    { page: "launcher", title: "Calculator prefix", description: "Prefix character for math evaluation", keywords: "launcher prefix calculator calc math" },
+    { page: "launcher", title: "Emoji prefix", description: "Prefix character for emoji search", keywords: "launcher prefix emoji" },
+
+    { page: "notifications", title: "Toast position", description: "Corner where notification toasts appear", keywords: "toast notification position corner top right left bottom" },
+    { page: "notifications", title: "Auto-dismiss timeout", description: "Time before a toast hides itself", keywords: "notification toast timeout dismiss auto" },
+    { page: "notifications", title: "Do not disturb", description: "Suppress notification toast popups", keywords: "dnd do not disturb notifications silent" },
+
+    { page: "wallpaper", title: "Wallpaper folder", description: "Choose the folder scanned for wallpapers", keywords: "wallpaper folder gallery library picker" },
+    { page: "wallpaper", title: "Wallpaper grid", description: "Pick a wallpaper from folder thumbnails", keywords: "wallpaper grid thumbnails images set" },
+    { page: "wallpaper", title: "Refresh folder", description: "Rescan the wallpaper folder", keywords: "wallpaper refresh rescan folder" },
+
+    { page: "animations", title: "Animation scale", description: "Global multiplier for animation duration", keywords: "animation scale speed duration motion disable" },
+    { page: "animations", title: "Curve preset", description: "Material, smooth, snappy or linear easing", keywords: "animation curve easing preset bezier material smooth snappy linear" },
+    { page: "animations", title: "Motion preview", description: "Preview standard and emphasized animations", keywords: "animation preview motion curve test" },
+
+    { page: "keybinds", title: "Include keybinds", description: "How to include the generated Lua file", keywords: "keybind keybindings lua hyprland include dofile hypr-user" },
+    { page: "keybinds", title: "Action keybinds", description: "Edit shell action key combinations", keywords: "keybind keybindings shortcuts actions launcher media brightness lock" },
+    { page: "keybinds", title: "Generated keybinds.lua", description: "Preview the generated Lua snippet file", keywords: "keybind keybindings lua generated file" },
+
+    { page: "services", title: "Battery status", description: "Show battery in the bar status capsule", keywords: "services battery bar" },
+    { page: "services", title: "Weather service", description: "Optional weather integration preference", keywords: "services weather" },
+    { page: "services", title: "Live status", description: "Current Wi-Fi, Bluetooth, audio, brightness state", keywords: "services status live wifi bluetooth audio brightness battery" },
+
+    { page: "about", title: "isleap-shell version", description: "Shell identity and paths", keywords: "about version shell" },
+    { page: "about", title: "Dependencies", description: "Check required commands on PATH", keywords: "about dependencies packages installed missing" },
+    { page: "about", title: "Credits", description: "Inspiration and licensing notes", keywords: "about credits license gpl" }
+];
+
+function find(query, pages) {
+    const q = String(query || "").trim().toLowerCase();
+    if (q.length === 0)
+        return [];
+    const terms = q.split(/\s+/);
+    const results = [];
+    for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        let pageTitle = "";
+        let pageSubtitle = "";
+        if (pages) {
+            for (let j = 0; j < pages.length; j++) {
+                if (pages[j].id === entry.page) {
+                    pageTitle = pages[j].title;
+                    pageSubtitle = pages[j].subtitle;
+                    break;
+                }
+            }
+        }
+        const haystack = (entry.title + " " + entry.description + " " + entry.keywords + " " + pageTitle + " " + pageSubtitle).toLowerCase();
+        let matches = true;
+        for (const term of terms) {
+            if (haystack.indexOf(term) === -1) {
+                matches = false;
+                break;
+            }
+        }
+        if (matches) {
+            results.push({
+                page: entry.page,
+                title: entry.title,
+                description: entry.description,
+                pageTitle: pageTitle
+            });
+        }
+    }
+    return results;
+}

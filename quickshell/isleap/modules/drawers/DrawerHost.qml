@@ -198,11 +198,13 @@ Item {
         }
     }
 
-    // Notification toasts (top-right, attached to top/right frame).
+    // Notification toasts (attached to the configured frame corner).
     Toasts {
         id: toasts
+        cutoutLeft: root.cutoutX
         cutoutTop: root.cutoutY
         cutoutRight: root.cutoutRight
+        cutoutBottom: root.cutoutBottom
         screenFocused: root.screenFocused
     }
 

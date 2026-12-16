@@ -5,9 +5,9 @@ import QtQuick.Shapes
 import qs.config
 import qs.services
 
-// One notification toast attached to the right (and, for the topmost toast,
-// the top) frame. The surface-colored background extends into the frame and
-// uses Flare fillets at the frame junctions.
+// One notification toast attached to the configured frame corner. The
+// surface-colored background extends into the adjacent frame edges and uses
+// Flare fillets at every frame junction.
 Item {
     id: root
 
@@ -15,31 +15,32 @@ Item {
 
     required property var notification
     property int stackPos: 0
+    property bool alignRight: true
+    property bool alignTop: true
+    property real cutoutLeft: 0
     property real cutoutTop: 0
     property real cutoutRight: 0
+    property real cutoutBottom: 0
 
     readonly property real toastWidth: 380
     readonly property real toastHeight: 140
     readonly property real gap: 8
-    readonly property bool topmost: stackPos === 0 && Math.abs(toastY - cutoutTop) < 0.5
+    readonly property bool attached: stackPos === 0
 
-    property real toastY: cutoutTop + stackPos * (toastHeight + gap)
     property real reveal: 0
     property real dismissProgress: 0
     property bool closing: false
     property bool pendingDismiss: false
 
+    readonly property real slotTop: alignTop
+        ? cutoutTop + stackPos * (toastHeight + gap)
+        : cutoutBottom - toastHeight - stackPos * (toastHeight + gap)
     readonly property real areaHeight: toastHeight * reveal
-    readonly property real toastLeft: cutoutRight - toastWidth
-    readonly property real toastBottom: toastY + areaHeight
-
-    Behavior on toastY {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
-        }
-    }
+    readonly property real y0: alignTop ? slotTop : slotTop + toastHeight - areaHeight
+    readonly property real y1: alignTop ? slotTop + areaHeight : slotTop + toastHeight
+    readonly property real toastX: alignRight ? cutoutRight - toastWidth : cutoutLeft
+    readonly property real toastRight: toastX + toastWidth
+    readonly property real cornerRadius: Math.max(0, Math.min(Appearance.radii.cardLarge, areaHeight, toastWidth / 2))
 
     NumberAnimation {
         id: openAnim
@@ -94,85 +95,94 @@ Item {
         Notifs.removeToast(root.notification);
     }
 
-    // ---- Surface background (topmost: attached to top + right frame) --------
-    Shape {
-        anchors.fill: parent
-        visible: root.topmost && root.reveal > 0.0001 && root.areaHeight > 0.01
-
-        ShapePath {
-            id: topPath
-
-            fillColor: Colors.surface
-            strokeColor: "transparent"
-            strokeWidth: 0
-
-            readonly property real r: Math.min(Appearance.radii.cardLarge, root.areaHeight, root.toastWidth / 2)
-            readonly property real leftEdge: root.toastLeft
-            readonly property real right: root.width
-            readonly property real top: 0
-            readonly property real bottomEdge: root.toastBottom
-
-            startX: topPath.leftEdge
-            startY: topPath.top
-            PathLine { x: topPath.right; y: topPath.top }
-            PathLine { x: topPath.right; y: topPath.bottomEdge }
-            PathLine { x: topPath.leftEdge + topPath.r; y: topPath.bottomEdge }
-            PathArc {
-                x: topPath.leftEdge
-                y: topPath.bottomEdge - topPath.r
-                radiusX: topPath.r
-                radiusY: topPath.r
-                direction: PathArc.Clockwise
-            }
-            PathLine { x: topPath.leftEdge; y: topPath.top }
-
-            Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
-            }
-        }
+    function px(v: real): string {
+        return Number(v).toFixed(2);
     }
 
-    // ---- Surface background (stacked: attached to right frame only) ---------
+    function buildPath(): string {
+        const x0 = root.toastX;
+        const x1 = root.toastRight;
+        const top = root.y0;
+        const bottom = root.y1;
+        const r = root.cornerRadius;
+        const w = root.width;
+        const h = root.height;
+        const P = root.px;
+
+        if (root.attached) {
+            if (root.alignRight && root.alignTop) {
+                return `M ${P(x0)} 0 L ${P(w)} 0 L ${P(w)} ${P(bottom)} L ${P(x0 + r)} ${P(bottom)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0)} ${P(bottom - r)} L ${P(x0)} 0 Z`;
+            }
+            if (!root.alignRight && root.alignTop) {
+                return `M 0 0 L ${P(x1)} 0 L ${P(x1)} ${P(bottom - r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1 - r)} ${P(bottom)} L 0 ${P(bottom)} Z`;
+            }
+            if (root.alignRight && !root.alignTop) {
+                return `M ${P(x0 + r)} ${P(top)} L ${P(w)} ${P(top)} L ${P(w)} ${P(h)} L ${P(x0)} ${P(h)} L ${P(x0)} ${P(top + r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0 + r)} ${P(top)} Z`;
+            }
+            return `M 0 ${P(top)} L ${P(x1 - r)} ${P(top)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1)} ${P(top + r)} L ${P(x1)} ${P(h)} L 0 ${P(h)} Z`;
+        }
+
+        if (root.alignRight) {
+            return `M ${P(x0 + r)} ${P(top)} L ${P(w)} ${P(top)} L ${P(w)} ${P(bottom)} L ${P(x0 + r)} ${P(bottom)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0)} ${P(bottom - r)} L ${P(x0)} ${P(top + r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0 + r)} ${P(top)} Z`;
+        }
+        return `M 0 ${P(top)} L ${P(x1 - r)} ${P(top)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1)} ${P(top + r)} L ${P(x1)} ${P(bottom - r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1 - r)} ${P(bottom)} L 0 ${P(bottom)} Z`;
+    }
+
+    function buildFlares(): var {
+        const R = Appearance.radii.flare;
+        if (root.attached) {
+            if (root.alignRight && root.alignTop) {
+                return [
+                    { corner: "topRight", x: root.toastX - R + 1, y: root.cutoutTop - 1 },
+                    { corner: "topRight", x: root.cutoutRight - R + 1, y: root.y1 - 1 }
+                ];
+            }
+            if (!root.alignRight && root.alignTop) {
+                return [
+                    { corner: "topLeft", x: root.toastRight - 1, y: root.cutoutTop - 1 },
+                    { corner: "topLeft", x: root.cutoutLeft - 1, y: root.y1 - 1 }
+                ];
+            }
+            if (root.alignRight && !root.alignTop) {
+                return [
+                    { corner: "bottomRight", x: root.toastX - R + 1, y: root.cutoutBottom - R + 1 },
+                    { corner: "bottomRight", x: root.cutoutRight - R + 1, y: root.y0 - R + 1 }
+                ];
+            }
+            return [
+                { corner: "bottomLeft", x: root.toastRight - 1, y: root.cutoutBottom - R + 1 },
+                { corner: "bottomLeft", x: root.cutoutLeft - 1, y: root.y0 - R + 1 }
+            ];
+        }
+        if (root.alignRight) {
+            return [
+                { corner: "bottomRight", x: root.cutoutRight - R + 1, y: root.y0 - R + 1 },
+                { corner: "topRight", x: root.cutoutRight - R + 1, y: root.y1 - 1 }
+            ];
+        }
+        return [
+            { corner: "bottomLeft", x: root.cutoutLeft - 1, y: root.y0 - R + 1 },
+            { corner: "topLeft", x: root.cutoutLeft - 1, y: root.y1 - 1 }
+        ];
+    }
+
+    readonly property string shapePath: root.buildPath()
+    readonly property var flares: root.buildFlares()
+    readonly property var flareA: root.flares[0]
+    readonly property var flareB: root.flares[1]
+
+    // ---- Surface background -------------------------------------------------
     Shape {
         anchors.fill: parent
-        visible: !root.topmost && root.reveal > 0.0001 && root.areaHeight > 0.01
+        visible: root.reveal > 0.0001 && root.areaHeight > 0.01
 
         ShapePath {
-            id: lowerPath
-
             fillColor: Colors.surface
             strokeColor: "transparent"
             strokeWidth: 0
 
-            readonly property real r: Math.min(Appearance.radii.cardLarge, root.areaHeight / 2, root.toastWidth / 2)
-            readonly property real leftEdge: root.toastLeft
-            readonly property real right: root.width
-            readonly property real top: root.toastY
-            readonly property real bottomEdge: root.toastBottom
-
-            startX: lowerPath.leftEdge + lowerPath.r
-            startY: lowerPath.top
-            PathLine { x: lowerPath.right; y: lowerPath.top }
-            PathLine { x: lowerPath.right; y: lowerPath.bottomEdge }
-            PathLine { x: lowerPath.leftEdge + lowerPath.r; y: lowerPath.bottomEdge }
-            PathArc {
-                x: lowerPath.leftEdge
-                y: lowerPath.bottomEdge - lowerPath.r
-                radiusX: lowerPath.r
-                radiusY: lowerPath.r
-                direction: PathArc.Clockwise
-            }
-            PathLine { x: lowerPath.leftEdge; y: lowerPath.top + lowerPath.r }
-            PathArc {
-                x: lowerPath.leftEdge + lowerPath.r
-                y: lowerPath.top
-                radiusX: lowerPath.r
-                radiusY: lowerPath.r
-                direction: PathArc.Clockwise
+            PathSvg {
+                path: root.shapePath
             }
 
             Behavior on fillColor {
@@ -187,34 +197,18 @@ Item {
 
     // ---- Flares -------------------------------------------------------------
     Flare {
-        visible: root.topmost && root.reveal > 0.0001
-        fillCorner: "topRight"
-        x: root.toastLeft - radius + 1
-        y: root.cutoutTop - 1
+        visible: root.reveal > 0.0001
+        fillCorner: root.flareA.corner
+        x: root.flareA.x
+        y: root.flareA.y
         scale: root.reveal
     }
 
     Flare {
-        visible: root.topmost && root.reveal > 0.0001
-        fillCorner: "topRight"
-        x: root.cutoutRight - radius + 1
-        y: root.toastBottom - 1
-        scale: root.reveal
-    }
-
-    Flare {
-        visible: !root.topmost && root.reveal > 0.0001
-        fillCorner: "bottomRight"
-        x: root.cutoutRight - radius + 1
-        y: root.toastY - radius + 1
-        scale: root.reveal
-    }
-
-    Flare {
-        visible: !root.topmost && root.reveal > 0.0001
-        fillCorner: "topRight"
-        x: root.cutoutRight - radius + 1
-        y: root.toastBottom - 1
+        visible: root.reveal > 0.0001
+        fillCorner: root.flareB.corner
+        x: root.flareB.x
+        y: root.flareB.y
         scale: root.reveal
     }
 
@@ -223,15 +217,15 @@ Item {
         id: contentClip
 
         visible: root.reveal > 0.0001
-        x: root.toastLeft
-        y: root.toastY
+        x: root.toastX
+        y: root.y0
         width: root.toastWidth
         height: root.areaHeight
         clip: true
 
         ToastContent {
             x: 12
-            y: 12
+            y: root.alignTop ? 12 : root.areaHeight - root.toastHeight + 12
             width: root.toastWidth - 24
             height: root.toastHeight - 24
             notification: root.notification

@@ -24,6 +24,8 @@ Item {
     signal sectionRequested(string section)
     signal launcherRequested
     signal powerRequested
+    signal launcherHovered(bool hovered)
+    signal sectionHovered(string section, bool hovered)
 
     readonly property bool vertical: edge === "left" || edge === "right"
     readonly property bool autoHidden: Config.bar.autoHide && !root.revealBar
@@ -158,6 +160,7 @@ Item {
         LauncherButton {
             active: root.launcherOpen
             onClicked: root.launcherRequested()
+            onHoveredChanged: hovered => root.launcherHovered(hovered)
         }
     }
 
@@ -184,6 +187,7 @@ Item {
         StatusCapsule {
             vertical: root.vertical
             onSectionRequested: section => root.sectionRequested(section)
+            onSectionHovered: (section, hovered) => root.sectionHovered(section, hovered)
         }
     }
 

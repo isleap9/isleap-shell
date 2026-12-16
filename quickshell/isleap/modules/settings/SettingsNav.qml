@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "SettingsSearch.js" as SearchIndex
 
 // Left navigation column: title, page search field and filtered page list.
 ColumnLayout {
@@ -13,18 +14,11 @@ ColumnLayout {
     property alias query: searchInput.text
 
     signal pageSelected(string pageId)
+    signal resultSelected(string pageId)
     signal escapePressed
 
-    readonly property var filteredPages: {
-        const q = query.trim().toLowerCase();
-        if (q.length === 0)
-            return pages;
-        const terms = q.split(/\s+/);
-        return pages.filter(page => {
-            const haystack = (page.title + " " + page.subtitle + " " + page.keywords).toLowerCase();
-            return terms.every(term => haystack.indexOf(term) !== -1);
-        });
-    }
+    readonly property bool searching: query.trim().length > 0
+    readonly property var searchResults: root.searching ? SearchIndex.find(query, root.pages) : []
 
     function clearQuery(): void {
         searchInput.text = "";
@@ -101,6 +95,7 @@ ColumnLayout {
                     selectionColor: Colors.primary
                     selectedTextColor: Colors.on_primary
                     clip: true
+                    activeFocusOnPress: true
                     Keys.onEscapePressed: event => {
                         if (text.length > 0) {
                             text = "";
@@ -138,8 +133,16 @@ ColumnLayout {
             width: navFlick.width
             spacing: 4
 
+            SettingsSearchResults {
+                visible: root.searching
+                width: navFlick.width
+                results: root.searchResults
+                pages: root.pages
+                onResultSelected: pageId => root.resultSelected(pageId)
+            }
+
             Repeater {
-                model: root.filteredPages
+                model: root.searching ? [] : root.pages
 
                 delegate: Item {
                     id: navEntry
@@ -223,15 +226,6 @@ ColumnLayout {
                 }
             }
 
-            Text {
-                visible: root.filteredPages.length === 0
-                topPadding: 16
-                leftPadding: 16
-                text: "No pages match"
-                color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
-            }
         }
     }
 

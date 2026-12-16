@@ -171,6 +171,38 @@ PanelWindow {
 
         onLauncherRequested: Drawers.toggle("launcher")
         onSectionRequested: section => Drawers.open("controlcenter")
+        onLauncherHovered: hovered => {
+            if (hovered && Config.drawers.openOnHover && Drawers.current === "")
+                launcherHoverTimer.restart();
+            else
+                launcherHoverTimer.stop();
+        }
+        onSectionHovered: (section, hovered) => {
+            if (hovered && Config.drawers.openOnHover && Drawers.current === "")
+                sectionHoverTimer.restart();
+            else
+                sectionHoverTimer.stop();
+        }
+    }
+
+    Timer {
+        id: launcherHoverTimer
+        interval: Math.max(0, Config.drawers.hoverDelayMs)
+        repeat: false
+        onTriggered: {
+            if (Config.drawers.openOnHover && Drawers.current === "")
+                Drawers.open("launcher");
+        }
+    }
+
+    Timer {
+        id: sectionHoverTimer
+        interval: Math.max(0, Config.drawers.hoverDelayMs)
+        repeat: false
+        onTriggered: {
+            if (Config.drawers.openOnHover && Drawers.current === "")
+                Drawers.open("controlcenter");
+        }
     }
 
     DrawerHost {

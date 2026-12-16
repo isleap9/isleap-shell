@@ -4,20 +4,22 @@ import qs.components
 import qs.config
 import qs.services
 
-// Right panel header: page title/subtitle and the window close button.
+// Right panel header: page title/subtitle, per-page reset and close button.
 Item {
     id: root
 
     property string title: ""
     property string subtitle: ""
+    property bool canReset: true
 
+    signal resetRequested
     signal closeRequested
 
     implicitHeight: 64
 
     ColumnLayout {
         anchors.left: parent.left
-        anchors.right: closeButton.left
+        anchors.right: actions.left
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         spacing: 3
@@ -42,15 +44,26 @@ Item {
         }
     }
 
-    IconButton {
-        id: closeButton
+    RowLayout {
+        id: actions
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        diameter: 40
-        iconSize: 20
-        icon: "close"
-        background: Colors.surface_container_high
-        foreground: Colors.on_surface_variant
-        onClicked: root.closeRequested()
+        spacing: 8
+
+        PillButton {
+            visible: root.canReset
+            text: "Reset page"
+            icon: "restart_alt"
+            onClicked: root.resetRequested()
+        }
+
+        IconButton {
+            diameter: 40
+            iconSize: 20
+            icon: "close"
+            background: Colors.surface_container_high
+            foreground: Colors.on_surface_variant
+            onClicked: root.closeRequested()
+        }
     }
 }

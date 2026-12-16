@@ -4,6 +4,7 @@ import qs.components
 import qs.config
 import qs.services
 import qs.modules.settings
+import "../SettingsDefaults.js" as Defaults
 
 // Bar settings: edge picker with live preview, thickness, frame thickness,
 // auto-hide, module visibility/order, workspace style and clock format.
@@ -65,6 +66,19 @@ ColumnLayout {
         const item = next.splice(index, 1)[0];
         next.splice(target, 0, item);
         Config.bar.modules = next;
+    }
+
+    function resetPage(): void {
+        Config.bar.edge = Defaults.bar.edge;
+        Config.bar.thickness = Defaults.bar.thickness;
+        Config.bar.autoHide = Defaults.bar.autoHide;
+        Config.bar.modules = Defaults.bar.modules.slice();
+        Config.bar.disabled = Defaults.bar.disabled.slice();
+        Config.bar.workspaceStyle = Defaults.bar.workspaceStyle;
+        Config.bar.workspaceCount = Defaults.bar.workspaceCount;
+        Config.bar.clockFormat = Defaults.bar.clockFormat;
+        Config.bar.showDate = Defaults.bar.showDate;
+        Config.appearance.frameThickness = Defaults.appearance.frameThickness;
     }
 
     Card {
