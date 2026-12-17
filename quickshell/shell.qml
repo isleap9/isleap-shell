@@ -17,6 +17,7 @@ ShellRoot {
         IdleInhibit;
         IdleMonitors;
         Vpn;
+        Cava;
     }
 
     Variants {
