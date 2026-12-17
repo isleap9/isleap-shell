@@ -36,7 +36,7 @@ test("Utilities.qml stacks the configured utility cards", () => {
         assert.match(src, new RegExp(`\\b${card}\\s*\\{`), card);
     assert.match(src, /Layout\.fillWidth:\s*true/);
     for (const key of ["keepAwake", "recorder", "quickToggles"])
-        assert.match(src, new RegExp(`Config\\.utilities\\.cards\\.${key}\\b`), key);
+        assert.match(src, new RegExp(`screenCfg\\.utilities\\.cards\\.${key}\\b`), key);
     assert.match(src, /RecorderCard\s*\{[\s\S]*?active:\s*root\.active/);
     assert.match(src, /"No utility cards enabled"/);
 });
@@ -103,15 +103,15 @@ test("RecordingsList scans, plays, opens and deletes recordings inline", () => {
     assert.match(src, /property\s+string\s+pendingDelete:\s*""/);
     assert.match(src, /property\s+var\s+recordings:\s*\[\]/);
     assert.match(src, /Quickshell\.env\(\s*"HOME"\s*\)\s*\+\s*"\/Videos\/Recordings"/);
-    assert.match(src, /Config\.general\.apps\.playback/);
-    assert.match(src, /Config\.general\.apps\.explorer/);
+    assert.match(src, /screenCfg\.general\.apps\.playback/);
+    assert.match(src, /screenCfg\.general\.apps\.explorer/);
     assert.match(src, /recording_\*\.mp4/);
     assert.match(src, /"find"[\s\S]*?"-printf"/);
     assert.match(src, /RecorderFormat\.sortRecordingNames\(/);
     assert.match(src, /RecorderFormat\.formatRecordingLabel\(/);
     assert.match(src, /Units\.twelveHourClock/);
-    assert.match(src, /Quickshell\.execDetached\(\[\.\.\.\(Config\.general\.apps\.playback \|\| \[\]\),/);
-    assert.match(src, /Quickshell\.execDetached\(\[\.\.\.\(Config\.general\.apps\.explorer \|\| \[\]\),/);
+    assert.match(src, /Quickshell\.execDetached\(\[\.\.\.\(screenCfg\.general\.apps\.playback \|\| \[\]\),/);
+    assert.match(src, /Quickshell\.execDetached\(\[\.\.\.\(screenCfg\.general\.apps\.explorer \|\| \[\]\),/);
     assert.match(src, /command:\s*\["rm",\s*"-f",\s*"--"/);
     assert.match(src, /interval:\s*4000/);
     assert.match(src, /"Cancel"/);
@@ -128,7 +128,7 @@ test("RecordingsList scans, plays, opens and deletes recordings inline", () => {
 test("QuickTogglesCard filters toggles and maps every id to its service", () => {
     const src = read(`${utilitiesDir}/QuickTogglesCard.qml`);
     assert.match(src, /import\s+["'][^"']*UtilitiesHelpers\.js["']\s*as\s+UtilitiesHelpers/);
-    assert.match(src, /UtilitiesHelpers\.visibleQuickToggles\(\s*Config\.utilities\.quickToggles\s*,\s*Vpn\.selectedProvider\.length\s*>\s*0\s*\)/);
+    assert.match(src, /UtilitiesHelpers\.visibleQuickToggles\(\s*screenCfg\.utilities\.quickToggles\s*,\s*Vpn\.selectedProvider\.length\s*>\s*0\s*\)/);
     assert.match(src, /"Quick toggles"/);
     assert.match(src, /splitIndex:\s*Math\.ceil\([\s\S]*?\/\s*2\s*\)/);
     assert.match(src, /needExtraRow:\s*[\s\S]*?>\s*6/);
@@ -151,7 +151,7 @@ test("QuickTogglesCard filters toggles and maps every id to its service", () => 
         [/GameMode\.toggle\(\)/, "gameMode toggle"],
         [/case\s+"wallpaperPlaying":\s*return\s+WallpaperPlayback\.playing/, "wallpaperPlaying checked"],
         [/WallpaperPlayback\.playing\s*=\s*!WallpaperPlayback\.playing/, "wallpaperPlaying toggle"],
-        [/case\s+"dnd":\s*return\s+Config\.notifications\.doNotDisturb/, "dnd checked"],
+        [/case\s+"dnd":\s*return\s+screenCfg\.notifications\.doNotDisturb/, "dnd checked"],
         [/Notifs\.toggleDoNotDisturb\(\)/, "dnd toggle"],
         [/Vpn\.connected\s*&&\s*Vpn\.status\.state\s*!==\s*"needs-auth"\s*&&\s*Vpn\.status\.state\s*!==\s*"error"/, "vpn checked"],
         [/case\s+"vpn":\s*return\s+!Vpn\.connecting\s*&&\s*!Vpn\.disconnecting/, "vpn interactive"],
@@ -168,7 +168,7 @@ test("QuickToggleButton morphs on hover and presses down", () => {
     for (const prop of ["icon", "checked", "interactive", "isToggle"])
         assert.match(src, new RegExp(`property\\s+(?:string|bool)\\s+${prop}\\b`), prop);
     assert.match(src, /signal\s+clicked/);
-    assert.match(src, /Appearance\.radii\.iconHover/);
+    assert.match(src, /screenTokens\.radii\.iconHover/);
     assert.match(src, /Behavior on radius\s*\{\s*Anim\s*\{/);
     assert.match(src, /scale:\s*[^:\n]*pressed\s*\?\s*0\.9\d*\s*:\s*1/);
     assert.match(src, /Colors\.primary_container\b/);
@@ -212,7 +212,7 @@ test("StatusToastCard maps toast types to tonal containers and controls lifecycl
     assert.match(border, /Colors\.outline_variant\b/);
 
     assert.match(src, /border\.width:\s*1/);
-    assert.match(src, /radius:\s*Appearance\.radii\.medium/);
+    assert.match(src, /radius:\s*screenTokens\.radii\.medium/);
     assert.match(src, /40/);
     assert.match(src, /elide:/);
     assert.match(src, /textFormat:\s*Text\.PlainText/);
@@ -235,8 +235,8 @@ test("StatusToasts filters fullscreen, limits and positions the stack with mask 
     assert.match(src, /property\s+bool\s+screenFocused:\s*true/);
     assert.match(src, /property\s+(?:real|double)\s+bottomLift:\s*0/);
     assert.match(src, /Hypr\.hasFullscreenWindow\(\s*Hypr\.focusedMonitor\s*\)/);
-    assert.match(src, /NotifGrouping\.shouldShowToasterToast\(\s*\{[\s\S]*?type:[\s\S]*?fullscreenActive:\s*root\.fullscreenActive[\s\S]*?mode:\s*Config\.utilities\.toasts\.fullscreen/);
-    assert.match(src, /UtilitiesHelpers\.limitToasts\([\s\S]*?Config\.utilities\.maxToasts\s*\)/);
+    assert.match(src, /NotifGrouping\.shouldShowToasterToast\(\s*\{[\s\S]*?type:[\s\S]*?fullscreenActive:\s*root\.fullscreenActive[\s\S]*?mode:\s*screenCfg\.utilities\.toasts\.fullscreen/);
+    assert.match(src, /UtilitiesHelpers\.limitToasts\([\s\S]*?screenCfg\.utilities\.maxToasts\s*\)/);
     assert.match(src, /panelWidth:\s*Math\.min\(\s*406\s*,\s*Math\.max\(\s*0\s*,\s*root\.cutoutRight\s*-\s*root\.cutoutLeft\s*-\s*24\s*\)\s*\)/);
     assert.match(src, /bottomY:\s*root\.cutoutBottom\s*-\s*12\s*-\s*Math\.max\(\s*0\s*,\s*root\.bottomLift\s*\)/);
     assert.match(src, /verticalLayoutDirection:\s*ListView\.BottomToTop/);

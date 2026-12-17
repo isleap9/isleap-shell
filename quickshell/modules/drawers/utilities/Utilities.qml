@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.config
 import qs.services
@@ -8,28 +9,34 @@ import qs.services
 ColumnLayout {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property bool active: false
 
-    readonly property bool anyCardEnabled: Config.utilities.cards.keepAwake
-        || Config.utilities.cards.recorder
-        || Config.utilities.cards.quickToggles
+    readonly property bool anyCardEnabled: screenCfg.utilities.cards.keepAwake
+        || screenCfg.utilities.cards.recorder
+        || screenCfg.utilities.cards.quickToggles
 
     implicitWidth: 406
     spacing: 12
 
     KeepAwakeCard {
-        visible: Config.utilities.cards.keepAwake
+        visible: screenCfg.utilities.cards.keepAwake
         Layout.fillWidth: true
     }
 
     RecorderCard {
-        visible: Config.utilities.cards.recorder
+        visible: screenCfg.utilities.cards.recorder
         Layout.fillWidth: true
         active: root.active
     }
 
     QuickTogglesCard {
-        visible: Config.utilities.cards.quickToggles
+        visible: screenCfg.utilities.cards.quickToggles
         Layout.fillWidth: true
     }
 
@@ -41,7 +48,7 @@ ColumnLayout {
         text: "No utility cards enabled"
         horizontalAlignment: Text.AlignHCenter
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.body
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.body
     }
 }

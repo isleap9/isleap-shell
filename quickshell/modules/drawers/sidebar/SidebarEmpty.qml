@@ -11,7 +11,13 @@ import qs.services
 Item {
     id: root
 
-    readonly property string rawPath: String(Config.paths.noNotifsPic ?? "").trim()
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
+    readonly property string rawPath: String(screenCfg.paths.noNotifsPic ?? "").trim()
     readonly property string resolvedPath: {
         if (root.rawPath.length === 0)
             return "";
@@ -95,8 +101,8 @@ Item {
             width: column.width
             text: "All up to date!"
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
             font.weight: Font.Medium
             horizontalAlignment: Text.AlignHCenter
         }

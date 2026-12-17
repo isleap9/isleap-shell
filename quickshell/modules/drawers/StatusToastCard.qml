@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import qs.services
 StyledRect {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     required property var entry
 
     readonly property string toastType: root.entry && root.entry.type
@@ -88,7 +90,7 @@ StyledRect {
 
     implicitHeight: content.implicitHeight + 24
     height: implicitHeight
-    radius: Appearance.radii.medium
+    radius: screenTokens.radii.medium
     color: root.containerColor
     border.width: 1
     border.color: root.borderColor
@@ -131,8 +133,8 @@ StyledRect {
                 Layout.fillWidth: true
                 text: root.titleText
                 color: root.contentColor
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
                 font.weight: Font.Medium
                 elide: Text.ElideRight
                 maximumLineCount: 1
@@ -144,8 +146,8 @@ StyledRect {
                 visible: root.messageText.length > 0
                 text: root.messageText
                 color: root.messageColor
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.secondary
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 textFormat: Text.PlainText

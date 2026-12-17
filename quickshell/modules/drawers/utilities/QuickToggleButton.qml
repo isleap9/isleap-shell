@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -8,6 +9,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string icon: ""
     property bool checked: false
     property bool interactive: true
@@ -31,7 +33,7 @@ Item {
         id: background
 
         anchors.fill: parent
-        radius: toggleMouse.containsMouse ? Appearance.radii.iconHover : root.width / 2
+        radius: toggleMouse.containsMouse ? screenTokens.radii.iconHover : root.width / 2
         color: root.active ? Colors.primary_container : Colors.surface_container_highest
         scale: toggleMouse.pressed ? 0.95 : 1
 

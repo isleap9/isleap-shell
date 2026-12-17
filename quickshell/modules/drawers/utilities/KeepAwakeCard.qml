@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -11,6 +12,7 @@ import "../../../services/UtilitiesHelpers.js" as UtilitiesHelpers
 StyledRect {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     readonly property bool active: IdleInhibit.inhibitIdle
     readonly property string activeSinceText: UtilitiesHelpers.formatActiveSince(
         IdleInhibit.inhibitingSince,
@@ -19,7 +21,7 @@ StyledRect {
     property real chipReveal: root.active ? 1 : 0
 
     implicitHeight: layout.implicitHeight + 32
-    radius: Appearance.radii.card
+    radius: screenTokens.radii.card
     color: Colors.surface_container
 
     Behavior on chipReveal {
@@ -63,7 +65,7 @@ StyledRect {
                     Layout.fillWidth: true
                     text: "Keep awake"
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 15
                     font.weight: Font.Medium
                     elide: Text.ElideRight
@@ -74,8 +76,8 @@ StyledRect {
                     Layout.fillWidth: true
                     text: root.active ? "Preventing sleep mode" : "Normal power management"
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
                     elide: Text.ElideRight
                     maximumLineCount: 1
                 }
@@ -111,8 +113,8 @@ StyledRect {
                     anchors.centerIn: parent
                     text: root.activeSinceText
                     color: Colors.on_primary
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                     font.weight: Font.Medium
                 }
             }

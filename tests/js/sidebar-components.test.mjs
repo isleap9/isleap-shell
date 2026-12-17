@@ -37,7 +37,7 @@ test("Sidebar.qml orchestrates grouped notifications, empty state and clear-all 
 
 test("SidebarEmpty.qml resolves noNotifsPic with image fallback and message", () => {
     const src = read(`${sidebarDir}/SidebarEmpty.qml`);
-    assert.match(src, /Config\.paths\.noNotifsPic/);
+    assert.match(src, /screenCfg\.paths\.noNotifsPic/);
     assert.match(src, /Quickshell\.env\(\s*"HOME"\s*\)/);
     assert.ok(src.includes("~/"), "missing tilde path handling");
     assert.ok(src.includes("file://"), "missing file:// handling");
@@ -57,9 +57,9 @@ test("NotifGroupCard.qml groups by app, persists expansion and clears with gestu
     assert.match(src, /required\s+property\s+string\s+appName\b/);
     assert.match(src, /NotifGrouping\.activeNotifs\(\s*Notifs\.entries\s*,\s*root\.appName\s*\)/);
     assert.match(src, /NotifGrouping\.groupUrgency\(\s*root\.notifs\s*\)/);
-    assert.match(src, /NotifGrouping\.previewSlice\(\s*root\.notifs\s*,\s*root\.expanded\s*,\s*Config\.notifications\.groupPreviewNum\s*\)/);
-    assert.match(src, /Config\.notifications\.expandThreshold/);
-    assert.match(src, /Config\.notifications\.clearThreshold/);
+    assert.match(src, /NotifGrouping\.previewSlice\(\s*root\.notifs\s*,\s*root\.expanded\s*,\s*screenCfg\.notifications\.groupPreviewNum\s*\)/);
+    assert.match(src, /screenCfg\.notifications\.expandThreshold/);
+    assert.match(src, /screenCfg\.notifications\.clearThreshold/);
     assert.match(src, /SidebarState\.expandedNotifs/);
     assert.match(src, /filter\(\s*name\s*=>\s*name\s*!==\s*root\.appName\s*\)/);
     assert.match(src, /NotifGrouping\.clearTargets\(\s*Notifs\.entries\s*,\s*root\.appName\s*,\s*30\s*\)/);
@@ -71,7 +71,7 @@ test("NotifGroupCard.qml groups by app, persists expansion and clears with gestu
     assert.match(src, /Qt\.MiddleButton/);
     assert.match(src, /Colors\.secondary_container\b/);
     assert.match(src, /Colors\.surface_container_high\b/);
-    assert.match(src, /Appearance\.radii\.card/);
+    assert.match(src, /screenTokens\.radii\.card/);
     assert.match(src, /NotifRow\s*\{/);
     assert.match(src, /entry:\s*modelData\b/);
     assert.match(src, /detailed:\s*root\.expanded\b/);

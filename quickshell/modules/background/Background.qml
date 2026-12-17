@@ -11,6 +11,8 @@ import "../../services/BackgroundLayout.js" as BackgroundLayout
 PanelWindow {
     id: root
 
+    readonly property string windowScreenName: root.modelData ? root.modelData.name : ""
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     required property ShellScreen modelData
 
     screen: modelData
@@ -26,26 +28,26 @@ PanelWindow {
     WlrLayershell.namespace: "isleap-background"
     mask: Region {}
 
-    visible: Config.background.enabled
-        && (Config.background.desktopClock.enabled || Config.background.visualiser.enabled)
+    visible: screenCfg.background.enabled
+        && (screenCfg.background.desktopClock.enabled || screenCfg.background.visualiser.enabled)
 
     readonly property var cutout: BackgroundLayout.cutoutGeometry({
         width: root.width,
         height: root.height,
-        frameThickness: Config.appearance.frameThickness,
-        barEdge: Config.bar.edge,
-        barThickness: Config.bar.thickness,
-        barHidden: (Config.monitors.barHidden ?? []).includes(root.modelData.name)
+        frameThickness: screenCfg.appearance.frameThickness,
+        barEdge: screenCfg.bar.edge,
+        barThickness: screenCfg.bar.thickness,
+        barHidden: (screenCfg.monitors.barHidden ?? []).includes(root.modelData.name)
     })
 
     DesktopClock {
-        visible: Config.background.desktopClock.enabled
+        visible: screenCfg.background.desktopClock.enabled
         cutout: root.cutout
     }
 
     Visualiser {
         anchors.fill: parent
-        visible: Config.background.visualiser.enabled
+        visible: screenCfg.background.visualiser.enabled
         screen: root.modelData
         cutout: root.cutout
     }

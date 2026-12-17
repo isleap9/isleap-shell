@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.Notifications
 import qs.components as Components
 import qs.config
@@ -12,6 +13,7 @@ import qs.services
 Components.StyledRect {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     required property var entry
     property bool detailed: false
 
@@ -30,7 +32,7 @@ Components.StyledRect {
 
     implicitHeight: column.implicitHeight + 20
     height: implicitHeight
-    radius: Appearance.radii.medium
+    radius: screenTokens.radii.medium
     color: root.detailed
         ? (root.critical ? Colors.secondary_container : Colors.surface_container)
         : "transparent"
@@ -64,8 +66,8 @@ Components.StyledRect {
                     : summaryRow.width
                 text: root.summaryText
                 color: root.critical ? Colors.on_secondary_container : Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
                 font.weight: Font.Medium
                 wrapMode: root.detailed ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
                 maximumLineCount: root.detailed ? 3 : 1
@@ -78,8 +80,8 @@ Components.StyledRect {
                 visible: root.detailed
                 text: root.timeText
                 color: Colors.outline
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
             }
         }
 
@@ -88,8 +90,8 @@ Components.StyledRect {
             visible: !root.detailed && root.hasBody
             text: root.bodyText
             color: Colors.outline
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             elide: Text.ElideRight
             maximumLineCount: 1
             textFormat: Text.PlainText
@@ -100,8 +102,8 @@ Components.StyledRect {
             visible: root.detailed && root.hasBody
             text: root.bodyText
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             textFormat: root.markdown ? Text.MarkdownText : Text.PlainText
             linkColor: Colors.primary

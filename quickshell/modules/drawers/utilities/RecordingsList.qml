@@ -1,5 +1,4 @@
 pragma ComponentBehavior: Bound
-
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -8,19 +7,22 @@ import qs.components
 import qs.config
 import qs.services
 import "../../../services/RecorderFormat.js" as RecorderFormat
-
 // Collapsible list of saved screen recordings in ~/Videos/Recordings with
 // playback, folder reveal and inline delete confirmation.
 ColumnLayout {
     id: root
-
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property bool active: false; property bool expanded: false
     property string pendingDelete: ""; property string deleteTarget: ""
     property bool pendingRefresh: false; property var recordings: []
     readonly property string dir: Quickshell.env("HOME") + "/Videos/Recordings"
     readonly property int rowHeight: 32; readonly property int visibleRows: root.expanded ? 10 : 3
     spacing: 6
-
     function refresh(): void {
         if (!root.active)
             return;
@@ -101,17 +103,15 @@ ColumnLayout {
     Item {
         Layout.fillWidth: true
         implicitHeight: 32
-
         RowLayout {
             anchors.fill: parent
             spacing: 8
-
             Text {
                 Layout.fillWidth: true
                 text: "Recordings"
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
                 font.weight: Font.Medium
                 elide: Text.ElideRight
                 maximumLineCount: 1
@@ -140,7 +140,6 @@ ColumnLayout {
         Layout.preferredHeight: rows.height
         implicitHeight: rows.height
         visible: root.recordings.length > 0
-
         ListView {
             id: rows
             width: parent.width - (rows.contentHeight > rows.height ? 12 : 0)
@@ -149,7 +148,6 @@ ColumnLayout {
             interactive: rows.contentHeight > rows.height
             boundsBehavior: Flickable.StopAtBounds
             model: root.recordings
-
             Behavior on height {
                 Anim { type: Anim.DefaultSpatial }
             }
@@ -174,7 +172,6 @@ ColumnLayout {
                     type: Anim.DefaultSpatial
                 }
             }
-
             delegate: Item {
                 id: row
                 required property var modelData
@@ -182,7 +179,6 @@ ColumnLayout {
                 readonly property bool confirming: root.pendingDelete === modelData.path
                 width: rows.width
                 height: root.rowHeight
-
                 RowLayout {
                     anchors.fill: parent
                     spacing: 2
@@ -192,20 +188,20 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: row.modelData.label
                         color: Colors.on_surface_variant
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
                     IconButton {
                         icon: "play_arrow"; diameter: 28; iconSize: 18
                         background: "transparent"; foreground: Colors.on_surface_variant
-                        onClicked: Quickshell.execDetached([...(Config.general.apps.playback || []), row.modelData.path])
+                        onClicked: Quickshell.execDetached([...(screenCfg.general.apps.playback || []), row.modelData.path])
                     }
                     IconButton {
                         icon: "folder"; diameter: 28; iconSize: 18
                         background: "transparent"; foreground: Colors.on_surface_variant
-                        onClicked: Quickshell.execDetached([...(Config.general.apps.explorer || []), root.dir])
+                        onClicked: Quickshell.execDetached([...(screenCfg.general.apps.explorer || []), root.dir])
                     }
                     IconButton {
                         icon: "delete"; diameter: 28; iconSize: 18
@@ -223,8 +219,8 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: "Delete this recording?"
                         color: Colors.on_surface
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
@@ -261,8 +257,8 @@ ColumnLayout {
             anchors.centerIn: parent
             text: "No recordings found"
             color: Colors.outline
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
         }
     }
 
@@ -280,7 +276,7 @@ ColumnLayout {
             anchors.centerIn: parent
             text: action.label
             color: action.foreground
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 11
             font.weight: Font.Medium
         }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -12,6 +13,12 @@ import "../../services/UtilitiesHelpers.js" as UtilitiesHelpers
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     anchors.fill: parent
 
     property real cutoutLeft: 0
@@ -28,12 +35,12 @@ Item {
         return source.filter(entry => entry && NotifGrouping.shouldShowToasterToast({
             type: entry.type,
             fullscreenActive: root.fullscreenActive,
-            mode: Config.utilities.toasts.fullscreen
+            mode: screenCfg.utilities.toasts.fullscreen
         }));
     }
     readonly property var visibleEntries: UtilitiesHelpers.limitToasts(
         root.filteredEntries,
-        Config.utilities.maxToasts
+        screenCfg.utilities.maxToasts
     )
     readonly property real panelWidth: Math.min(406, Math.max(0, root.cutoutRight - root.cutoutLeft - 24))
     readonly property real bottomY: root.cutoutBottom - 12 - Math.max(0, root.bottomLift)
@@ -117,7 +124,7 @@ Item {
         visible: root.showing
         anchors.fill: list
         anchors.margins: -4
-        radius: Appearance.radii.medium + 4
+        radius: screenTokens.radii.medium + 4
         color: Colors.surface
         opacity: 0.92
         z: -1

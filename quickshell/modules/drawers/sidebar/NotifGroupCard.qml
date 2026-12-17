@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Services.Notifications
 import qs.components
@@ -14,13 +15,19 @@ import "../../../services/NotifGrouping.js" as NotifGrouping
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     required property string appName
 
     readonly property var notifs: NotifGrouping.activeNotifs(Notifs.entries, root.appName)
     readonly property int urgency: NotifGrouping.groupUrgency(root.notifs)
     readonly property bool critical: root.urgency === NotificationUrgency.Critical
     readonly property bool expanded: SidebarState.expandedNotifs.indexOf(root.appName) !== -1
-    readonly property var preview: NotifGrouping.previewSlice(root.notifs, root.expanded, Config.notifications.groupPreviewNum)
+    readonly property var preview: NotifGrouping.previewSlice(root.notifs, root.expanded, screenCfg.notifications.groupPreviewNum)
     readonly property string latestTime: root.notifs.length > 0 ? root.notifs[0].timeStr : ""
 
     property real pressY: 0
@@ -38,7 +45,7 @@ Item {
 
     StyledRect {
         anchors.fill: parent
-        radius: Appearance.radii.card
+        radius: screenTokens.radii.card
         color: root.critical ? Colors.secondary_container : Colors.surface_container_high
         antialiasing: true
     }
@@ -62,7 +69,7 @@ Item {
             if (root.pressButton !== Qt.LeftButton || root.expandHandled)
                 return;
             const dy = mouse.y - root.pressY;
-            if (Math.abs(dy) >= Config.notifications.expandThreshold) {
+            if (Math.abs(dy) >= screenCfg.notifications.expandThreshold) {
                 root.expandHandled = true;
                 root.setExpanded(dy > 0);
             }
@@ -70,7 +77,7 @@ Item {
 
         onReleased: {
             if (root.pressButton === Qt.LeftButton && root.width > 0
-                    && Math.abs(root.x) >= root.width * Config.notifications.clearThreshold) {
+                    && Math.abs(root.x) >= root.width * screenCfg.notifications.clearThreshold) {
                 root.clearGroup();
                 root.x = 0;
             } else if (root.x !== 0) {
@@ -135,8 +142,8 @@ Item {
                     Layout.fillWidth: true
                     text: root.appName
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                     maximumLineCount: 1
@@ -147,8 +154,8 @@ Item {
                     Layout.fillWidth: true
                     text: root.latestTime
                     color: Colors.outline
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                     elide: Text.ElideRight
                     maximumLineCount: 1
                     textFormat: Text.PlainText
@@ -173,8 +180,8 @@ Item {
                     Text {
                         text: root.notifs.length
                         color: root.critical ? Colors.on_error : Colors.on_surface
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
                         font.weight: Font.Medium
                     }
 

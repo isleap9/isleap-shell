@@ -10,17 +10,20 @@ import "../../services/BackgroundLayout.js" as BackgroundLayout
 Item {
     id: root
 
+    readonly property string windowScreenName: root.screen ? root.screen.name : ""
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     required property ShellScreen screen
     property var cutout: null
 
     readonly property string owner: "background:" + (root.screen ? root.screen.name : "")
 
     readonly property real spacingValue: {
-        const value = Number(Config.background.visualiser.spacing);
+        const value = Number(screenCfg.background.visualiser.spacing);
         return Number.isFinite(value) ? Math.max(0, value) : 1;
     }
     readonly property real roundingValue: {
-        const value = Number(Config.background.visualiser.rounding);
+        const value = Number(screenCfg.background.visualiser.rounding);
         return Number.isFinite(value) ? Math.max(0, value) : 1;
     }
 
@@ -35,8 +38,8 @@ Item {
     readonly property real cutoutHeight: Math.max(0, root.finiteOr(root.cutout ? root.cutout.height : 0, 0))
 
     readonly property bool shouldBeActive: BackgroundLayout.visualiserShouldShow(
-        Config.background.enabled && Config.background.visualiser.enabled,
-        Config.background.visualiser.autoHide,
+        screenCfg.background.enabled && screenCfg.background.visualiser.enabled,
+        screenCfg.background.visualiser.autoHide,
         Hypr.monitorFor(root.screen)?.activeWorkspace
     )
 
@@ -50,13 +53,6 @@ Item {
     onShouldBeActiveChanged: root.sync()
     Component.onCompleted: root.sync()
     Component.onDestruction: Audio.cava.release(root.owner)
-
-    Connections {
-        target: Config.background.visualiser
-        function onEnabledChanged(): void {
-            root.sync();
-        }
-    }
 
     opacity: root.shouldBeActive ? 1 : 0
 
@@ -82,9 +78,9 @@ Item {
         values: Audio.cava.values
         primaryColor: Qt.alpha(Colors.primary, 0.7)
         secondaryColor: Qt.alpha(Colors.inverse_primary, 0.7)
-        rounding: Appearance.radii.medium * root.roundingValue
+        rounding: screenTokens.radii.medium * root.roundingValue
         spacing: 4 * root.spacingValue
-        centerGap: Config.background.visualiser.centerGap
+        centerGap: screenCfg.background.visualiser.centerGap
         active: root.shouldBeActive && root.opacity > 0.01
         animationDuration: Appearance.anim.defaultEffects
     }

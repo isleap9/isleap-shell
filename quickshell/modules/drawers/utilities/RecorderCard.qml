@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -12,6 +13,7 @@ import "../../../services/RecorderFormat.js" as RecorderFormat
 StyledRect {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property bool active: false
     property string mode: "fullscreen"
     property bool menuOpen: false
@@ -29,7 +31,7 @@ StyledRect {
     readonly property string statusText: Recorder.paused ? "Paused" : Recorder.running ? "Running..." : "Ready"
 
     implicitHeight: layout.implicitHeight + 32
-    radius: Appearance.radii.card
+    radius: screenTokens.radii.card
     color: Colors.surface_container
 
     Behavior on implicitHeight {
@@ -83,7 +85,7 @@ StyledRect {
                     Layout.fillWidth: true
                     text: "Screen recorder"
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 15
                     font.weight: Font.Medium
                     elide: Text.ElideRight
@@ -94,8 +96,8 @@ StyledRect {
                     Layout.fillWidth: true
                     text: root.statusText
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
                     elide: Text.ElideRight
                     maximumLineCount: 1
                 }
@@ -126,8 +128,8 @@ StyledRect {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.modeLabel
                         color: Colors.on_surface
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
                         font.weight: Font.Medium
                     }
 
@@ -187,8 +189,8 @@ StyledRect {
                         color: root.mode === option.modeId
                             ? Colors.on_secondary_container
                             : Colors.on_surface
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.secondary
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.secondary
                         font.weight: root.mode === option.modeId ? Font.Medium : Font.Normal
                     }
 
@@ -240,8 +242,8 @@ StyledRect {
                     anchors.centerIn: parent
                     text: Recorder.paused ? "PAUSED" : "REC"
                     color: Recorder.paused ? Colors.on_tertiary : Colors.on_error
-                    font.family: Appearance.fonts.mono
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.mono
+                    font.pixelSize: screenTokens.fonts.caption
                     font.weight: Font.Bold
                 }
 
@@ -266,8 +268,8 @@ StyledRect {
                 Layout.fillWidth: true
                 text: "Recording for " + RecorderFormat.formatElapsed(Recorder.elapsed)
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
                 font.weight: Font.Medium
                 elide: Text.ElideRight
                 maximumLineCount: 1

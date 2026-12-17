@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import "../../services/VisualiserMath.js" as VisualiserMath
@@ -8,11 +9,12 @@ import "../../services/VisualiserMath.js" as VisualiserMath
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var values: []
     property var displayValues: []
     property color primaryColor: Colors.primary
     property color secondaryColor: Colors.inverse_primary
-    property real rounding: Appearance.radii.medium
+    property real rounding: screenTokens.radii.medium
     property real spacing: 4
     property real centerGap: 0.2
     property real animationDuration: Appearance.anim.defaultEffects

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -12,6 +13,7 @@ import "../../../services/NotifGrouping.js" as NotifGrouping
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property bool active: false
     property var groups: []
 
@@ -58,8 +60,8 @@ Item {
                 opacity: root.count > 0 ? 1 : 0
                 text: root.count
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.pageTitle
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.pageTitle
                 font.weight: Font.Medium
 
                 Behavior on opacity {
@@ -73,8 +75,8 @@ Item {
                 id: titleText
                 text: root.count > 0 ? "notifications" : "Notifications"
                 color: Colors.outline
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.sectionTitle
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.sectionTitle
                 font.weight: Font.Medium
                 Layout.alignment: Qt.AlignVCenter
             }

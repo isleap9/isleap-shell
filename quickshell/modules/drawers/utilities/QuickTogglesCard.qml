@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -11,12 +12,18 @@ import "../../../services/UtilitiesHelpers.js" as UtilitiesHelpers
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     readonly property var knownIds: [
         "wifi", "bluetooth", "mic", "settings",
         "gameMode", "wallpaperPlaying", "dnd", "vpn"
     ]
     readonly property var visibleToggles: UtilitiesHelpers.visibleQuickToggles(
-        Config.utilities.quickToggles,
+        screenCfg.utilities.quickToggles,
         Vpn.selectedProvider.length > 0
     )
     readonly property int splitIndex: Math.ceil(root.visibleToggles.length / 2)
@@ -29,7 +36,7 @@ StyledRect {
         : []
 
     implicitHeight: layout.implicitHeight + 32
-    radius: Appearance.radii.card
+    radius: screenTokens.radii.card
     color: Colors.surface_container
 
     function iconFor(toggleId, active): string {
@@ -68,7 +75,7 @@ StyledRect {
             Layout.fillWidth: true
             text: "Quick toggles"
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 15
             font.weight: Font.Medium
             elide: Text.ElideRight
@@ -120,7 +127,7 @@ StyledRect {
                     case "wallpaperPlaying":
                         return WallpaperPlayback.playing;
                     case "dnd":
-                        return Config.notifications.doNotDisturb;
+                        return screenCfg.notifications.doNotDisturb;
                     case "vpn":
                         return Vpn.connected && Vpn.status.state !== "needs-auth" && Vpn.status.state !== "error";
                     default:

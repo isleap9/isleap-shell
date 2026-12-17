@@ -20,7 +20,7 @@ test("Background is a click-through bottom layer window gated by config", () => 
     assert.match(bg, /exclusionMode:\s*ExclusionMode\.Ignore/);
     assert.match(bg, /mask:\s*Region\s*\{\s*\}/);
     assert.match(bg, /color:\s*"transparent"/);
-    assert.match(bg, /visible:\s*Config\.background\.enabled\s*&&\s*\(\s*Config\.background\.desktopClock\.enabled\s*\|\|\s*Config\.background\.visualiser\.enabled\s*\)/s);
+    assert.match(bg, /visible:\s*screenCfg\.background\.enabled\s*&&\s*\(\s*screenCfg\.background\.desktopClock\.enabled\s*\|\|\s*screenCfg\.background\.visualiser\.enabled\s*\)/s);
     assert.match(bg, /BackgroundLayout\.cutoutGeometry/);
 });
 
@@ -31,7 +31,7 @@ test("DesktopClock consumes its config, layout helpers, time and twelve-hour uni
         "background.enabled", "background.opacity",
         "shadow.enabled", "shadow.opacity", "shadow.blur"
     ])
-        assert.match(clock, new RegExp(`Config\\.background\\.desktopClock\\.${key.replace(".", "\\.")}\\b`), key);
+        assert.match(clock, new RegExp(`screenCfg\\.background\\.desktopClock\\.${key.replace(".", "\\.")}\\b`), key);
     assert.match(clock, /BackgroundLayout\.clockAnchor/);
     assert.match(clock, /BackgroundLayout\.clockUseContainerColors/);
     assert.match(clock, /\bTime\./);
@@ -50,7 +50,7 @@ test("DesktopClock consumes its config, layout helpers, time and twelve-hour uni
 test("Visualiser gates cava ownership on config, workspace and lifecycle", () => {
     const vis = read("quickshell/modules/background/Visualiser.qml");
     for (const key of ["enabled", "autoHide", "rounding", "spacing", "centerGap"])
-        assert.match(vis, new RegExp(`Config\\.background\\.visualiser\\.${key}\\b`), key);
+        assert.match(vis, new RegExp(`screenCfg\\.background\\.visualiser\\.${key}\\b`), key);
     assert.match(vis, /BackgroundLayout\.visualiserShouldShow/);
     assert.match(vis, /Hypr\.monitorFor/);
     assert.match(vis, /readonly property string owner:\s*"background:"\s*\+\s*\(\s*root\.screen\s*\?\s*root\.screen\.name\s*:\s*""\s*\)/);

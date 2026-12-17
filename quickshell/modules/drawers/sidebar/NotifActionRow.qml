@@ -9,6 +9,7 @@ import qs.services
 Flow {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     required property var entry
 
     readonly property var actions: {
@@ -25,7 +26,7 @@ Flow {
         return source.filter(action => action && action.identifier !== "default");
     }
 
-    spacing: Appearance.spacing.xs
+    spacing: screenTokens.spacing.xs
     height: implicitHeight
 
     component ActionPill: StyledRect {
@@ -58,8 +59,8 @@ Flow {
             width: Math.max(0, parent.width - 20)
             text: pill.label
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
             font.weight: Font.Medium
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
