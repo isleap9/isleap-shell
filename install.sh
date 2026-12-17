@@ -125,6 +125,10 @@ link_config() {
 link_config "$HOME/.config/quickshell" "$REPO/quickshell"
 link_config "$HOME/.config/matugen" "$REPO/matugen"
 link_config "$HOME/.local/bin/isleap" "$REPO/scripts/isleap"
+if [[ -d "$HOME/.config/fish" ]]; then
+    mkdir -p "$HOME/.config/fish/completions"
+    link_config "$HOME/.config/fish/completions/isleap.fish" "$REPO/scripts/isleap.fish"
+fi
 
 for dir in "$REPO/scripts"; do
     [[ -d "$dir" ]] && find "$dir" -type f \( -name '*.sh' -o -name '*.py' -o -name 'isleap' \) -exec chmod +x {} +
