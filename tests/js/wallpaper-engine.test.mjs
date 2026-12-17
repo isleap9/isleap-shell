@@ -104,3 +104,29 @@ test("Wallpaper service resolves per-screen fallback outputs and delegates awww 
         "requestSync", "property string path", "property var outputs"])
         assert.ok(awww.includes(needle), `WallpaperAwww.qml missing ${needle}`);
 });
+
+test("Wallpaper settings and docs expose in-shell rendering and transitions", () => {
+    const page = read("quickshell/modules/settings/pages/WallpaperPage.qml");
+    for (const needle of ["qs.modules.settings", "WallpaperTransition.js", "SettingRow", "SettingDropdown",
+        "M3Switch", "Config.background.wallpaperEnabled", "Config.background.wallpaperTransition",
+        "WallpaperTransition.normalize", "WallpaperTransition.options",
+        "Defaults.background.wallpaperEnabled", "Defaults.background.wallpaperTransition",
+        "In-shell wallpaper", "Transition", "fall back"])
+        assert.ok(page.includes(needle), `WallpaperPage missing ${needle}`);
+    assert.ok(!page.includes("Set with awww"));
+
+    const search = read("quickshell/modules/settings/SettingsSearch.js");
+    for (const needle of ["In-shell wallpaper", "Wallpaper transition", "wipe-left", "crossfade"])
+        assert.ok(search.includes(needle), `SettingsSearch missing ${needle}`);
+
+    const pages = read("quickshell/modules/settings/SettingsPages.js");
+    for (const needle of ["transition", "in-shell", "crossfade", "fade", "zoom", "wipe"])
+        assert.ok(pages.toLowerCase().includes(needle), `SettingsPages missing ${needle}`);
+
+    const readme = read("README.md");
+    for (const needle of ["in-shell", "background.wallpaperEnabled", "background.wallpaperTransition",
+        "crossfade", "fade", "zoom", "wipe-left", "wipe-right", "wipe-up", "wipe-down",
+        "awww-daemon", "--outputs", "WallpaperVideo", "ShaderEffect"])
+        assert.ok(readme.includes(needle), `README missing ${needle}`);
+    assert.ok(!readme.includes("not wired in this slice"));
+});

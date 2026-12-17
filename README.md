@@ -9,7 +9,9 @@ The `isleap` CLI owns the colour scheme (Caelestia-style named schemes and
 flavours plus a dynamic scheme generated from the current wallpaper via
 Matugen), renders every app template and recolors the shell and, optionally,
 Kitty, Starship, btop, GTK/Qt, KDE color schemes and Hyprland borders live.
-Wallpapers are applied with awww.
+Wallpapers are rendered in-shell per screen with pure-QML transitions when
+`background.wallpaperEnabled` is on, with awww and the legacy video window as
+fallback when it is disabled.
 
 ## Requirements
 
@@ -504,12 +506,26 @@ The shell never edits your main Hyprland config.
   bars along the bottom of the cutout from shared `cava` values with
   `enabled`, `autoHide` (hidden over fullscreen/active windows), `rounding`,
   `spacing` and `centerGap`. `background.enabled` is the master gate.
-  awww and `WallpaperVideo` remain the wallpaper owners. Note the documented
-  limits: `background.wallpaperEnabled` and `background.wallpaperTransition`
-  are not wired in this slice (wallpapers are still rendered externally), and
-  the `blur` flags (`desktopClock.background.blur`, `visualiser.blur`) are
-  accepted but ignored because a transparent overlay cannot blur an external
-  wallpaper; the clock plate uses `background.opacity` only.
+  In-shell wallpaper rendering (`WallpaperWindow`) sits on the background
+  layer per screen when `background.enabled` and `background.wallpaperEnabled`
+  are true: static images, looping videos and GIFs render in-shell with a
+  pure-QML double-buffered transition engine (`WallpaperCanvas`). Named
+  transitions are `crossfade` (default), `fade`, `zoom`, and
+  `wipe-left`/`wipe-right`/`wipe-up`/`wipe-down`; Caelestia-style aliases map
+  where sensible and unknown names fall back to `crossfade`.
+  `background.wallpaperTransition` selects the transition; timing uses the
+  global `Appearance.anim.large` duration and emphasized curve and swaps
+  instantly when `animScale` is 0. There is no shader (`ShaderEffect`)
+  transition suite. `Wallpaper.qml` coordinates `awww-daemon` so it never
+  covers an in-shell output: all-in-shell and video/GIF wallpapers stop or do
+  not start awww, while still-image fallback screens are applied only with
+  `awww img --outputs <fallback screens> <path>` (the legacy `WallpaperVideo`
+  window handles animated fallback screens). The CLI keeps its existing
+  non-shell awww behavior. Settings → Wallpaper exposes global “In-shell
+  wallpaper” and “Transition” controls; per-monitor override UI remains for
+  Nexus. The `blur` flags (`desktopClock.background.blur`, `visualiser.blur`)
+  remain accepted but ignored; the clock plate uses `background.opacity`
+  only.
 - **Notifications, OSD and power menu**:
   - Notification toasts keep the four-corner `notifications.position` frame
     attachment and honour `doNotDisturb`, `fullscreen` (`on`/`off`),
@@ -570,7 +586,7 @@ isleap scheme set -v vibrant
 # Wallpaper (Caelestia flags; images, GIFs and videos)
 isleap wallpaper                       # print current wallpaper
 isleap wallpaper --file ~/Pictures/Wallpapers/17.png
-isleap wallpaper --file ~/Videos/loop.mp4   # video/GIF rendered by the shell background window
+isleap wallpaper --file ~/Videos/loop.mp4   # video/GIF rendered in-shell with transitions
 isleap wallpaper --random              # [DIR] [-n|--no-filter] [-t threshold] [-N|--no-smart]
 isleap wallpaper --print ~/Pictures/Wallpapers/17.png   # scheme JSON for an image/video
 
@@ -597,11 +613,17 @@ themes, Warp, Chromium policies, Zed, Cava, Papirus folder colour sync) are
 controlled by `theme.enable*`, `theme.iconTheme*` and `theme.postHook` in
 `~/.config/isleap-shell/cli.json` (all enabled by default like Caelestia).
 Smart wallpaper mode uses Caelestia's colourfulness metric (neutral/content/
-tonalspot and L* > 60 for light). Video and GIF wallpapers are rendered by the
-`WallpaperVideo` background layer window; ffmpeg extracts the first frame for
-thumbnails, smart mode and palette generation. `Wallpaper.qml` triggers
+tonalspot and L* > 60 for light). Static, video and GIF wallpapers are rendered
+in-shell per screen by `WallpaperWindow` with pure-QML transitions when
+`background.wallpaperEnabled` is on; `background.wallpaperTransition` selects
+the transition (`crossfade`, `fade`, `zoom`, `wipe-left`, `wipe-right`,
+`wipe-up`, `wipe-down`, with aliases and unknown values falling back to
+`crossfade`). ffmpeg extracts the first frame for thumbnails, smart mode and
+palette generation. When in-shell rendering is disabled, static images fall
+back to `awww-daemon` scoped by `--outputs` to fallback screens and video/GIF
+fall back to the legacy `WallpaperVideo` window. `Wallpaper.qml` triggers
 `isleap scheme apply` whenever wallpaper/mode/scheme/contrast/theming settings
-change. The shell reloads `config.json` and awww applies static wallpapers
+change. The shell reloads `config.json` and the engine/awww coordinator update
 live. IPC commands report
 a clear error when no shell instance is running. Run `isleap --help` (or
 `isleap shell --help`) for everything; fish tab completion is installed by
@@ -660,9 +682,12 @@ from the Trash view; moving files to Trash on other mounts needs `trash-put`
 
 ## Theming pipeline
 
-1. `services/Wallpaper.qml` sets the wallpaper with `awww img` (starting
-   `awww-daemon` if needed) and, whenever the wallpaper or appearance settings
-   change, runs `isleap scheme apply`.
+1. `services/Wallpaper.qml` selects the wallpaper, owns folder/scheme IPC and
+   delegates awww fallback coordination to `WallpaperAwww.qml` (`awww img
+   --outputs ...` only for fallback screens, stopping `awww-daemon` when no
+   fallback is needed); whenever the wallpaper or appearance settings change
+   it runs `isleap scheme apply`. `modules/background/WallpaperWindow.qml`
+   renders static/video/GIF wallpapers in-shell with pure-QML transitions.
 2. `scripts/isleap_lib/scheme.py` loads the current scheme (`scheme.json` or
    `config.json`), reading the named preset tables in
    `scripts/isleap_lib/scheme_data/` or generating the dynamic scheme by

@@ -4,10 +4,12 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import qs.modules.settings
+import "../../../services/WallpaperTransition.js" as WallpaperTransition
 import "../SettingsDefaults.js" as Defaults
 
-// Wallpaper management: current wallpaper with quick actions plus the image
-// library for the selected folder. Applying uses awww and the CLI scheme engine.
+// Wallpaper management: current wallpaper, library, in-shell rendering and
+// transition choice. Applying also drives the CLI scheme engine.
 ColumnLayout {
     id: root
     readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
@@ -22,6 +24,8 @@ ColumnLayout {
 
     function resetPage(): void {
         Config.appearance.wallpaperDir = "";
+        Config.background.wallpaperEnabled = Defaults.background.wallpaperEnabled;
+        Config.background.wallpaperTransition = Defaults.background.wallpaperTransition;
         Wallpaper.refreshFolder();
     }
 
@@ -47,7 +51,7 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         title: "Current wallpaper"
-        subtitle: "Set with awww; the isleap CLI then regenerates the palette and enabled app themes."
+        subtitle: "Rendered by the shell with transitions; the isleap CLI then regenerates the palette and enabled app themes."
 
         RowLayout {
             Layout.fillWidth: true
@@ -138,8 +142,38 @@ ColumnLayout {
 
     Card {
         Layout.fillWidth: true
+        title: "Rendering"
+        subtitle: "The shell renders wallpapers with transitions. Disable in-shell rendering to fall back to awww for still images and the legacy video window."
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "In-shell wallpaper"
+            description: "Render static, video and GIF wallpapers inside the shell with transitions."
+
+            M3Switch {
+                checked: Config.background.wallpaperEnabled
+                onToggled: checked => Config.background.wallpaperEnabled = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Transition"
+            description: "Animation used when the wallpaper changes. Unsupported names fall back to Crossfade."
+
+            SettingDropdown {
+                implicitWidth: 180
+                options: WallpaperTransition.options
+                current: WallpaperTransition.normalize(Config.background.wallpaperTransition)
+                onSelected: value => Config.background.wallpaperTransition = value
+            }
+        }
+    }
+
+    Card {
+        Layout.fillWidth: true
         title: "Wallpaper library"
-        subtitle: "Click an image to set it with awww and regenerate the active scheme palette."
+        subtitle: "Click an image to set the shell wallpaper and regenerate the active scheme palette."
 
         RowLayout {
             Layout.fillWidth: true

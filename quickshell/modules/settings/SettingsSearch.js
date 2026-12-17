@@ -97,6 +97,8 @@ var entries = [
     { page: "notifications", title: "Do not disturb", description: "Suppress notification toast popups", keywords: "dnd do not disturb notifications silent" },
 
     { page: "wallpaper", title: "Current wallpaper", description: "Preview, choose or regenerate the application palette", keywords: "wallpaper current image choose regenerate palette awww scheme" },
+    { page: "wallpaper", title: "In-shell wallpaper", description: "Render static, video and GIF wallpapers inside the shell", keywords: "wallpaper in-shell engine render background video gif awww fallback" },
+    { page: "wallpaper", title: "Wallpaper transition", description: "Crossfade, fade, zoom or wipe animation between wallpapers", keywords: "wallpaper transition animation crossfade fade zoom wipe left right up down wipe-left wipe-right wipe-up wipe-down" },
     { page: "wallpaper", title: "Wallpaper folder", description: "Choose the folder scanned for wallpapers", keywords: "wallpaper folder gallery library picker" },
     { page: "wallpaper", title: "Wallpaper library", description: "Pick a wallpaper from folder thumbnails", keywords: "wallpaper grid thumbnails library images set" },
     { page: "wallpaper", title: "Refresh folder", description: "Rescan the wallpaper folder", keywords: "wallpaper refresh rescan folder" },
