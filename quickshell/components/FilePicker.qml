@@ -53,6 +53,7 @@ PanelWindow {
     property var entries: []
     property bool loading: false
     property int listSeq: 0
+    property string pendingPath: ""
 
     readonly property string homeDir: Quickshell.env("HOME") || ""
     readonly property string currentPath: {
@@ -63,6 +64,17 @@ PanelWindow {
         return root.cwd.join("/");
     }
     readonly property bool selectionValid: fileGrid.selectionValid
+
+    // Compute the path directly from cwd; reading a cached binding inside
+    // onCwdChanged can still return the previous folder on the first click.
+    function computePath(): string {
+        const segments = root.cwd ?? [];
+        if (segments.length === 0)
+            return root.homeDir;
+        if (segments[0] === "Home")
+            return root.homeDir + (segments.length > 1 ? "/" + segments.slice(1).join("/") : "");
+        return segments.join("/");
+    }
 
     signal accepted(string path)
     signal rejected()
@@ -86,18 +98,23 @@ PanelWindow {
 
     function refresh(): void {
         root.listSeq++;
+        root.pendingPath = root.computePath();
         root.entries = [];
         root.loading = true;
-        if (listProc.running)
-            listProc.running = false;
+        if (!listProc.running)
+            root.startListing();
+    }
+
+    function startListing(): void {
         listProc.output = "";
         listProc.seq = root.listSeq;
+        listProc.command = ["python3", "-c", root.listScript, root.pendingPath];
         listProc.running = true;
     }
 
     function acceptCurrent(): void {
         if (root.folderMode) {
-            const dir = root.currentPath;
+            const dir = root.computePath();
             root.visible = false;
             root.accepted(dir);
             return;
@@ -121,7 +138,7 @@ PanelWindow {
     Process {
         id: listProc
 
-        command: ["python3", "-c", root.listScript, root.currentPath]
+        command: []
         property string output: ""
         property int seq: 0
 
@@ -129,8 +146,15 @@ PanelWindow {
             onStreamFinished: listProc.output = String(this.text || "")
         }
         onExited: (exitCode, exitStatus) => {
-            if (listProc.seq !== root.listSeq)
+            if (listProc.seq !== root.listSeq) {
+                // A newer folder was requested while this listing was running:
+                // start the pending listing once the old process has exited.
+                Qt.callLater(() => {
+                    if (!listProc.running && root.loading && listProc.seq !== root.listSeq)
+                        root.startListing();
+                });
                 return;
+            }
             root.loading = false;
             if (exitCode !== 0) {
                 root.entries = [];
