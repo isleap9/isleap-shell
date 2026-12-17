@@ -58,7 +58,24 @@ const files = [
     "quickshell/config/ScreenConfig.js",
     "quickshell/config/SparseJsonLayer.qml",
     "quickshell/config/Tokens.js",
-    "quickshell/config/Appearance.qml"
+    "quickshell/config/Appearance.qml",
+    "quickshell/services/NotifEntry.qml",
+    "quickshell/services/NotifSources.qml",
+    "quickshell/services/SidebarState.qml",
+    "quickshell/services/WallpaperPlayback.qml",
+    "quickshell/services/Drawers.qml",
+    "quickshell/services/BackgroundLayout.js",
+    "quickshell/services/VisualiserMath.js",
+    "quickshell/services/RecorderFormat.js",
+    "quickshell/services/UtilitiesHelpers.js",
+    "quickshell/services/NotifGrouping.js",
+    "quickshell/services/NotifStorage.js",
+    "quickshell/modules/drawers/UtilitiesDrawer.qml",
+    "quickshell/modules/drawers/SidebarDrawer.qml",
+    "quickshell/modules/drawers/SidebarUtilitiesSensors.qml",
+    "quickshell/modules/drawers/StatusToasts.qml",
+    "quickshell/modules/drawers/StatusToastCard.qml",
+    "quickshell/modules/drawers/Toasts.qml"
 ];
 
 function walkQml(dir, out = []) {
@@ -99,5 +116,14 @@ test("launcher module files stay within the ~300-line guideline", () => {
     for (const file of launcherFiles) {
         const lines = lineCount(file);
         assert.ok(lines <= 300, `${path.relative(root, file)}: ${lines} lines`);
+    }
+});
+
+test("sidebar, utilities and background QML stays within the ~300-line guideline", () => {
+    for (const dir of ["quickshell/modules/background", "quickshell/modules/drawers/sidebar", "quickshell/modules/drawers/utilities"]) {
+        for (const file of walkQml(path.join(root, dir))) {
+            const lines = lineCount(file);
+            assert.ok(lines <= 300, `${path.relative(root, file)}: ${lines} lines`);
+        }
     }
 });

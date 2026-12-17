@@ -68,6 +68,8 @@ State and user settings:
   used when offline.
 - `~/.local/state/isleap-shell/launcher.json` — application launch
   frequencies used for launcher result ordering.
+- `~/.local/state/isleap-shell/notifs.json` — persistent notification history
+  shared by the notification sidebar, control center list and toasts.
 
 ### Per-monitor configuration
 
@@ -231,9 +233,11 @@ local isleap = os.getenv("HOME") .. "/.local/bin/isleap"
 -- Drawers
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(isleap .. " shell drawers toggle launcher"))
 hl.bind("SUPER + X",     hl.dsp.exec_cmd(isleap .. " shell drawers toggle dashboard"))
-hl.bind("SUPER + N",     hl.dsp.exec_cmd(isleap .. " shell drawers toggle controlcenter"))
+hl.bind("SUPER + N",     hl.dsp.exec_cmd(isleap .. " shell drawers toggle sidebar"))
 hl.bind("SUPER + K",     hl.dsp.exec_cmd(isleap .. " shell drawers toggle controlcenter"))
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd(isleap .. " shell drawers toggle power"))
+-- Optional utilities panel toggle:
+hl.bind("SUPER + U", hl.dsp.exec_cmd(isleap .. " shell drawers toggle utilities"))
 
 -- File manager (opens a new window every press)
 hl.bind("SUPER + E",     hl.dsp.exec_cmd(isleap .. " shell files launch"))
@@ -452,8 +456,60 @@ The shell never edits your main Hyprland config.
 - **Control center** (right, full height): Wi-Fi, Bluetooth, dark mode, night
   light, DND, game mode, caffeine (keep awake), volume/brightness sliders,
   MPRIS media card and notifications (markdown bodies and non-default action
-  pills; grouped sidebar dock and persistent history are scheduled for the
-  sidebar slice).
+  pills, sharing the persistent history with the notification sidebar and
+  toasts).
+- **Notification sidebar** (right edge, full height; `SUPER + N`,
+  `isleap shell drawers toggle sidebar` or `qs ipc call drawers toggle
+  sidebar`): grouped notification dock with per-app cards (latest avatar,
+  app name, age and count pill), collapsed preview rows limited by
+  `notifications.groupPreviewNum`, right-click or vertical drag to expand with
+  state persisted across restarts, middle-click or horizontal swipe to clear a
+  group in batches, and a floating clear-all sweep button. Expanded rows wrap
+  bodies (markdown links open externally and close the sidebar), show ages and
+  provide close, app-action and copy-body pills; restored entries hide inert
+  app actions. An optional `paths.noNotifsPic` image fills the empty state.
+  History persists in `~/.local/state/isleap-shell/notifs.json` (up to 200
+  entries) and survives restarts. `sidebar.enabled` gates opening; with the bar
+  not on the right, `sidebar.showOnHover` opens from the right frame edge after
+  `drawers.hoverDelayMs` when the pointer is within
+  `sidebar.minHoverThreshold` of the top of the cutout, and hover-opened
+  panels auto-close when the pointer leaves (explicit opens stay pinned until
+  Esc, outside click or another drawer). With hover off, dragging left/right
+  on the edge strip opens/closes using `sidebar.dragThreshold`.
+- **Utilities panel and status toasts** (bottom-right frame corner;
+  `isleap shell drawers toggle utilities` or `qs ipc call drawers toggle
+  utilities`): three independently toggleable cards from
+  `utilities.cards.{keepAwake,recorder,quickToggles}` — Keep awake wired to
+  the Wayland idle inhibitor with a live "Active since" chip; Screen recorder
+  with fullscreen/region ± sound modes, live elapsed timer, pause/play/stop,
+  and an inline recordings list (`~/Videos/Recordings/recording_*.mp4`,
+  play/folder/delete with confirmation); and Quick toggles in configured order
+  from `utilities.quickToggles` (Wi-Fi, Bluetooth, microphone, settings, game
+  mode, wallpaper playback, DND, VPN, each reflecting its live service).
+  `utilities.enabled` gates the panel; `utilities.showOnHover` opens it from
+  the bottom-right corner strip after `drawers.hoverDelayMs` when the bar is
+  not on the bottom, with hover-origin auto-close. Shell **status toasts**
+  (config load, battery, charging, audio device, game mode, DND, lock keys,
+  keyboard layout/limit, VPN, now playing) stack above the bottom-right corner,
+  honour `utilities.maxToasts` and `utilities.toasts.fullscreen`
+  (`off` / `important` / `all`), lift above the utilities drawer and
+  bottom-right notification toasts, and lock their timer while hovered.
+- **Background overlay** (per-screen transparent, fully click-through bottom
+  layer window): optional **desktop clock** (`background.desktopClock.*`) with
+  `enabled`, `scale`, nine `position` anchors (`top|middle|bottom` ×
+  `left|center|right`), `invertColors`, optional plate background
+  (`background.enabled`, `background.opacity`) and soft text shadow
+  (`shadow.enabled`, `shadow.opacity`, `shadow.blur`); and an audio
+  **visualiser** (`background.visualiser.*`) drawing mirrored rounded gradient
+  bars along the bottom of the cutout from shared `cava` values with
+  `enabled`, `autoHide` (hidden over fullscreen/active windows), `rounding`,
+  `spacing` and `centerGap`. `background.enabled` is the master gate.
+  awww and `WallpaperVideo` remain the wallpaper owners. Note the documented
+  limits: `background.wallpaperEnabled` and `background.wallpaperTransition`
+  are not wired in this slice (wallpapers are still rendered externally), and
+  the `blur` flags (`desktopClock.background.blur`, `visualiser.blur`) are
+  accepted but ignored because a transparent overlay cannot blur an external
+  wallpaper; the clock plate uses `background.opacity` only.
 - **Notifications, OSD and power menu**:
   - Notification toasts keep the four-corner `notifications.position` frame
     attachment and honour `doNotDisturb`, `fullscreen` (`on`/`off`),
@@ -559,6 +615,8 @@ qs ipc call drawers toggle dashboard
 qs ipc call dashboard tab weather
 qs ipc call drawers toggle controlcenter
 qs ipc call drawers toggle power
+qs ipc call drawers toggle sidebar
+qs ipc call drawers toggle utilities
 qs ipc call popouts list
 qs ipc call popouts open network
 qs ipc call popouts toggle audio
@@ -575,9 +633,9 @@ qs ipc call settings toggle
 ```
 
 The `drawers` target tracks the frame drawers only (`launcher`, `dashboard`,
-`controlcenter`, `power`); the floating bar popouts use the `popouts` target
-(`open|toggle|close|current|list`, plus `detach winfo` for the window-info
-view).
+`controlcenter`, `power`, `sidebar`, `utilities`); the floating bar popouts use
+the `popouts` target (`open|toggle|close|current|list`, plus `detach winfo` for
+the window-info view).
 
 The file manager helper `quickshell/scripts/fm-helper.py` implements listing,
 recursive search, copy/move with automatic conflict renaming, Trash

@@ -39,10 +39,17 @@ Singleton {
         },
         {
             id: "sidebar",
-            label: "Control center",
-            description: "Toggle the control center drawer.",
+            label: "Notifications sidebar",
+            description: "Toggle the notification sidebar drawer.",
             defaultKey: "SUPER + N",
-            args: "shell drawers toggle controlcenter"
+            args: "shell drawers toggle sidebar"
+        },
+        {
+            id: "utilities",
+            label: "Utilities",
+            description: "Toggle the utilities panel.",
+            defaultKey: "",
+            args: "shell drawers toggle utilities"
         },
         {
             id: "settings",
