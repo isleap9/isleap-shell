@@ -165,15 +165,13 @@ PanelWindow {
         }
     }
 
-    NumberAnimation {
+    Anim {
         id: openAnim
         target: root
         property: "progress"
         from: 0
         to: 1
-        duration: Appearance.anim.emphasized
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Appearance.anim.emphasizedCurve
+        type: Anim.DefaultSpatial
     }
 
     Timer {
@@ -227,11 +225,7 @@ PanelWindow {
             PathSvg { path: root.backgroundPath() }
 
             Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
         }
     }

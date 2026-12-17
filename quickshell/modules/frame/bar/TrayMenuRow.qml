@@ -44,11 +44,7 @@ Item {
         color: mouse.containsMouse && root.enabled ? Colors.surface_container_highest : "transparent"
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.hover
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 

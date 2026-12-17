@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.modules.drawers
+import qs.components
 
 // One full-screen frame window per screen. Draws the surface-colored frame
 // around a rounded cutout (the visible desktop) using the odd-even fill rule.
@@ -177,11 +178,7 @@ PanelWindow {
             }
 
             Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
         }
     }

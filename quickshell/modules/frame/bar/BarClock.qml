@@ -45,17 +45,11 @@ StyledRect {
     radius: root.background ? root.capsuleThickness / 2 : 18
 
     Behavior on color {
-        ColorAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
-        }
+        CAnim {}
     }
     Behavior on radius {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultEffects
         }
     }
 

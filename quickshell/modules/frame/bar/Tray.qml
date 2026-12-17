@@ -46,24 +46,16 @@ StyledRect {
     clip: root.compactMode
 
     Behavior on color {
-        ColorAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
-        }
+        CAnim {}
     }
     Behavior on implicitWidth {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
     Behavior on implicitHeight {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -130,10 +122,8 @@ StyledRect {
         height: root.vertical ? root.count * root.cellSize : root.cellSize
 
         Behavior on opacity {
-            NumberAnimation {
-                duration: Appearance.anim.hover
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
 
@@ -203,6 +193,10 @@ StyledRect {
         size: 20
         rotation: root.vertical ? 0 : -90
         color: Colors.on_surface_variant
+
+        Behavior on rotation {
+            Anim {}
+        }
     }
 
     Loader {

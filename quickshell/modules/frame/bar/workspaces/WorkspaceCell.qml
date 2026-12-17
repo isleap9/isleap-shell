@@ -90,12 +90,10 @@ Item {
         color: Colors.surface_container_highest
 
         Behavior on opacity {
-            NumberAnimation {
-                duration: Appearance.anim.defaultEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+                Anim {
+                    type: Anim.DefaultEffects
+                }
             }
-        }
     }
 
     // Indicator area (32x32 at the cell origin).
@@ -143,11 +141,7 @@ Item {
                 }
             }
             Behavior on color {
-                ColorAnimation {
-                    duration: Appearance.anim.slowEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.slowEffectsCurve
-                }
+                CAnim {}
             }
         }
 
@@ -164,11 +158,7 @@ Item {
             font.weight: root.current ? Font.Medium : Font.Normal
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Appearance.anim.slowEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.slowEffectsCurve
-                }
+                CAnim {}
             }
         }
     }
@@ -200,10 +190,8 @@ Item {
             visible: opacity > 0.001
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.anim.defaultEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+                Anim {
+                    type: Anim.DefaultEffects
                 }
             }
 
@@ -214,11 +202,7 @@ Item {
                 color: root.iconColor
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.slowEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.slowEffectsCurve
-                    }
+                    CAnim {}
                 }
             }
         }

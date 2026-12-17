@@ -168,23 +168,19 @@ StyledRect {
     }
     Component.onCompleted: Qt.callLater(syncActiveGeometry)
 
-    NumberAnimation {
+    Anim {
         id: startAnim
         target: root
         property: "highlightStart"
-        duration: Appearance.anim.defaultSpatial
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+        type: Anim.DefaultSpatial
         onFinished: Qt.callLater(root.syncActiveGeometry)
     }
 
-    NumberAnimation {
+    Anim {
         id: endAnim
         target: root
         property: "highlightEnd"
-        duration: Appearance.anim.defaultSpatial
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+        type: Anim.DefaultSpatial
         onFinished: Qt.callLater(root.syncActiveGeometry)
     }
 

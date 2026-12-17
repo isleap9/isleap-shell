@@ -36,6 +36,13 @@ Item {
         ? 36 + (root.titleVisible ? 6 + root.labelWidth : 0)
         : 36
 
+    Behavior on implicitWidth {
+        Anim {}
+    }
+    Behavior on implicitHeight {
+        Anim {}
+    }
+
     TextMetrics {
         id: titleMetrics
         text: root.title
@@ -85,6 +92,8 @@ Item {
         AppIcon {}
 
         Text {
+            id: horizontalTitle
+
             anchors.verticalCenter: parent.verticalCenter
             visible: root.titleVisible
             width: root.labelWidth
@@ -94,6 +103,24 @@ Item {
             font.family: Appearance.fonts.ui
             font.pixelSize: 13
             font.weight: Appearance.fonts.weightMedium
+
+            Behavior on text {
+                SequentialAnimation {
+                    Anim {
+                        target: horizontalTitle
+                        property: "opacity"
+                        to: 0
+                        type: Anim.FastEffects
+                    }
+                    PropertyAction {}
+                    Anim {
+                        target: horizontalTitle
+                        property: "opacity"
+                        to: 1
+                        type: Anim.DefaultEffects
+                    }
+                }
+            }
         }
     }
 
@@ -110,7 +137,13 @@ Item {
             width: 20
             height: root.titleVisible ? root.labelWidth : 0
 
+            Behavior on height {
+                Anim {}
+            }
+
             Text {
+                id: verticalTitle
+
                 anchors.centerIn: parent
                 width: root.labelWidth
                 height: 20
@@ -123,6 +156,24 @@ Item {
                 font.family: Appearance.fonts.ui
                 font.pixelSize: 13
                 font.weight: Appearance.fonts.weightMedium
+
+                Behavior on text {
+                    SequentialAnimation {
+                        Anim {
+                            target: verticalTitle
+                            property: "opacity"
+                            to: 0
+                            type: Anim.FastEffects
+                        }
+                        PropertyAction {}
+                        Anim {
+                            target: verticalTitle
+                            property: "opacity"
+                            to: 1
+                            type: Anim.DefaultEffects
+                        }
+                    }
+                }
             }
         }
     }

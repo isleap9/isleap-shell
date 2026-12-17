@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray
+import qs.components
 import qs.config
 import qs.services
 import "bar"
@@ -97,26 +98,20 @@ Item {
                 y: root.autoHidden ? (root.edge === "top" ? -root.thickness / 2 : root.edge === "bottom" ? root.thickness / 2 : 0) : 0
 
                 Behavior on x {
-                    NumberAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
+                    Anim {
+                        type: Anim.root.autoHidden ? Anim.Emphasized : Anim.DefaultSpatial
                     }
                 }
                 Behavior on y {
-                    NumberAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
+                    Anim {
+                        type: Anim.root.autoHidden ? Anim.Emphasized : Anim.DefaultSpatial
                     }
                 }
             }
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
+                Anim {
+                    type: Anim.DefaultEffects
                 }
             }
 

@@ -90,6 +90,17 @@ StyledRect {
     color: Colors.surface_container_high
     radius: root.capsuleThickness / 2
 
+    Behavior on implicitWidth {
+        Anim {
+            type: Anim.DefaultSpatial
+        }
+    }
+    Behavior on implicitHeight {
+        Anim {
+            type: Anim.DefaultSpatial
+        }
+    }
+
     Grid {
         id: iconGrid
         x: root.padding
@@ -125,11 +136,7 @@ StyledRect {
                             : Colors.on_surface
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.hover
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
+                        CAnim {}
                     }
                 }
 

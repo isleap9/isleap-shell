@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import qs.config
 import qs.services
 import "ShapeMorph.js" as ShapeMorph
+import qs.components
 
 // Material shape with smooth outline morphing between shape changes, modeled
 // on Caelestia's MaterialShape usage (expressive spatial morph + slow effects
@@ -103,11 +104,7 @@ Item {
     }
 
     Behavior on color {
-        ColorAnimation {
-            duration: Appearance.anim.slowEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.slowEffectsCurve
-        }
+        CAnim {}
     }
 
     Shape {
