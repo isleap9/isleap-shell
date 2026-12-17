@@ -123,9 +123,14 @@ test("tray menu waits for asynchronous children before empty-menu close", () => 
     assert.ok(!tray.includes("Qt.callLater(root.closeIfEmpty)"));
 });
 
-test("left popout flares stay on the frame edge and mirror to the right", () => {
+test("popout frame merges into every touched frame edge with mirrored flares", () => {
     const frame = read("quickshell/modules/popouts/PopoutFrame.qml");
-    assert.match(frame, /edge === "left"[\s\S]*?corner: "bottomLeft", x: root\.cutoutX - 1, y: root\.shellY - R \+ 1[\s\S]*?corner: "topLeft", x: root\.cutoutX - 1/);
-    assert.match(frame, /edge === "right"[\s\S]*?corner: "bottomRight", x: root\.cutoutRight - R \+ 1[\s\S]*?corner: "topRight", x: root\.cutoutRight - R \+ 1/);
+    assert.match(frame, /touchLeft:/);
+    assert.match(frame, /touchRight:/);
+    assert.match(frame, /touchTop:/);
+    assert.match(frame, /touchBottom:/);
+    assert.match(frame, /k\.tv === k\.th/);
+    assert.match(frame, /corner: "bottomLeft", x: k\.cx - 1, y: k\.cy - R \+ 1/);
+    assert.match(frame, /corner: "bottomRight", x: k\.cx - R \+ 1, y: k\.cy - R \+ 1/);
     assert.ok(!frame.includes("cutoutX - R + 1"));
 });
