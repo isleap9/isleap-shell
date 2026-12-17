@@ -1,0 +1,51 @@
+.pragma library
+
+// Normalizes the configured wallpaper transition name to a cheap pure-QML
+// transition supported by WallpaperCanvas. Unknown/empty values fall back to
+// crossfade without console warnings.
+
+var options = [
+    { value: "crossfade", label: "Crossfade" },
+    { value: "fade", label: "Fade" },
+    { value: "zoom", label: "Zoom" },
+    { value: "wipe-left", label: "Wipe left" },
+    { value: "wipe-right", label: "Wipe right" },
+    { value: "wipe-up", label: "Wipe up" },
+    { value: "wipe-down", label: "Wipe down" }
+];
+
+function getOptions() {
+    return options;
+}
+
+function normalize(value) {
+    const key = String(value === undefined || value === null ? "" : value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+    switch (key) {
+    case "fade":
+    case "fadecolour":
+    case "fadecolor":
+        return "fade";
+    case "zoom":
+    case "zoomblurpull":
+    case "zoomblur":
+        return "zoom";
+    case "wipe":
+    case "direction":
+    case "directional":
+    case "directionalwipe":
+    case "wipeleft":
+        return "wipe-left";
+    case "wiperight":
+        return "wipe-right";
+    case "wipeup":
+        return "wipe-up";
+    case "wipedown":
+        return "wipe-down";
+    case "crossfade":
+        return "crossfade";
+    default:
+        return "crossfade";
+    }
+}
