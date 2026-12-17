@@ -4,33 +4,28 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import qs.config
+import "PlayerHelpers.js" as Helpers
 
-// Active MPRIS player: prefers whatever is currently playing, then a paused
-// player, then the first registered player.
+// Active MPRIS player: prefers whatever is currently playing, then the
+// default player identity, then a paused player, then the first registered.
 Singleton {
     id: root
 
     readonly property var players: Mpris.players?.values ?? []
     property var manualPlayer: null
-    readonly property var player: {
-        const list = root.players;
-        if (!list || list.length === 0)
-            return null;
-        if (root.manualPlayer && list.indexOf(root.manualPlayer) !== -1)
-            return root.manualPlayer;
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].isPlaying)
-                return list[i];
-        }
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].playbackState !== MprisPlaybackState.Stopped)
-                return list[i];
-        }
-        return list[0];
-    }
+    readonly property var player: Helpers.pickActivePlayer(
+        root.players,
+        root.manualPlayer,
+        Config.services.defaultPlayer,
+        id => Helpers.resolveIdentity(id, Config.services.playerAliases),
+        MprisPlaybackState.Stopped
+    )
+
+    property string _lastToastKey: ""
 
     readonly property bool available: !!player
-    readonly property string identity: player ? (player.identity || "") : ""
+    readonly property string identity: player ? Helpers.resolveIdentity(player.identity || "", Config.services.playerAliases) : ""
     readonly property string title: {
         if (!player)
             return "";
@@ -42,7 +37,7 @@ Singleton {
         return player.trackArtist || player.trackAlbumArtist || player.trackAlbum || "";
     }
     readonly property string album: player ? (player.trackAlbum || "") : ""
-    readonly property string artUrl: player ? (player.trackArtUrl || "") : ""
+    readonly property string artUrl: player ? Helpers.resolveArtUrl(player.trackArtUrl || "", player.metadata?.["xesam:url"] || "") : ""
     readonly property bool playing: player ? !!player.isPlaying : false
     readonly property bool canPrevious: player ? !!player.canGoPrevious : false
     readonly property bool canNext: player ? !!player.canGoNext : false
@@ -138,6 +133,40 @@ Singleton {
             player.loopState = MprisLoopState.Playlist;
         else
             player.loopState = MprisLoopState.None;
+    }
+
+    function nowPlayingKey(): string {
+        return root.identity + "|" + root.title + "|" + root.artist;
+    }
+
+    function maybeToastNowPlaying(): void {
+        if (!root.available || root.title.length === 0 || root.artist.length === 0)
+            return;
+        const key = root.nowPlayingKey();
+        if (key === root._lastToastKey)
+            return;
+        root._lastToastKey = key;
+        if (Config.utilities.toasts.nowPlaying)
+            Toaster.toast(root.title, root.artist, "music_note", "info");
+    }
+
+    Component.onCompleted: root._lastToastKey = root.nowPlayingKey()
+
+    Connections {
+        target: root
+        function onTitleChanged(): void { toastDebounce.restart(); }
+        function onArtistChanged(): void { toastDebounce.restart(); }
+        function onPlayerChanged(): void {
+            toastDebounce.stop();
+            root._lastToastKey = root.nowPlayingKey();
+        }
+    }
+
+    Timer {
+        id: toastDebounce
+        interval: 250
+        repeat: false
+        onTriggered: root.maybeToastNowPlaying()
     }
 
     // MPRIS position is not reactive by default; nudge it once a second while
