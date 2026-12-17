@@ -48,8 +48,9 @@ Item {
     }
 
     function hoverBlockedByOsd(edge: string, localX: real): bool {
+        const sharedEdge = Drawers.current === "" && root.osdEdge === edge;
         return DrawerRules.drawerHoverBlockedByOsdBand(
-            Config.osd.enabled, Config.osd.showOnHover, root.osdEdge === edge,
+            Config.osd.enabled, Config.osd.showOnHover, sharedEdge,
             localX, root.cutoutWidth / 2, root.osdBandSize
         );
     }
@@ -180,6 +181,20 @@ Item {
             onHoveredChanged: {
                 root.dashboardAreaHovered = hovered;
                 root.updateDashboardLeave();
+            }
+        }
+
+        DragHandler {
+            id: dashboardCloseDrag
+            target: null
+            xAxis.enabled: false
+            property bool fired: false
+            onActiveChanged: { if (active) fired = false; }
+            onTranslationChanged: {
+                if (!active || fired)
+                    return;
+                const threshold = Math.max(1, Config.dashboard.dragThreshold || 50);
+                if (DrawerRules.dashboardDrag(translation.y, threshold, true) === "close") { fired = true; Drawers.close(); }
             }
         }
 

@@ -153,7 +153,6 @@ Item {
         y: root.cutoutBottom - radius + 1
         scale: root.launcherProgress
     }
-
     // Launcher content clipped to the growing drawer area, anchored to the
     // bottom so it is revealed upward as the drawer opens.
     Item {
@@ -165,7 +164,6 @@ Item {
         width: root.launcherWidth
         height: root.launcherAreaHeight
         clip: true
-
         Launcher {
             id: launcherContent
             active: root.isTarget && Drawers.current === "launcher"
@@ -208,6 +206,10 @@ Item {
         width: root.powerWidth
         height: root.powerAreaHeight
         clip: true
+        onVisibleChanged: {
+            if (visible && powerContent.active)
+                Qt.callLater(() => { if (powerContent.active) powerContent.forceActiveFocus(); });
+        }
         PowerMenu {
             id: powerContent
             active: root.isTarget && Drawers.current === "power"
@@ -286,7 +288,6 @@ Item {
         active: root.isTarget && Drawers.current === "controlcenter"
         onSettingsRequested: root.settingsRequested()
     }
-
     DrawerOverlays {
         id: overlays
         cutoutX: root.cutoutX

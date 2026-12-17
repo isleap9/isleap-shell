@@ -44,7 +44,10 @@ Item {
         if (active) {
             confirmIndex = -1;
             focusedIndex = 0;
-            root.forceActiveFocus();
+            Qt.callLater(() => {
+                if (root.active)
+                    root.forceActiveFocus();
+            });
         } else {
             confirmIndex = -1;
             confirmTimer.stop();

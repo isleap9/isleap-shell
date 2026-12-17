@@ -10,6 +10,7 @@ import qs.services
 import qs.modules.drawers
 import qs.modules.popouts
 import qs.components
+import "../../services/DrawerRules.js" as DrawerRules
 
 // One full-screen frame window per screen. Draws the surface-colored frame
 // around a rounded cutout (the visible desktop) using the odd-even fill rule.
@@ -262,7 +263,7 @@ PanelWindow {
         id: keyCatcher
         anchors.fill: parent
         z: 20
-        focus: Drawers.current !== "" && Drawers.current !== "launcher" && root.drawerHere
+        focus: DrawerRules.catcherHandlesDrawer(Drawers.current) && root.drawerHere
 
         Keys.onEscapePressed: event => {
             Drawers.close();
@@ -273,7 +274,7 @@ PanelWindow {
     Connections {
         target: Drawers
         function onCurrentChanged() {
-            if (Drawers.current !== "" && Drawers.current !== "launcher" && root.drawerHere)
+            if (DrawerRules.catcherHandlesDrawer(Drawers.current) && root.drawerHere)
                 keyCatcher.forceActiveFocus();
         }
     }

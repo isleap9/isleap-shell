@@ -7,7 +7,7 @@ import { loadQmlLibrary } from "../lib/qml-library.mjs";
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/services");
 const D = loadQmlLibrary(path.join(dir, "DrawerRules.js"), [
     "dashboardHoverEnabled", "dashboardDrag", "sessionCloseDrag",
-    "inOsdBand", "drawerHoverBlockedByOsdBand"
+    "inOsdBand", "drawerHoverBlockedByOsdBand", "catcherHandlesDrawer"
 ]);
 
 test("dashboard hover requires all flags", () => {
@@ -25,6 +25,14 @@ test("dashboard drag and session close thresholds", () => {
     assert.equal(D.dashboardDrag(100, 50, true), "none");
     assert.equal(D.sessionCloseDrag(30, 30), true);
     assert.equal(D.sessionCloseDrag(29, 30), false);
+});
+
+test("key catcher handles only drawers without their own key handling", () => {
+    assert.equal(D.catcherHandlesDrawer(""), false);
+    assert.equal(D.catcherHandlesDrawer("launcher"), false);
+    assert.equal(D.catcherHandlesDrawer("power"), false);
+    assert.equal(D.catcherHandlesDrawer("dashboard"), true);
+    assert.equal(D.catcherHandlesDrawer("controlcenter"), true);
 });
 
 test("shared-edge OSD band precedence", () => {

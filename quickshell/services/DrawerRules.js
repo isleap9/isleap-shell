@@ -36,3 +36,8 @@ function drawerHoverBlockedByOsdBand(osdEnabled, osdShowOnHover, sharedEdge, pos
         return false;
     return inOsdBand(position, center, size);
 }
+
+function catcherHandlesDrawer(name) {
+    const value = String(name === undefined || name === null ? "" : name);
+    return value !== "" && value !== "launcher" && value !== "power";
+}

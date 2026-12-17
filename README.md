@@ -244,8 +244,9 @@ The shell never edits your main Hyprland config.
   the dashboard after `drawers.hoverDelayMs` when both `dashboard.openOnHover`
   and `dashboard.showOnHover` are true; hover-opened dashboards auto-close
   when the pointer leaves, while explicit bar-clock/IPC opens stay pinned until
-  outside click or Escape. Dragging down/up on the top strip opens/closes it
-  using `dashboard.dragThreshold`. The drawer is a swipeable, four-tab
+  outside click or Escape. Dragging down on the top strip opens it, and
+  dragging up on the open dashboard closes it, both using
+  `dashboard.dragThreshold`. The drawer is a swipeable, four-tab
   Material 3 dashboard (fresh QML and shared components; shape outlines derived
   from the Apache-2.0 qt6-m3shapes geometry); width and height follow the
   active tab and animate when switching:
