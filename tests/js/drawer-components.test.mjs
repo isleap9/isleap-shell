@@ -13,7 +13,8 @@ test("dashboard opening guards and edge sensors are wired", () => {
     const sensors = read("quickshell/modules/drawers/DrawerEdgeSensors.qml");
     const user = read("quickshell/modules/drawers/dashboard/widgets/UserCard.qml");
     const calendar = read("quickshell/modules/drawers/dashboard/widgets/CalendarCard.qml");
-    assert.match(drawers, /Config\.dashboard\.enabled/);
+    assert.match(drawers, /cfg\.dashboard\.enabled/);
+    assert.match(drawers, /Config\.forScreen\(/);
     assert.match(drawers, /dashboardHoverActive/);
     assert.match(drawers, /function openHover\s*\(/);
     assert.match(sensors, /dashboardHoverSensor/);
@@ -56,7 +57,7 @@ test("stacked OSD, config keys and hover precedence are wired", () => {
     const osd = read("quickshell/modules/drawers/Osd.qml");
     const panel = read("quickshell/modules/drawers/OsdPanel.qml");
     const sensors = read("quickshell/modules/drawers/DrawerEdgeSensors.qml");
-    assert.match(state, /Config\.osd\.enabled/);
+    assert.match(state, /screenCfg\.osd\.enabled/);
     assert.match(state, /hideDelay/);
     assert.match(state, /enableMicrophone|showSource/);
     assert.match(state, /enableBrightness|showBrightness/);
@@ -102,7 +103,7 @@ test("power menu uses session config, keys, drag guard and gif", () => {
     const power = read("quickshell/modules/drawers/PowerMenu.qml");
     const card = read("quickshell/modules/drawers/PowerActionCard.qml");
     const host = read("quickshell/modules/drawers/DrawerHost.qml");
-    assert.match(drawers, /Config\.session\.enabled/);
+    assert.match(drawers, /cfg\.session\.enabled/);
     assert.match(power, /Config\.session\.icons|session\.icons/);
     assert.match(power, /Config\.session\.commands|session\.commands/);
     assert.match(power, /SessionManager\.exec/);

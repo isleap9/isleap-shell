@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import qs.config
 
 // Shared state for the on-screen display: live volume, microphone and
@@ -19,12 +20,19 @@ Singleton {
     property bool sourceMuted: false
     property real brightness: 0
 
+    readonly property string focusedScreenName: {
+        const monitor = Hyprland.focusedMonitor;
+        return monitor && monitor.name ? String(monitor.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(root.focusedScreenName)
+    readonly property bool osdEnabledHere: root.screenCfg.osd.enabled
     readonly property bool showVolume: true
-    readonly property bool showSource: !!Config.osd.enableMicrophone && !!Audio.sourceAvailable
-    readonly property bool showBrightness: !!Config.osd.enableBrightness && !!Brightness.available
+    readonly property bool showSource: !!root.screenCfg.osd.enableMicrophone && !!Audio.sourceAvailable
+    readonly property bool showBrightness: !!root.screenCfg.osd.enableBrightness && !!Brightness.available
     readonly property int visibleRowCount: (root.showVolume ? 1 : 0)
         + (root.showSource ? 1 : 0)
         + (root.showBrightness ? 1 : 0)
+    onOsdEnabledHereChanged: { if (!root.osdEnabledHere) root.dismiss(); }
 
     property real progress: active ? 1 : 0
 
@@ -62,7 +70,7 @@ Singleton {
     }
 
     function show(): void {
-        if (!Config.osd.enabled || root.blockedByDrawer)
+        if (!root.screenCfg.osd.enabled || root.blockedByDrawer)
             return;
         root.snapshot();
         root.active = true;
@@ -80,7 +88,7 @@ Singleton {
         const next = !!value;
         if (root.hovered === next)
             return;
-        if (next && (!Config.osd.enabled || root.blockedByDrawer))
+        if (next && (!root.screenCfg.osd.enabled || root.blockedByDrawer))
             return;
         root.hovered = next;
         if (next) {
@@ -109,7 +117,7 @@ Singleton {
     }
 
     function maybeShowSource(): void {
-        if (!root.armed || !Config.osd.enableMicrophone || !Audio.sourceAvailable)
+        if (!root.armed || !root.screenCfg.osd.enableMicrophone || !Audio.sourceAvailable)
             return;
         if (root.lastSourceVolume < 0) {
             root.lastSourceVolume = Audio.sourceVolume;
@@ -121,14 +129,6 @@ Singleton {
         root.lastSourceVolume = Audio.sourceVolume;
         root.lastSourceMuted = Audio.sourceMuted;
         root.show();
-    }
-
-    Connections {
-        target: Config.osd
-        function onEnabledChanged(): void {
-            if (!Config.osd.enabled)
-                root.dismiss();
-        }
     }
 
     Connections {
@@ -173,7 +173,7 @@ Singleton {
             }
         }
         function onPercentChanged(): void {
-            if (!root.armed || !Brightness.available || !Config.osd.enableBrightness)
+            if (!root.armed || !Brightness.available || !root.screenCfg.osd.enableBrightness)
                 return;
             if (root.lastBrightness < 0) {
                 root.lastBrightness = Brightness.percent;
@@ -198,7 +198,7 @@ Singleton {
 
     Timer {
         id: hideTimer
-        interval: Math.max(100, Config.osd.hideDelay || 2000)
+        interval: Math.max(100, root.screenCfg.osd.hideDelay || 2000)
         repeat: false
         onTriggered: {
             if (!root.hovered)

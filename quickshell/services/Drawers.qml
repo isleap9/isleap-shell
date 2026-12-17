@@ -26,6 +26,14 @@ Singleton {
     readonly property bool dashboardOpen: current === "dashboard"
     readonly property bool powerOpen: current === "power"
 
+    readonly property string activeTargetScreen: root.current !== "" && root.targetScreen !== "" ? root.targetScreen : root.focusedScreenName()
+    readonly property bool launcherEnabledHere: Config.forScreen(root.activeTargetScreen).launcher.enabled
+    readonly property bool dashboardEnabledHere: Config.forScreen(root.activeTargetScreen).dashboard.enabled
+    readonly property bool powerEnabledHere: Config.forScreen(root.activeTargetScreen).session.enabled
+    onLauncherEnabledHereChanged: { if (!root.launcherEnabledHere && root.current === "launcher") root.close(); }
+    onDashboardEnabledHereChanged: { if (!root.dashboardEnabledHere && root.current === "dashboard") root.close(); }
+    onPowerEnabledHereChanged: { if (!root.powerEnabledHere && root.current === "power") root.close(); }
+
     property real launcherProgress: current === "launcher" ? 1 : 0
     property real dashboardProgress: current === "dashboard" ? 1 : 0
     property real controlCenterProgress: current === "controlcenter" ? 1 : 0
@@ -79,19 +87,25 @@ Singleton {
         return Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "";
     }
 
+    function enabledOn(name: string, screenName: string): bool {
+        const target = screenName && screenName.length > 0 ? screenName : root.focusedScreenName();
+        const cfg = Config.forScreen(target);
+        if (name === "launcher") return !!cfg.launcher.enabled;
+        if (name === "dashboard") return !!cfg.dashboard.enabled;
+        if (name === "power") return !!cfg.session.enabled;
+        return true;
+    }
+
     function toggle(name: string): void {
         if (!isValid(name))
             return;
-        if (name === "launcher" && !Config.launcher.enabled)
-            return;
-        if (name === "dashboard" && !Config.dashboard.enabled)
-            return;
-        if (name === "power" && !Config.session.enabled)
+        const target = root.focusedScreenName();
+        if (!root.enabledOn(name, target))
             return;
         if (root.current === name)
             root.close();
         else
-            root.open(name);
+            root.openOn(name, target);
     }
 
     function open(name: string): void {
@@ -101,15 +115,10 @@ Singleton {
     function openOn(name: string, screenName: string): void {
         if (!isValid(name))
             return;
-        if (name === "launcher" && !Config.launcher.enabled)
+        const target = (screenName && screenName.length > 0) ? screenName : root.focusedScreenName();
+        if (!root.enabledOn(name, target))
             return;
-        if (name === "dashboard" && !Config.dashboard.enabled)
-            return;
-        if (name === "power" && !Config.session.enabled)
-            return;
-        root.targetScreen = (screenName && screenName.length > 0)
-            ? screenName
-            : root.focusedScreenName();
+        root.targetScreen = target;
         root.dashboardHoverActive = false;
         root.current = name;
     }
@@ -117,15 +126,10 @@ Singleton {
     function openHover(name: string, screenName: string): void {
         if (!isValid(name))
             return;
-        if (name === "launcher" && !Config.launcher.enabled)
+        const target = (screenName && screenName.length > 0) ? screenName : root.focusedScreenName();
+        if (!root.enabledOn(name, target))
             return;
-        if (name === "dashboard" && !Config.dashboard.enabled)
-            return;
-        if (name === "power" && !Config.session.enabled)
-            return;
-        root.targetScreen = (screenName && screenName.length > 0)
-            ? screenName
-            : root.focusedScreenName();
+        root.targetScreen = target;
         root.dashboardHoverActive = name === "dashboard";
         root.current = name;
     }
@@ -143,30 +147,6 @@ Singleton {
         if (root.dashboardTabs.indexOf(id) === -1)
             return;
         root.dashboardTab = id;
-    }
-
-    Connections {
-        target: Config.launcher
-        function onEnabledChanged(): void {
-            if (!Config.launcher.enabled && root.current === "launcher")
-                root.close();
-        }
-    }
-
-    Connections {
-        target: Config.dashboard
-        function onEnabledChanged(): void {
-            if (!Config.dashboard.enabled && root.current === "dashboard")
-                root.close();
-        }
-    }
-
-    Connections {
-        target: Config.session
-        function onEnabledChanged(): void {
-            if (!Config.session.enabled && root.current === "power")
-                root.close();
-        }
     }
 
     IpcHandler {

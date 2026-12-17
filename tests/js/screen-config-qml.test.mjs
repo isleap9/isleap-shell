@@ -43,3 +43,18 @@ test("Appearance exposes global/per-screen token layers and APIs", () => {
         assert.ok(src.includes(api), api);
     assert.ok(src.includes("Config.forScreen"));
 });
+
+test("services resolve per-screen config for per-monitor keys", () => {
+    const drawers = read("quickshell/services/Drawers.qml");
+    assert.match(drawers, /Config\.forScreen\(/);
+    assert.doesNotMatch(drawers, /Config\.(launcher|dashboard|session)\.enabled/);
+    const popouts = read("quickshell/services/Popouts.qml");
+    assert.match(popouts, /Config\.forScreen\(/);
+    const osd = read("quickshell/services/OsdState.qml");
+    assert.match(osd, /Config\.forScreen\(/);
+    assert.doesNotMatch(osd, /Config\.osd\./);
+    const sysmon = read("quickshell/services/SysMon.qml");
+    assert.match(sysmon, /Quickshell\.screens/);
+    assert.match(sysmon, /Config\.forScreen\(/);
+    assert.doesNotMatch(sysmon, /Config\.(?:bar\.(?:modules|disabled)|dashboard\.resources\.barModule)/);
+});

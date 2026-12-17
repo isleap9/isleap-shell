@@ -55,7 +55,8 @@ Singleton {
         if (stored)
             return stored;
         const info = (Quickshell.screens || []).find(screenInfo => screenInfo.name === screen);
-        return Helpers.fallbackAnchor(Config.bar.edge, info ? info.width : 0, info ? info.height : 0);
+        return Helpers.fallbackAnchor(Config.forScreen(String(screen ?? "")).bar.edge,
+            info ? info.width : 0, info ? info.height : 0);
     }
     function show(name: string, screen: string, x: real, y: real): void {
         if (!Helpers.isValidPopoutName(name))

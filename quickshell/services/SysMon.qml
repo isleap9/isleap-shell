@@ -14,12 +14,22 @@ Singleton {
 
     property bool dashboardActive: false
 
-    readonly property bool barResources: {
-        const disabled = Config.bar.disabled ?? [];
+    function wantsResources(cfg): bool {
+        const disabled = cfg.bar.disabled ?? [];
         if (disabled.includes("resources"))
             return false;
-        return Config.dashboard.resources.barModule
-            || (Config.bar.modules ?? []).includes("resources");
+        return cfg.dashboard.resources.barModule || (cfg.bar.modules ?? []).includes("resources");
+    }
+
+    readonly property bool barResources: {
+        const screens = Quickshell.screens || [];
+        if (screens.length === 0)
+            return root.wantsResources(Config.forScreen(""));
+        for (let i = 0; i < screens.length; i++) {
+            if (root.wantsResources(Config.forScreen(screens[i].name)))
+                return true;
+        }
+        return false;
     }
     readonly property bool shouldPoll: root.dashboardActive || root.barResources
     readonly property int interval: Math.max(250, Config.dashboard.resources.intervalMs || 2000)

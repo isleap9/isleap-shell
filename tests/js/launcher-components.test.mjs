@@ -103,7 +103,8 @@ test("launcher opening guards, sensors, vim keys and chips", () => {
     const sensors = read("quickshell/modules/drawers/DrawerEdgeSensors.qml");
     const launcher = read("quickshell/modules/drawers/Launcher.qml");
     const field = read("quickshell/modules/drawers/launcher/LauncherSearchField.qml");
-    assert.match(drawers, /Config\.launcher\.enabled/);
+    assert.match(drawers, /cfg\.launcher\.enabled/);
+    assert.match(drawers, /Config\.forScreen\(/);
     assert.ok(sensors.includes("launcherHoverSensor") || host.includes("launcherHoverSensor"));
     assert.match(sensors, /dragThreshold/);
     assert.match(sensors, /showOnHover/);
