@@ -38,10 +38,10 @@ EOF
 # Show everything the shell uses so a fresh machine knows what to install.
 print_dependency_list() {
     note "pacman/yay packages (verify names with yay -Ss if needed):"
-    note "  shell:   quickshell qt6-multimedia qt6-multimedia-ffmpeg matugen awww jq python"
-    note "  desktop: hyprland hyprlock hyprsunset brightnessctl playerctl cliphist wl-clipboard libnotify"
+    note "  shell:   quickshell qt6-multimedia qt6-multimedia-ffmpeg matugen awww jq python cava glib2"
+    note "  desktop: hyprland hyprlock hyprsunset brightnessctl playerctl cliphist wl-clipboard libnotify networkmanager"
     note "  fonts:   ttf-rubik-vf ttf-jetbrains-mono-nerd ttf-material-symbols-variable"
-    note "  optional: ddcutil (external monitor brightness), kitty (monitor settings editor, file manager terminal), trash-cli (file manager Trash fallback)"
+    note "  optional: ddcutil / asdbctl (external monitor brightness), kitty (monitor settings editor, file manager terminal), trash-cli (file manager Trash fallback)"
 }
 
 step "Checking dependencies"
@@ -83,6 +83,9 @@ check_cmd fuzzel fuzzel
 check_cmd swappy swappy
 check_cmd gpu-screen-recorder gpu-screen-recorder
 check_cmd ffmpeg ffmpeg
+check_cmd cava cava
+check_cmd gdbus glib2
+check_cmd nmcli networkmanager
 
 if command -v pacman >/dev/null 2>&1; then
     for pkg in qt6-multimedia qt6-multimedia-ffmpeg ttf-rubik-vf ttf-jetbrains-mono-nerd ttf-material-symbols-variable; do
@@ -92,7 +95,7 @@ if command -v pacman >/dev/null 2>&1; then
         fi
     done
 fi
-for cmd in ddcutil kitty; do
+for cmd in ddcutil kitty asdbctl; do
     command -v "$cmd" >/dev/null 2>&1 || note "optional command not found: $cmd"
 done
 

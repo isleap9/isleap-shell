@@ -16,12 +16,15 @@ Wallpapers are applied with awww.
 Install with pacman/yay (names can vary; verify with `yay -Ss`):
 
 - Shell: `quickshell`, `qt6-multimedia`, `qt6-multimedia-ffmpeg`, `matugen`,
-  `awww`, `jq`, `python`, `python-pillow`
+  `awww`, `jq`, `python`, `python-pillow`, `cava` (audio visualiser),
+  `glib2` (`gdbus`, logind sleep/lock watching)
 - Desktop integration: `hyprland`, `hyprlock`, `hyprsunset`, `brightnessctl`,
   `playerctl`, `cliphist`, `wl-clipboard`, `libnotify`, `grim`, `slurp`,
-  `fuzzel`, `swappy`, `gpu-screen-recorder`, `ffmpeg`
+  `fuzzel`, `swappy`, `gpu-screen-recorder`, `ffmpeg`, `networkmanager`
+  (`nmcli`, network/VPN management)
 - Fonts: `ttf-rubik-vf`, `ttf-jetbrains-mono-nerd`, `ttf-material-symbols-variable`
-- Optional: `ddcutil` (external monitor brightness), `kitty` (monitor editor
+- Optional: `ddcutil` or `asdbctl` (external monitor brightness; asdbctl for
+  Apple Studio Display), `kitty` (monitor editor
   and "Open in terminal" from the file manager), `trash-cli` (Trash fallback
   for files on mounts where `gio trash` refuses), `nvidia-utils` (GPU card on
   the Performance tab; hidden if `nvidia-smi` is absent)

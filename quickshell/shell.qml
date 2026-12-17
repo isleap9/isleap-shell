@@ -18,6 +18,7 @@ ShellRoot {
         IdleMonitors;
         Vpn;
         Cava;
+        Recorder;
     }
 
     Variants {
