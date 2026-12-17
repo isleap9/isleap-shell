@@ -135,11 +135,19 @@ Behaviour:
   when hovering the bottom edge strip (`edgeBottom`) of the frame when no other
   drawer is open (replaces/augments the legacy bar launcher hover; keep the
   existing `drawers.openOnHover` bar-button hover path working too; user's
-  config currently disables both).
-- Drag gesture: on the bottom edge strip, pressing and dragging up by
-  `Config.launcher.dragThreshold` px opens the launcher; dragging down by the
-  threshold while open closes it. Handlers must not swallow normal clicks or
-  bar button presses.
+  config currently disables both). When `Config.bar.edge === "bottom"` the
+  bottom edge is the bar, so the launcher hover/drag sensor is disabled (the
+  bar launcher button still opens it; avoids hovering bar modules popping the
+  launcher open — same pattern as the dashboard sensor disabling when the bar
+  is on the top edge).
+- Drag gesture (Caelestia exclusivity): active only when
+  `showOnHover` is false and the bar is not on the bottom edge. A `MouseArea`
+  over the bottom frame strip (`edgeBottom`, 12 px when bar is elsewhere)
+  starts a drag: dragging up by `Config.launcher.dragThreshold` px opens the
+  launcher; while open, dragging down on that same bottom strip by the
+  threshold closes it. The handler does not cover the open launcher content
+  (so it never interferes with the search `TextInput`, row clicks or scroll),
+  and plain clicks on the strip are no-ops.
 - Keep existing drawer animation, width (`drawers.launcherWidth`, default 720,
   1040 in wallpaper mode), rows (`Config.launcher.maxResults`, default 4, 64 px
   each), 44 px icon circles, chips height 36, search field 64 px pill.
@@ -175,6 +183,12 @@ New pure helper `quickshell/services/LauncherSearch.js` (loader-testable):
     search, `Actions` → action search, `Clipboard` → clipboard search,
     `Wallpapers` → wallpaper grid, `All` → normal auto mode.
 - Mode precedence: explicit prefix subcommand/legacy prefix > chip > auto.
+- Clicking a chip is authoritative: if the current search text starts with an
+  explicit prefix/subcommand/field prefix that conflicts with the clicked chip
+  (or is any prefix mode when switching chips), clear the search text first so
+  the chip's results are shown; plain query text (no prefix) is preserved and
+  reused by Apps/Actions/Clipboard/Wallpapers chips (existing `:w`/`wall`
+  clearing behaviour generalised). Clicking `All` also clears any prefix.
 
 ### 3. Search matching, apps, favourites and frequency
 
@@ -227,17 +241,51 @@ New pure helper `quickshell/services/LauncherSearch.js` (loader-testable):
 - Introduce action model and provider (`quickshell/services/LauncherActions.qml`
   or fold into `Apps.qml`; keep files ≤300):
   - Active list: if `Config.launcher.actions` is non-empty, use its entries
-    as-is (Caelestia semantics); if empty, use built-in defaults:
-    Caelestia defaults (Calculator→autocomplete calc, Scheme→autocomplete
-    scheme, Wallpaper→autocomplete wallpaper, Variant→autocomplete variant,
-    Random→`[Cli.runner, "wallpaper", "-r"]`, Light/Dark→setMode, Shutdown,
-    Reboot, Logout, Lock, Sleep, Settings) plus isleap extras (Control Center,
-    Files, Reload Hyprland); deduplicate by id.
-  - Each entry: `{enabled, name, icon, description, command, dangerous}` with
-    defaults (`enabled` true, `dangerous` false, icon `help_outline`). Filter
-    disabled; filter dangerous unless `enableDangerousActions`.
-  - IDs are derived from `name` or index (`action:<index>`), built-ins have
-    stable IDs for tests.
+    as-is (Caelestia semantics); if empty, use the built-in table below.
+  - Built-in table (stable ids; Caelestia defaults adapted to isleap
+    equivalents so every command works here):
+    - `default:calc` — Calculator, `calculate`, "Do simple maths equations
+      (powered by Qalc)", `["autocomplete","calc"]`
+    - `default:scheme` — Scheme, `palette`, "Change the current colour
+      scheme", `["autocomplete","scheme"]`
+    - `default:wallpaper` — Wallpaper, `image`, "Change the current
+      wallpaper", `["autocomplete","wallpaper"]`
+    - `default:variant` — Variant, `colors`, "Change the current scheme
+      variant", `["autocomplete","variant"]`
+    - `default:random` — Random, `casino`, "Switch to a random wallpaper",
+      `[Cli.runner, "wallpaper", "-r"]`
+    - `default:light` / `default:dark` — Light / Dark, `light_mode` /
+      `dark_mode`, "Change the scheme to light/dark mode",
+      `["setMode","light"|"dark"]`
+    - `default:shutdown` — Shutdown, `power_settings_new`, "Shutdown the
+      system", `["poweroff"]`, dangerous
+    - `default:reboot` — Reboot, `cached`, "Reboot the system", `["reboot"]`,
+      dangerous
+    - `default:logout` — Logout, `exit_to_app`, "Log out of the current
+      session", `["logout"]`, dangerous
+    - `default:lock` — Lock, `lock`, "Lock the current session",
+      `[Cli.runner, "lock"]` (isleap lock command; Caelestia used
+      `loginctl lock-session`)
+    - `default:sleep` — Sleep, `bedtime`, "Suspend then hibernate",
+      `["suspendThenHibernate"]`
+    - `default:settings` — Settings, `settings`, "Configure the shell",
+      `[Cli.runner, "shell", "settings", "open"]` (isleap Settings window;
+      Caelestia used `caelestia shell nexus open`)
+    - `isleap:controlcenter` — Control Center, `tune`, "Toggle the control
+      center drawer", `["qs","ipc","call","drawers","toggle","controlcenter"]`
+    - `isleap:files` — Files, `folder`, "Open a new file manager window",
+      `["qs","ipc","call","files","launch"]`
+    - `isleap:reload-hyprland` — Reload Hyprland, `refresh`, "Reload the
+      Hyprland configuration", `["hyprctl","reload"]`
+    The old isleap Lock/Suspend/Logout/Reboot/Power Off built-ins are
+    replaced by the Caelestia-derived entries above (no duplicate rows);
+    `Action` names/icons/descriptions/commands/dangerous come from this table
+    or from config entries.
+  - Each config entry: `{enabled, name, icon, description, command, dangerous}`
+    with defaults (`enabled` true, `dangerous` false, icon `help_outline`,
+    name fallback "Unnamed"). Filter disabled; filter dangerous unless
+    `enableDangerousActions`. Config entry id is `custom:<index>` (stable
+    within the list position) for keys/tests.
 - `executeAction(action, launcher)`:
   - `autocomplete <sub>`: set search text to `${actionPrefix}${sub} ` and keep
     launcher open/focus; valid subs: calc, scheme, variant, wallpaper.
@@ -413,6 +461,14 @@ Shell verification:
   history now; built-in Caelestia defaults + isleap actions when
   `Config.launcher.actions` is empty, configured list used as-is when non-empty;
   keep `maxResults` as `maxShown`.
+- Built-in action commands are adapted to isleap equivalents (Lock via
+  `isleap lock`, Settings via `isleap shell settings open`) and replace the old
+  isleap duplicate session actions; table above is the contract.
+- Launcher hover/drag sensor is disabled when the bar occupies the bottom
+  edge; drag gestures are exclusive with `showOnHover` and limited to the
+  bottom frame strip (never over launcher content).
+- Chip clicks clear conflicting explicit prefixes from the search text before
+  filtering.
 - Exact qalc flag/output handling and cliphist quoting live in pure helpers
   with tests; fall back gracefully if a tool is unavailable.
 - Settings UI for the new keys remains for the Settings/Nexus slice.
