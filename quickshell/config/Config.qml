@@ -21,7 +21,7 @@ Singleton {
     readonly property alias dashboard: adapter.dashboard
     readonly property alias notifications: adapter.notifications
     readonly property alias theming: adapter.theming
-    readonly property alias keybinds: adapter.keybinds
+    property alias keybinds: adapter.keybinds
     readonly property alias services: adapter.services
 
     FileView {

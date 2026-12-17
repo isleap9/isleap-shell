@@ -5,8 +5,9 @@ import qs.config
 import qs.services
 import qs.modules.settings
 
-// Keybind settings: edit shell action keys and show the generated Lua file.
-// The generated file is separate; main Hyprland configs are never modified.
+// Keybind settings: edit shell action keys, add custom bindings and show the
+// generated Lua file. The generated file is separate; main Hyprland configs
+// are never modified.
 ColumnLayout {
     id: root
 
@@ -88,6 +89,86 @@ ColumnLayout {
                         onEdited: value => Keybinds.setKey(actionRow.modelData.id, value)
                     }
                 }
+            }
+        }
+    }
+
+    Card {
+        Layout.fillWidth: true
+        title: "Custom keybinds"
+        subtitle: "Add your own key chord and command pairs. Each complete row is written as hl.bind(key, hl.dsp.exec_cmd(command))."
+
+        Text {
+            Layout.fillWidth: true
+            visible: Keybinds.customKeybinds.length === 0
+            text: "No custom keybinds yet."
+            color: Colors.on_surface_variant
+            font.family: Appearance.fonts.ui
+            font.pixelSize: Appearance.fonts.secondary
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            Repeater {
+                model: Keybinds.customKeybinds
+
+                delegate: RowLayout {
+                    id: customRow
+
+                    required property var modelData
+                    required property int index
+
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    SettingTextBox {
+                        Layout.preferredWidth: 190
+                        Layout.minimumWidth: 170
+                        placeholder: "SUPER + F1"
+                        text: customRow.modelData.key
+                        onAccepted: value => Keybinds.setCustomKey(customRow.index, value)
+                    }
+
+                    SettingTextBox {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 180
+                        placeholder: "Command, e.g. firefox"
+                        text: customRow.modelData.command
+                        onAccepted: value => Keybinds.setCustomCommand(customRow.index, value)
+                    }
+
+                    IconButton {
+                        diameter: 36
+                        icon: "delete"
+                        iconSize: 18
+                        background: Colors.surface_container_highest
+                        foreground: Colors.error
+                        onClicked: Keybinds.removeCustom(customRow.index)
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+
+            PillButton {
+                text: "Add keybind"
+                icon: "add"
+                filled: true
+                onClicked: Keybinds.addCustom()
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: "Press Enter or click away to save a row. Rows with a missing key or command are skipped in keybinds.lua."
+                color: Colors.on_surface_variant
+                font.family: Appearance.fonts.ui
+                font.pixelSize: Appearance.fonts.caption
+                wrapMode: Text.WordWrap
             }
         }
     }

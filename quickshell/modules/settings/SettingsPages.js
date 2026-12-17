@@ -78,9 +78,9 @@ var pages = [
     {
         id: "keybinds",
         title: "Keybinds",
-        subtitle: "Show and edit Hyprland Lua keybind snippets",
+        subtitle: "Edit shell actions and add custom Hyprland Lua keybinds",
         icon: "keyboard",
-        keywords: "keybinds shortcuts hyprland lua keys",
+        keywords: "keybinds shortcuts hyprland lua keys custom add",
         implemented: true
     },
     {

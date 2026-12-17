@@ -74,6 +74,7 @@ var entries = [
 
     { page: "keybinds", title: "Include keybinds", description: "How to include the generated Lua file", keywords: "keybind keybindings lua hyprland include dofile hypr-user" },
     { page: "keybinds", title: "Action keybinds", description: "Edit shell action key combinations", keywords: "keybind keybindings shortcuts actions launcher media brightness lock" },
+    { page: "keybinds", title: "Custom keybinds", description: "Add your own key chord and command bindings", keywords: "keybind keybindings custom add new shortcut command exec lua hyprland" },
     { page: "keybinds", title: "Generated keybinds.lua", description: "Preview the generated Lua snippet file", keywords: "keybind keybindings lua generated file" },
 
     { page: "services", title: "Battery status", description: "Show battery in the bar status capsule", keywords: "services battery bar" },

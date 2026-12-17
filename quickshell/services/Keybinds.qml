@@ -5,9 +5,10 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Editable shell keybinds. Stores overrides in Config.keybinds and generates
-// ~/.config/isleap-shell/keybinds.lua for the user to include from their own
-// Hyprland Lua config. The main Hyprland config is never modified.
+// Editable shell keybinds. Stores action overrides and custom bindings in
+// Config.keybinds and generates ~/.config/isleap-shell/keybinds.lua for the
+// user to include from their own Hyprland Lua config. The main Hyprland config
+// is never modified.
 Singleton {
     id: root
 
@@ -114,12 +115,40 @@ Singleton {
         }
     ]
 
-    readonly property var bindings: Config.keybinds || ({})
+    // Keep a local copy so several edits in one event turn build on each other;
+    // writing to Config and reading it back in the same turn can lag a step.
+    property var modelBindings: Config.keybinds || ({})
+    readonly property var bindings: root.modelBindings
+    readonly property var observedBindings: Config.keybinds || ({})
+    readonly property var customKeybinds: root.readCustom()
     readonly property string luaText: root.buildLua()
     property bool saved: false
     property int savedCount: 0
 
-    onBindingsChanged: root.scheduleWrite()
+    onModelBindingsChanged: root.scheduleWrite()
+    onObservedBindingsChanged: root.absorbConfig()
+
+    function absorbConfig(): void {
+        if (configCommit.running || configSettle.running)
+            return;
+        const incoming = root.observedBindings || ({});
+        if (JSON.stringify(incoming) === JSON.stringify(root.modelBindings))
+            return;
+        root.modelBindings = incoming;
+        root.scheduleWrite();
+    }
+
+    function applyBindings(next: var): void {
+        root.modelBindings = next;
+        configSettle.stop();
+        configCommit.restart();
+        root.scheduleWrite();
+    }
+
+    function commitModel(): void {
+        Config.keybinds = root.modelBindings;
+        configSettle.restart();
+    }
 
     function actionFor(id: string): var {
         for (let i = 0; i < root.actions.length; i++) {
@@ -132,22 +161,74 @@ Singleton {
     function keyFor(id: string): string {
         const action = root.actionFor(id);
         const fallback = action ? action.defaultKey : "";
-        const map = root.bindings;
+        const map = root.modelBindings || ({});
         if (map && Object.prototype.hasOwnProperty.call(map, id))
             return String(map[id] ?? "");
         return fallback;
     }
 
     function setKey(id: string, key: string): void {
-        const next = Object.assign({}, root.bindings);
+        const next = Object.assign({}, root.modelBindings || ({}));
         next[id] = String(key ?? "").trim();
-        Config.keybinds = next;
-        root.scheduleWrite();
+        root.applyBindings(next);
+    }
+
+    function readCustom(): var {
+        const raw = (root.modelBindings || ({})).custom;
+        const list = [];
+        if (!Array.isArray(raw))
+            return list;
+        for (let i = 0; i < raw.length; i++) {
+            const item = raw[i] || {};
+            list.push({
+                key: String(item.key ?? ""),
+                command: String(item.command ?? "")
+            });
+        }
+        return list;
+    }
+
+    function writeCustom(list: var): void {
+        const next = Object.assign({}, root.modelBindings || ({}));
+        if (list.length > 0)
+            next.custom = list;
+        else
+            delete next.custom;
+        root.applyBindings(next);
+    }
+
+    function addCustom(): void {
+        const list = root.readCustom();
+        list.push({ key: "", command: "" });
+        root.writeCustom(list);
+    }
+
+    function setCustomKey(index: int, key: string): void {
+        const list = root.readCustom();
+        if (index < 0 || index >= list.length)
+            return;
+        list[index].key = String(key ?? "").trim();
+        root.writeCustom(list);
+    }
+
+    function setCustomCommand(index: int, command: string): void {
+        const list = root.readCustom();
+        if (index < 0 || index >= list.length)
+            return;
+        list[index].command = String(command ?? "").trim();
+        root.writeCustom(list);
+    }
+
+    function removeCustom(index: int): void {
+        const list = root.readCustom();
+        if (index < 0 || index >= list.length)
+            return;
+        list.splice(index, 1);
+        root.writeCustom(list);
     }
 
     function resetPage(): void {
-        Config.keybinds = ({});
-        root.scheduleWrite();
+        root.applyBindings({});
     }
 
     function luaQuote(value: string): string {
@@ -187,6 +268,20 @@ Singleton {
                 lines.push("hl.bind(" + keyLiteral + ", run(" + root.luaQuote(action.action) + ")" + options + ")");
             }
         }
+        let customHeader = false;
+        const custom = root.readCustom();
+        for (let i = 0; i < custom.length; i++) {
+            const key = custom[i].key.trim();
+            const command = custom[i].command.trim();
+            if (key.length === 0 || command.length === 0)
+                continue;
+            if (!customHeader) {
+                lines.push("");
+                lines.push("-- Custom keybinds");
+                customHeader = true;
+            }
+            lines.push("hl.bind(" + root.luaQuote(key) + ", hl.dsp.exec_cmd(" + root.luaQuote(command) + "))");
+        }
         lines.push("");
         return lines.join("\n");
     }
@@ -206,6 +301,20 @@ Singleton {
         interval: 120
         repeat: false
         onTriggered: root.writeNow()
+    }
+
+    Timer {
+        id: configCommit
+        interval: 40
+        repeat: false
+        onTriggered: root.commitModel()
+    }
+
+    Timer {
+        id: configSettle
+        interval: 200
+        repeat: false
+        onTriggered: root.absorbConfig()
     }
 
     FileView {
