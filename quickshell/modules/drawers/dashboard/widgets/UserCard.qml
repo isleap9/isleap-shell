@@ -18,6 +18,14 @@ StyledRect {
     radius: 28
     color: Colors.surface_container
 
+    FilePicker {
+        id: avatarDialog
+        title: "Select a profile picture"
+        filterLabel: "Image files"
+        filters: ["png", "jpg", "jpeg", "webp", "bmp", "gif", "jfif", "avif"]
+        onAccepted: path => Profile.setAvatar(path)
+    }
+
     Item {
         id: content
 
@@ -27,6 +35,9 @@ StyledRect {
         M3Shape {
             id: logoShape
 
+            // The Gem logo overlaps the avatar's left edge and must stay on
+            // top of it, like in the reference card.
+            z: 1
             x: 4
             y: 0
             implicitSize: 30 + 8 * 2
@@ -151,7 +162,7 @@ StyledRect {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Settings.showPage("appearance")
+                onClicked: avatarDialog.open()
             }
         }
 

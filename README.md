@@ -179,6 +179,14 @@ The shell never edits your main Hyprland config.
   polling only runs while the dashboard is open (or the compact bar module is
   enabled for CPU/RAM). Caelestia's bundled bongocat GIF asset is not copied
   (GPL asset); the media mini card leaves that area empty.
+- **Native file picker** (`components/FilePicker.qml` + `components/filepicker/`):
+  click the avatar on the dashboard user card (or in the control center, or
+  Settings → Appearance → Choose icon) to open a Caelestia-style in-shell
+  Quickshell overlay — 230px places sidebar, breadcrumb header, thumbnail grid
+  with keyboard/double-click navigation, filter/Select/Cancel footer and a
+  selected-file pill. It is a layer-shell `PanelWindow` (no external dialog
+  window or `QtQuick.Dialogs`), so no Hyprland window rule is needed. The same
+  picker is used for choosing wallpapers and wallpaper folders.
 - **Control center** (right, full height): Wi-Fi, Bluetooth, dark mode, night
   light, DND, game mode, volume/brightness sliders, MPRIS media card and
   notifications.

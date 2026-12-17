@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.components
 
 // Split tonal button (pill left part + expand circle/rounded square), used for
 // the storage disk selector and the media player selector. Clicking either

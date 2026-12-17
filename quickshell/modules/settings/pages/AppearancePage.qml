@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Dialogs
 import Quickshell
 import qs.components
 import qs.config
@@ -42,20 +41,20 @@ ColumnLayout {
         { value: "scheme-smart", label: "Smart" }
     ]
 
-    FileDialog {
+    FilePicker {
         id: wallpaperDialog
         title: "Choose a wallpaper"
-        currentFolder: "file://" + Quickshell.env("HOME") + "/Pictures/Wallpapers"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif)"]
-        onAccepted: Wallpaper.setWallpaper(selectedFile)
+        filterLabel: "Image files"
+        filters: ["png", "jpg", "jpeg", "webp", "bmp", "gif", "jfif", "avif"]
+        onAccepted: path => Wallpaper.setWallpaper(path)
     }
 
-    FileDialog {
+    FilePicker {
         id: avatarDialog
         title: "Choose a user icon"
-        currentFolder: "file://" + Quickshell.env("HOME") + "/Pictures"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif *.avif)"]
-        onAccepted: Profile.setAvatar(selectedFile)
+        filterLabel: "Image files"
+        filters: ["png", "jpg", "jpeg", "webp", "bmp", "gif", "jfif", "avif"]
+        onAccepted: path => Profile.setAvatar(path)
     }
 
     Card {

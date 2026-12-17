@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Dialogs
 import Quickshell
 import qs.components
 import qs.config
@@ -27,12 +26,12 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    FileDialog {
+    FilePicker {
         id: avatarDialog
-        title: "Choose a user icon"
-        currentFolder: "file://" + Quickshell.env("HOME") + "/Pictures"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif *.avif)"]
-        onAccepted: Profile.setAvatar(selectedFile)
+        title: "Select a profile picture"
+        filterLabel: "Image files"
+        filters: ["png", "jpg", "jpeg", "webp", "bmp", "gif", "jfif", "avif"]
+        onAccepted: path => Profile.setAvatar(path)
     }
 
     RowLayout {

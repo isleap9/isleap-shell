@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.components
 
 // Round Material icon button matching the reference dashboard: Filled / Tonal
 // / Text variants, checked (toggle) colors with a radius change to 12, and a

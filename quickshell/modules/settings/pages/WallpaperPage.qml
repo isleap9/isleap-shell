@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Dialogs
 import qs.components
 import qs.config
 import qs.services
@@ -23,12 +22,13 @@ ColumnLayout {
         Wallpaper.refreshFolder();
     }
 
-    FolderDialog {
+    FilePicker {
         id: folderDialog
         title: "Choose wallpaper folder"
-        currentFolder: Wallpaper.folderUrl
-        onAccepted: {
-            Config.appearance.wallpaperDir = Wallpaper.toLocalPath(selectedFolder);
+        folderMode: true
+        filterLabel: "Folder"
+        onAccepted: path => {
+            Config.appearance.wallpaperDir = path;
             Wallpaper.refreshFolder();
         }
     }
