@@ -1,17 +1,17 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import ".."
 import qs.components
 import qs.config
 import qs.services
 
-// One workspace cell: Material shape / dot / number indicator plus monochrome
+// One workspace cell: shapes, dots, text or icon indicator plus monochrome
 // category icons for open windows, with Caelestia-style fluid motion.
 Item {
     id: root
 
-    required property int index
-    required property var modelData
+    required property string address
 
     required property bool current
     required property var windows
@@ -19,8 +19,9 @@ Item {
     required property int iconCount
     required property bool activePill
     required property bool vertical
-    required property string style
-    required property bool shapesStyle
+    required property string displayType
+    required property string labelText
+    required property string iconName
     required property bool occupiedBg
     required property int maxWindowIcons
     required property bool onOtherMonitor
@@ -29,10 +30,16 @@ Item {
     required property int windowIconStep
     required property int windowIconGap
     required property var focusedShapes
+    property bool showGapBefore: false
+    property int gapSpacing: 4
 
     signal clicked
 
-    readonly property int wsId: Number(root.modelData)
+    readonly property bool shapesStyle: root.displayType === "shapes"
+    readonly property bool dotsStyle: root.displayType === "dots"
+    readonly property bool textStyle: root.displayType === "text"
+        || (root.displayType === "icons" && root.iconName.length === 0)
+    readonly property bool iconStyle: root.displayType === "icons" && root.iconName.length > 0
     readonly property real targetExtent: root.iconCount > 0
         ? root.windowIconGap + root.iconCount * root.windowIconStep
         : 0
@@ -90,10 +97,20 @@ Item {
         color: Colors.surface_container_highest
 
         Behavior on opacity {
-                Anim {
-                    type: Anim.DefaultEffects
-                }
+            Anim {
+                type: Anim.DefaultEffects
             }
+        }
+    }
+
+    // Inner active capsule so the active cell stays readable in the special
+    // workspace overlay where there is no external trail highlight.
+    StyledRect {
+        visible: root.activePill && root.current
+        width: root.slot
+        height: root.slot
+        radius: root.slot / 2
+        color: Colors.primary
     }
 
     // Indicator area (32x32 at the cell origin).
@@ -125,7 +142,7 @@ Item {
 
         // Dots style.
         Rectangle {
-            visible: root.style === "dots"
+            visible: root.dotsStyle
             anchors.centerIn: parent
             width: 8
             height: 8
@@ -145,21 +162,31 @@ Item {
             }
         }
 
-        // Numbers style.
+        // Text / numbers / label style.
         Text {
-            visible: root.style === "numbers"
+            visible: root.textStyle
             anchors.fill: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: String(root.wsId)
+            text: root.labelText
+            elide: Text.ElideRight
             color: root.fgColor
             font.family: Appearance.fonts.ui
             font.pixelSize: 14
-            font.weight: root.current ? Font.Medium : Font.Normal
+            font.weight: root.current || root.occupied ? Font.Medium : Font.Normal
 
             Behavior on color {
                 CAnim {}
             }
+        }
+
+        // Icon-rule style, falling back to text when no rule matches.
+        MaterialIcon {
+            visible: root.iconStyle
+            anchors.centerIn: parent
+            icon: root.iconName
+            size: 20
+            color: root.fgColor
         }
     }
 
@@ -206,6 +233,15 @@ Item {
                 }
             }
         }
+    }
+
+    GapMarkers {
+        visible: root.showGapBefore
+        vertical: root.vertical
+        x: root.vertical ? 0 : -root.gapSpacing / 2
+        y: root.vertical ? -root.gapSpacing / 2 : 0
+        width: root.vertical ? root.width : 1
+        height: root.vertical ? 1 : root.height
     }
 
     MouseArea {

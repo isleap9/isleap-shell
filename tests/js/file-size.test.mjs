@@ -14,7 +14,11 @@ const files = [
     "quickshell/services/Keyboard.qml",
     "quickshell/services/Hypr.qml",
     "quickshell/services/Brightness.qml",
-    "quickshell/services/Vpn.qml"
+    "quickshell/services/Vpn.qml",
+    "quickshell/modules/frame/bar/GapMarkers.qml",
+    "quickshell/modules/frame/bar/SpecialWorkspaces.qml",
+    "quickshell/modules/frame/bar/Workspaces.qml",
+    "quickshell/modules/frame/bar/workspaces/WorkspaceCell.qml"
 ];
 
 test("foundation service files stay within the ~300-line guideline", () => {
