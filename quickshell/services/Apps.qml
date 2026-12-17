@@ -110,10 +110,6 @@ Singleton {
         return { mode: mode, rest: parsed.query };
     }
 
-    function actionResults(query: string, limit: int): var {
-        return LauncherLegacy.actionResults(query, limit);
-    }
-
     function calcResults(expression: string, limit: int): var {
         return LauncherLegacy.calcResults(expression, limit);
     }
@@ -130,7 +126,7 @@ Singleton {
         const max = Math.max(1, limit || 4);
         const parsed = Search.parseQuery(query, Config);
         if (parsed.mode === "actions")
-            return LauncherLegacy.actionResults(parsed.query, max);
+            return LauncherActions.search(parsed.query, Config.launcher.useFuzzy.actions, max);
         if (parsed.mode === "calc")
             return LauncherLegacy.calcResults(parsed.query, max);
         if (parsed.mode === "emoji")
@@ -138,7 +134,7 @@ Singleton {
 
         switch (category) {
         case "Actions":
-            return LauncherLegacy.actionResults(query, max);
+            return LauncherActions.search(query, Config.launcher.useFuzzy.actions, max);
         case "Wallpapers":
             return LauncherLegacy.wallpaperResults(query, max);
         case "Clipboard":

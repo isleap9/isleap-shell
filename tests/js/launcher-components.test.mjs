@@ -26,6 +26,18 @@ test("launcher state persists frequencies and apps use search rules", () => {
     assert.match(launcher, /Apps\.search/);
 });
 
+test("launcher actions service and wiring", () => {
+    const actions = read("quickshell/services/LauncherActions.qml");
+    const launcher = read("quickshell/modules/drawers/Launcher.qml");
+    assert.match(actions, /LauncherActions\.js|LauncherActions.js/);
+    assert.match(actions, /SessionManager\.exec/);
+    assert.match(actions, /DarkMode\.setDark/);
+    assert.match(actions, /autocompleteRequested/);
+    assert.match(actions, /enableDangerousActions/);
+    assert.match(launcher, /LauncherActions/);
+    assert.match(launcher, /autocompleteRequested/);
+});
+
 test("launcher is split into focused components", () => {
     const main = read("quickshell/modules/drawers/Launcher.qml");
     const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");

@@ -39,7 +39,7 @@ Item {
         if (parsed.mode === "apps")
             return Apps.search(parsed.query, parsed.field, parsed.terminalOnly, 1000);
         if (parsed.mode === "actions")
-            return LauncherLegacy.actionResults(parsed.query, 1000);
+            return LauncherActions.search(parsed.query, Config.launcher.useFuzzy.actions, 1000);
         if (parsed.mode === "calc")
             return LauncherLegacy.calcResults(parsed.query, 1000);
         if (parsed.mode === "emoji")
@@ -48,7 +48,7 @@ Item {
             return [];
         switch (root.category) {
         case "Actions":
-            return LauncherLegacy.actionResults(root.searchText, 1000);
+            return LauncherActions.search(root.searchText, Config.launcher.useFuzzy.actions, 1000);
         case "Clipboard":
             return [];
         default:
@@ -149,12 +149,25 @@ Item {
             return;
         const result = results[index];
         if (result.kind === "action") {
-            Drawers.close();
-            Apps.activate(result);
+            LauncherActions.execute(result.payload);
             return;
         }
         if (Apps.activate(result))
             Drawers.close();
+    }
+
+    // Handles LauncherActions.autocompleteRequested and closeRequested.
+    Connections {
+        target: LauncherActions
+
+        function onAutocompleteRequested(text: string): void {
+            searchField.setText(text);
+            searchField.focusInput();
+            root.selectedIndex = 0;
+        }
+        function onCloseRequested(): void {
+            Drawers.close();
+        }
     }
 
     // ---- Result list -------------------------------------------------------
