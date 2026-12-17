@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import qs.components
 import qs.config
@@ -41,10 +42,10 @@ Item {
         }
     }
 
-    StyledRect {
+    Item {
         id: cutout
-        radius: Math.min(root.previewRadius, Math.min(width, height) / 2)
-        color: Colors.surface_container
+
+        readonly property real cornerRadius: Math.min(root.previewRadius, Math.min(width, height) / 2)
 
         x: root.edge === "left" ? root.previewBar : root.previewFrame
         y: root.edge === "top" ? root.previewBar : root.previewFrame
@@ -71,28 +72,76 @@ Item {
                 type: Anim.DefaultSpatial
             }
         }
-        Behavior on radius {
-            Anim {
-                type: Anim.DefaultSpatial
+
+        Rectangle {
+            anchors.fill: parent
+            radius: cutout.cornerRadius
+            color: Colors.surface_container
+
+            Behavior on color {
+                CAnim {}
+            }
+            Behavior on radius {
+                Anim {
+                    type: Anim.DefaultSpatial
+                }
             }
         }
 
-        // Faux desktop window so the cutout reads as the visible desktop.
-        StyledRect {
-            anchors.centerIn: parent
-            width: Math.min(parent.width - 60, 360)
-            height: Math.min(parent.height - 60, 190)
-            radius: 16
-            color: Colors.surface_container_high
-            opacity: 0.85
+        // User wallpaper as the desktop background inside the cutout, masked
+        // to the rounded cutout so its corners match the frame.
+        Rectangle {
+            id: wallpaperMask
 
-            Row {
-                anchors.centerIn: parent
-                spacing: 8
-                Rectangle { width: 56; height: 12; radius: 6; color: Colors.primary }
-                Rectangle { width: 32; height: 12; radius: 6; color: Colors.secondary_container }
-                Rectangle { width: 72; height: 12; radius: 6; color: Colors.tertiary_container }
+            anchors.fill: parent
+            radius: cutout.cornerRadius
+            color: "white"
+            visible: false
+            layer.enabled: true
+
+            Behavior on radius {
+                Anim {
+                    type: Anim.DefaultSpatial
+                }
             }
+        }
+
+        Image {
+            id: wallpaperImage
+
+            anchors.fill: parent
+            visible: false
+            source: Wallpaper.previewSource
+            sourceSize: Qt.size(1120, 640)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+            smooth: true
+        }
+
+        MultiEffect {
+            anchors.fill: parent
+            source: wallpaperImage
+            maskEnabled: true
+            maskSource: wallpaperMask
+            autoPaddingEnabled: false
+            opacity: wallpaperImage.status === Image.Ready ? 1 : 0
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
+        }
+
+        // Soft scrim so the miniature bar and frame stay readable on bright
+        // wallpapers without hiding the wallpaper itself.
+        Rectangle {
+            anchors.fill: parent
+            radius: cutout.cornerRadius
+            visible: wallpaperImage.status === Image.Ready
+            color: Colors.surface
+            opacity: 0.12
         }
     }
 

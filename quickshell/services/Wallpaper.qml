@@ -34,6 +34,16 @@ Singleton {
         return parts[parts.length - 1] || wallpaper;
     }
     readonly property bool animatedWallpaper: /\.(mp4|mkv|webm|mov|avi|gif)$/i.test(wallpaper)
+    // Still image for small previews: static files directly, videos through the
+    // CLI's cached thumbnail symlink, GIFs via their first frame.
+    readonly property string thumbnailUrl: "file://" + Quickshell.env("HOME") + "/.local/state/isleap-shell/wallpaper-thumbnail"
+    readonly property string previewSource: {
+        if (wallpaper.length === 0)
+            return "";
+        if (/\.(mp4|mkv|webm|mov|avi)$/i.test(wallpaper))
+            return root.thumbnailUrl;
+        return root.sourceUrl;
+    }
 
     property bool busy: false
     property bool pending: false
