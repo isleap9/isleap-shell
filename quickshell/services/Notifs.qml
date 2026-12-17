@@ -6,22 +6,27 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.config
 import "NotifRules.js" as NotifRules
+import "NotifStorage.js" as NotifStorage
 
-// Desktop notification server + in-memory notification history.
-// Tracked notifications stay in `items` until dismissed/expired by the app or
-// cleared by the user; `toasts` only holds the notifications currently shown
-// as top-right toasts.
+// Desktop notification server and persistent notification history. Entries
+// are newest-first in `entries`; `items` holds active entries and `toasts`
+// holds oldest-first popup entries for the corner toast stack.
 Singleton {
     id: root
 
-    property var toasts: []
-
+    readonly property string statePath: Quickshell.env("HOME") + "/.local/state/isleap-shell/notifs.json"
     readonly property bool doNotDisturb: Config.notifications.doNotDisturb
     readonly property var tracked: server.trackedNotifications
-    readonly property var items: server.trackedNotifications.values
-    readonly property int count: items.length
     readonly property bool fullscreenActive: Hypr.focusedMonitor
         ? Hypr.hasFullscreenWindow(Hypr.focusedMonitor) : false
+
+    property var entries: []
+    property var items: []
+    property var toasts: []
+    property int count: 0
+
+    property bool loaded: false
+    property bool dirty: false
 
     NotificationServer {
         id: server
@@ -35,169 +40,201 @@ Singleton {
         inlineReplySupported: false
         keepOnReload: true
 
-        onNotification: notification => root.handleNotification(notification)
+        onNotification: notification => root.createEntry(notification, true)
     }
 
-    function shouldShowPopup(): bool {
-        return NotifRules.shouldShowPopup(root.doNotDisturb, Config.notifications.fullscreen, root.fullscreenActive);
+    Component {
+        id: entryComp
+        NotifEntry {}
     }
 
-    function expireDelayMs(notification): real {
-        return NotifRules.expireDelayMs({
-            appTimeoutMs: notification ? notification.expireTimeout : -1,
-            expire: Config.notifications.expire,
-            fullscreenActive: root.fullscreenActive,
-            timeoutMs: Config.notifications.timeoutMs,
-            fullscreenExpireTimeout: Config.notifications.fullscreenExpireTimeout
+    FileView {
+        id: storage
+        path: root.statePath
+        blockLoading: true
+        printErrors: false
+
+        onLoaded: {
+            root.restore(storage.text());
+        }
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound)
+                root.loaded = true;
+            else
+                root.loaded = true;
+        }
+    }
+
+    Timer {
+        id: saveTimer
+        interval: 1000
+        repeat: false
+        onTriggered: {
+            if (!root.loaded)
+                return;
+            storage.setText(NotifStorage.serializeEntries(root.entries));
+            root.dirty = false;
+        }
+    }
+
+    function makeEntry(props): var {
+        const entry = entryComp.createObject(root, props);
+        if (!entry)
+            return null;
+        entry.removalRequested.connect(function() {
+            root.removeEntry(entry);
+        });
+        entry.closedChanged.connect(function() {
+            root.sync();
+            root.scheduleSave();
+        });
+        return entry;
+    }
+
+    function createEntry(notification, live): var {
+        if (live && notification)
+            notification.tracked = true;
+        const entry = root.makeEntry({
+            notification: live ? notification : null,
+            popup: live && !root.doNotDisturb && Drawers.current !== "sidebar",
+            closed: false,
+            time: Date.now()
+        });
+        if (!entry)
+            return null;
+        root.entries = [entry, ...root.entries];
+        root.sync();
+        root.scheduleSave();
+        return entry;
+    }
+
+    function restoreEntry(data): var {
+        const actions = [];
+        const source = Array.isArray(data.actions) ? data.actions : [];
+        for (const item of source) {
+            if (!item)
+                continue;
+            actions.push({
+                identifier: String(item.identifier ?? ""),
+                text: String(item.text ?? ""),
+                invoke: function() {}
+            });
+        }
+        return root.makeEntry({
+            notification: null,
+            popup: false,
+            closed: false,
+            id: String(data.id ?? ""),
+            summary: String(data.summary ?? ""),
+            body: String(data.body ?? ""),
+            appIcon: String(data.appIcon ?? ""),
+            appName: String(data.appName ?? ""),
+            image: String(data.image ?? ""),
+            desktopEntry: String(data.desktopEntry ?? ""),
+            hints: ({}),
+            expireTimeout: Number(data.expireTimeout ?? 0) || 0,
+            urgency: Number(data.urgency ?? 1),
+            resident: !!data.resident,
+            hasActionIcons: !!data.hasActionIcons,
+            actions: actions,
+            time: Number(data.time) || Date.now()
         });
     }
 
-    function handleNotification(notification): void {
-        notification.tracked = true;
-        notification.closed.connect(function () {
-            root.removeToast(notification);
-        });
-        if (root.shouldShowPopup())
-            root.addToast(notification);
+    function restore(text): void {
+        if (root.loaded)
+            return;
+        root.loaded = true;
+        const restored = [];
+        for (const data of NotifStorage.parsePersisted(text)) {
+            const entry = root.restoreEntry(data);
+            if (entry)
+                restored.push(entry);
+        }
+        root.entries = [...root.entries, ...restored];
+        root.sync();
     }
 
-    function addToast(notification): void {
-        const next = root.toasts.filter(item => item !== notification);
-        next.push(notification);
-        while (next.length > 5)
-            next.shift();
-        root.toasts = next;
+    function sync(): void {
+        root.items = root.entries.filter(entry => entry && !entry.closed);
+        root.toasts = [...root.entries].reverse().filter(entry => entry && entry.popup && !entry.closed);
+        root.count = root.items.length;
     }
 
-    function removeToast(notification): void {
-        root.toasts = root.toasts.filter(item => item !== notification);
+    function scheduleSave(): void {
+        root.dirty = true;
+        if (root.loaded)
+            saveTimer.restart();
     }
 
-    function dismiss(notification): void {
-        if (notification)
-            notification.dismiss();
+    onLoadedChanged: {
+        if (root.loaded && root.dirty)
+            saveTimer.restart();
     }
 
-    function expire(notification): void {
-        if (notification)
-            notification.expire();
+    function removeEntry(entry): void {
+        if (!entry || root.entries.indexOf(entry) === -1)
+            return;
+        root.entries = root.entries.filter(item => item !== entry);
+        root.sync();
+        root.scheduleSave();
+    }
+
+    function removeToast(entry): void {
+        if (!entry || root.entries.indexOf(entry) === -1)
+            return;
+        entry.popup = false;
+        root.sync();
+    }
+
+    function dismiss(entry): void {
+        if (entry && typeof entry.dismiss === "function")
+            entry.dismiss();
+    }
+
+    function expire(entry): void {
+        if (entry && typeof entry.expire === "function")
+            entry.expire();
     }
 
     function clearAll(): void {
-        const current = [...server.trackedNotifications.values];
-        for (const notification of current)
-            notification.dismiss();
+        const current = root.entries.slice();
+        for (const entry of current) {
+            if (entry && typeof entry.close === "function")
+                entry.close();
+        }
     }
 
     function toggleDoNotDisturb(): void {
         Config.notifications.doNotDisturb = !Config.notifications.doNotDisturb;
     }
 
+    function timeoutSeconds(entry): real {
+        // The D-Bus Notify expire_timeout is in milliseconds (Quickshell
+        // exposes the raw value).
+        if (entry && entry.expireTimeout > 0)
+            return Math.max(1, entry.expireTimeout / 1000);
+        return Math.max(1, Config.notifications.timeoutMs / 1000);
+    }
+
     function urlForPath(path): string {
-        let value = String(path ?? "").trim();
-        if (!value)
-            return "";
-        if (value.startsWith("~/"))
-            value = String(Quickshell.env("HOME") || "") + value.slice(1);
-        if (value.startsWith("file://") || value.startsWith("image://")
-            || value.startsWith("qrc:") || value.startsWith("data:"))
-            return value;
-        if (value.startsWith("/"))
-            return "file://" + encodeURI(value);
-        return "";
+        return NotifSources.urlForPath(path);
     }
 
     function iconSource(icon): string {
-        const value = String(icon ?? "").trim();
-        if (!value)
-            return "";
-        const direct = root.urlForPath(value);
-        if (direct)
-            return direct;
-        return Quickshell.iconPath(value, true);
+        return NotifSources.iconSource(icon);
     }
 
     function desktopEntryFor(notification): var {
-        if (!notification)
-            return null;
-        const entries = DesktopEntries.applications.values;
-        const count = entries.length;
-        const desktopEntry = String(notification.desktopEntry ?? "").trim();
-        const appName = String(notification.appName ?? "").trim();
-        const candidates = [];
-        const addCandidate = value => {
-            const candidate = String(value ?? "").trim();
-            if (!candidate || candidates.includes(candidate))
-                return;
-            candidates.push(candidate);
-            if (candidate.toLowerCase().endsWith(".desktop"))
-                candidates.push(candidate.slice(0, -8));
-        };
-        addCandidate(desktopEntry);
-        addCandidate(appName);
-        if (appName) {
-            const lower = appName.toLowerCase();
-            addCandidate(lower);
-            addCandidate(lower.replace(/\s+/g, "-"));
-            addCandidate(lower.replace(/\s+/g, ""));
-        }
-        for (const candidate of candidates) {
-            const entry = DesktopEntries.heuristicLookup(candidate) || DesktopEntries.byId(candidate);
-            if (entry)
-                return entry;
-        }
-        if (count === 0)
-            return null;
-        const needle = appName.toLowerCase();
-        if (!needle)
-            return null;
-        for (const entry of entries) {
-            if (String(entry?.name ?? "").toLowerCase() === needle
-                || String(entry?.startupClass ?? "").toLowerCase() === needle)
-                return entry;
-        }
-        return null;
+        return NotifSources.desktopEntryFor(notification);
     }
 
     function appIconSource(notification): string {
-        if (!notification)
-            return "";
-        const direct = root.iconSource(notification.appIcon);
-        if (direct)
-            return direct;
-        const entry = root.desktopEntryFor(notification);
-        if (!entry)
-            return "";
-        return root.iconSource(entry.icon);
+        return NotifSources.appIconSource(notification);
     }
 
     function imageSource(notification): string {
-        if (!notification)
-            return "";
-        let raw = String(notification.image ?? "").trim();
-        if (!raw) {
-            const hints = notification.hints || {};
-            raw = String(hints["image-path"] ?? hints["image_path"] ?? "").trim();
-        }
-        if (!raw)
-            return "";
-        if (raw.startsWith("image://icon/")) {
-            let rest = raw.slice("image://icon/".length);
-            const query = rest.indexOf("?");
-            if (query !== -1)
-                rest = rest.slice(0, query);
-            if (rest.startsWith("~/"))
-                rest = String(Quickshell.env("HOME") || "") + rest.slice(1);
-            // Quickshell encodes a plain image-path file path as
-            // image://icon//abs/path, which the icon provider cannot load.
-            if (rest.startsWith("/"))
-                return "file://" + encodeURI(rest);
-            return raw;
-        }
-        const direct = root.urlForPath(raw);
-        if (direct)
-            return direct;
-        return Quickshell.iconPath(raw, true);
+        return NotifSources.imageSource(notification);
     }
 
     IpcHandler {
@@ -208,7 +245,7 @@ Singleton {
         }
 
         function list(): string {
-            return root.items.map(notification => notification.summary || "").join("\n");
+            return root.items.map(entry => entry.summary || "").join("\n");
         }
 
         function clear(): void {

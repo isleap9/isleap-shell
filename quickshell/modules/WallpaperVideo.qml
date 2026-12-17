@@ -5,6 +5,7 @@ import QtMultimedia
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.services
 
 // Animated/video wallpaper background: a layer-shell background window per
 // screen shown only when the configured wallpaper is a video or GIF. Static
@@ -37,14 +38,32 @@ PanelWindow {
     readonly property bool animated: root.isVideo || root.isGif
     readonly property string sourceUrl: root.wallpaper.length > 0 ? "file://" + encodeURI(root.wallpaper) : ""
 
+    function syncPlayback(): void {
+        if (!root.isVideo)
+            return;
+        if (WallpaperPlayback.playing)
+            video.play();
+        else
+            video.pause();
+    }
+
     Video {
+        id: video
         anchors.fill: parent
         visible: root.isVideo
         source: root.isVideo ? root.sourceUrl : ""
         loops: MediaPlayer.Infinite
         muted: true
-        autoPlay: true
+        autoPlay: WallpaperPlayback.playing
         fillMode: VideoOutput.PreserveAspectCrop
+
+        Component.onCompleted: root.syncPlayback()
+        Connections {
+            target: WallpaperPlayback
+            function onPlayingChanged() {
+                root.syncPlayback();
+            }
+        }
     }
 
     AnimatedImage {
@@ -53,6 +72,6 @@ PanelWindow {
         source: root.isGif ? root.sourceUrl : ""
         fillMode: Image.PreserveAspectCrop
         cache: false
-        playing: root.isGif
+        playing: root.isGif && WallpaperPlayback.playing
     }
 }
