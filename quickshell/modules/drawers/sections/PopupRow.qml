@@ -23,10 +23,8 @@ Item {
     opacity: root.interactive ? 1 : 0.5
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: Appearance.anim.hover
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultEffects
         }
     }
 
@@ -36,11 +34,7 @@ Item {
         color: root.selected ? Colors.primary_container : Colors.surface_container_high
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 
@@ -58,11 +52,7 @@ Item {
             color: root.selected ? Colors.primary : Colors.surface_container_highest
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
 
             MaterialIcon {
@@ -72,11 +62,7 @@ Item {
                 color: root.selected ? Colors.on_primary : Colors.on_surface_variant
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
-                    }
+                    CAnim {}
                 }
             }
         }

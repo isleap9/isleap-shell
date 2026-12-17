@@ -4,6 +4,7 @@ import qs.components
 import qs.config
 import qs.services
 import "../common"
+import "../../../frame/bar/workspaces"
 import "../common/Units.js" as Units
 
 // CPU/GPU hero card matching the reference: 4px usage ring around the icon,
@@ -113,7 +114,7 @@ StyledRect {
         }
     }
 
-    M3Shape {
+    MorphShape {
         id: usageShapeItem
 
         anchors.right: parent.right
@@ -124,11 +125,7 @@ StyledRect {
         shape: root.usageShape
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.slowEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.slowEffectsCurve
-            }
+            CAnim {}
         }
 
         DText {

@@ -24,10 +24,8 @@ StyledRect {
     onTargetMaxChanged: slideRestart.restart()
 
     Behavior on smoothMax {
-        NumberAnimation {
-            duration: Appearance.anim.defaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 

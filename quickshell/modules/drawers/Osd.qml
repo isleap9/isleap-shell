@@ -118,11 +118,7 @@ Item {
             }
 
             Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
         }
     }
@@ -187,6 +183,7 @@ Item {
         id: contentClip
 
         visible: root.shown && root.areaWidth > 0.01 && root.areaHeight > 0.01
+        opacity: Math.min(1, Math.max(0, root.progress))
         x: root.areaX
         y: root.areaY
         width: root.areaWidth
@@ -230,11 +227,7 @@ Item {
                     color: Colors.on_surface
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.hover
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
+                        CAnim {}
                     }
                 }
             }
@@ -286,10 +279,8 @@ Item {
                         color: Colors.primary
 
                         Behavior on width {
-                            NumberAnimation {
-                                duration: Appearance.anim.standard
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Appearance.anim.standardCurve
+                            Anim {
+                                type: Anim.DefaultSpatial
                             }
                         }
                     }

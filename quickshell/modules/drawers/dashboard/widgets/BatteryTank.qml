@@ -27,10 +27,8 @@ StyledRect {
     clip: true
 
     Behavior on animPerc {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -124,17 +122,13 @@ StyledRect {
                 scale: root.charging ? 1 : 0
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: Appearance.anim.defaultEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+                    Anim {
+                        type: Anim.DefaultEffects
                     }
                 }
                 Behavior on scale {
-                    NumberAnimation {
-                        duration: Appearance.anim.fastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.fastSpatialCurve
+                    Anim {
+                        type: Anim.FastSpatial
                     }
                 }
             }

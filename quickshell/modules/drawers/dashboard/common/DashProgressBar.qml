@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.components
 
 // Thin Material progress bar matching the reference: foreground fill from the
 // left, 4px gap, secondaryContainer remaining track and a small end dot.
@@ -18,14 +19,19 @@ Item {
     implicitWidth: 200
     implicitHeight: 8
 
+    Behavior on fgColour {
+        CAnim {}
+    }
+    Behavior on bgColour {
+        CAnim {}
+    }
+
     onClampedValueChanged: root.displayedValue = root.clampedValue
     Component.onCompleted: root.displayedValue = root.clampedValue
 
     Behavior on displayedValue {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -40,7 +46,7 @@ Item {
         antialiasing: true
 
         Behavior on color {
-            ColorAnimation { duration: 200 }
+            CAnim {}
         }
     }
 
@@ -53,6 +59,10 @@ Item {
         radius: height / 2
         color: root.bgColour
         antialiasing: true
+
+        Behavior on color {
+            CAnim {}
+        }
     }
 
     Rectangle {

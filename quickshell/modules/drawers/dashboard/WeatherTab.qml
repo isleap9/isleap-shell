@@ -79,8 +79,15 @@ Item {
         id: layout
 
         anchors.fill: parent
-        visible: root.hasData
+        opacity: root.hasData ? 1 : 0
+        visible: opacity > 0.001
         spacing: 12
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
 
         RowLayout {
             Layout.leftMargin: 16
@@ -268,8 +275,15 @@ Item {
 
         anchors.centerIn: parent
         width: Math.min(420, parent.width)
-        visible: !root.hasData
+        opacity: root.hasData ? 0 : 1
+        visible: opacity > 0.001
         spacing: 12
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
 
         DIcon {
             Layout.alignment: Qt.AlignHCenter

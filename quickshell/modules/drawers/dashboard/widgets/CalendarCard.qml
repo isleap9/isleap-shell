@@ -93,21 +93,17 @@ StyledRect {
         id: monthAnim
 
         ParallelAnimation {
-            NumberAnimation {
+            Anim {
                 target: root
                 property: "animTranslate"
                 to: 28 * root.animDirection
-                duration: 150
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.fastEffectsCurve
+                type: Anim.FastEffects
             }
-            NumberAnimation {
+            Anim {
                 target: root
                 property: "animOpacity"
                 to: 0
-                duration: 150
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.fastEffectsCurve
+                type: Anim.FastEffects
             }
         }
         ScriptAction {
@@ -118,21 +114,17 @@ StyledRect {
             }
         }
         ParallelAnimation {
-            NumberAnimation {
+            Anim {
                 target: root
                 property: "animTranslate"
                 to: 0
-                duration: 250
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+                type: Anim.DefaultSpatial
             }
-            NumberAnimation {
+            Anim {
                 target: root
                 property: "animOpacity"
                 to: 1
-                duration: 250
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+                type: Anim.DefaultEffects
             }
         }
     }

@@ -36,17 +36,13 @@ Item {
     implicitHeight: root.tabCount > 0 ? 6 + tabsItem.implicitHeight + 16 + view.implicitHeight + 16 : 140
 
     Behavior on implicitWidth {
-        NumberAnimation {
-            duration: Appearance.anim.defaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
     Behavior on implicitHeight {
-        NumberAnimation {
-            duration: Appearance.anim.defaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -198,10 +194,8 @@ Item {
             }
 
             Behavior on contentX {
-                NumberAnimation {
-                    duration: Appearance.anim.defaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+                Anim {
+                    type: Anim.DefaultSpatial
                 }
             }
 

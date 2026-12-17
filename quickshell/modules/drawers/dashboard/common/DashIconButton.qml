@@ -82,19 +82,13 @@ Rectangle {
     antialiasing: true
 
     Behavior on radius {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultEffects
         }
     }
 
     Behavior on color {
-        ColorAnimation {
-            duration: 300
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: [0.34, 0.88, 0.34, 1, 1, 1]
-        }
+        CAnim {}
     }
 
     onCheckedChanged: root.internalChecked = root.checked
@@ -113,18 +107,12 @@ Rectangle {
         color: root.onColour
 
         Behavior on fill {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
         Behavior on color {
-            ColorAnimation {
-                duration: 200
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 

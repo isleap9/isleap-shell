@@ -46,10 +46,8 @@ ColumnLayout {
             opacity: list.count > 0 ? 1 : 0.45
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.anim.hover
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
+                Anim {
+                    type: Anim.DefaultEffects
                 }
             }
 
@@ -94,6 +92,45 @@ ColumnLayout {
             interactive: contentHeight > height
             model: Notifs.items
 
+            add: Transition {
+                Anim {
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    type: Anim.DefaultEffects
+                }
+            }
+            remove: Transition {
+                Anim {
+                    property: "opacity"
+                    from: 1
+                    to: 0
+                    type: Anim.DefaultEffects
+                }
+            }
+            move: Transition {
+                Anim {
+                    property: "y"
+                    type: Anim.DefaultSpatial
+                }
+                Anim {
+                    property: "opacity"
+                    to: 1
+                    type: Anim.DefaultEffects
+                }
+            }
+            displaced: Transition {
+                Anim {
+                    property: "y"
+                    type: Anim.DefaultSpatial
+                }
+                Anim {
+                    property: "opacity"
+                    to: 1
+                    type: Anim.DefaultEffects
+                }
+            }
+
             delegate: ControlCenterNotification {
                 required property var modelData
 
@@ -104,7 +141,14 @@ ColumnLayout {
 
         Item {
             anchors.centerIn: parent
-            visible: list.count === 0
+            opacity: list.count === 0 ? 1 : 0
+            visible: opacity > 0.001
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
 
             Column {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -127,14 +171,13 @@ ColumnLayout {
             }
         }
 
-        Rectangle {
-            visible: list.contentHeight > list.height && list.height > 0
-            x: parent.width - width - 1
-            y: list.y + list.visibleArea.yPosition * list.height
-            width: 4
-            height: Math.max(24, list.visibleArea.heightRatio * list.height)
-            radius: 2
-            color: Colors.outline_variant
+        ScrollBar {
+            flickable: list
+            anchors.right: parent.right
+            y: list.y
+            width: 14
+            height: list.height
+            z: 10
         }
     }
 }

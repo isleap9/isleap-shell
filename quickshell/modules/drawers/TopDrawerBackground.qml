@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.config
 import qs.services
+import qs.components
 
 // Surface-colored background for a top-edge partial drawer. The bottom corners
 // are rounded; the top runs into the top frame so there is no seam.
@@ -52,11 +53,7 @@ Shape {
         PathLine { x: path.left; y: path.top }
 
         Behavior on fillColor {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 }

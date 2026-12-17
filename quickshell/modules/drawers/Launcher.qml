@@ -143,8 +143,52 @@ Item {
     ListView {
         id: list
 
-        visible: !root.wallpaperMode
+        visible: opacity > 0.001
+        opacity: root.wallpaperMode ? 0 : 1
         y: 0
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        add: Transition {
+            Anim {
+                property: "opacity"
+                from: 0
+                to: 1
+                type: Anim.DefaultEffects
+            }
+        }
+        remove: Transition {
+            Anim {
+                property: "opacity"
+                from: 1
+                to: 0
+                type: Anim.DefaultEffects
+            }
+        }
+        move: Transition {
+            Anim {
+                property: "y"
+            }
+            Anim {
+                property: "opacity"
+                to: 1
+                type: Anim.DefaultEffects
+            }
+        }
+        displaced: Transition {
+            Anim {
+                property: "y"
+            }
+            Anim {
+                property: "opacity"
+                to: 1
+                type: Anim.DefaultEffects
+            }
+        }
         width: root.width
         height: root.listHeight
         clip: true
@@ -170,10 +214,8 @@ Item {
                 opacity: row.selected ? 1 : 0
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
+                    Anim {
+                        type: Anim.DefaultEffects
                     }
                 }
             }
@@ -230,6 +272,10 @@ Item {
                     font.pixelSize: 16
                     font.weight: Font.Medium
                     elide: Text.ElideRight
+
+                    Behavior on color {
+                        CAnim {}
+                    }
                 }
 
                 Text {
@@ -242,6 +288,10 @@ Item {
                     font.family: Appearance.fonts.ui
                     font.pixelSize: 13
                     elide: Text.ElideRight
+
+                    Behavior on color {
+                        CAnim {}
+                    }
                 }
             }
 
@@ -254,6 +304,12 @@ Item {
                 radius: 14
                 color: Colors.surface_container
                 opacity: row.selected ? 1 : 0
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
 
                 Row {
                     id: enterRow
@@ -298,27 +354,37 @@ Item {
     WallpaperGrid {
         id: wallpaperGrid
 
-        visible: root.wallpaperMode
+        visible: opacity > 0.001
+        opacity: root.wallpaperMode ? 1 : 0
         active: root.active && root.wallpaperMode
         y: 0
         width: root.width
         height: root.contentHeight
         query: root.wallpaperQuery
         onActivated: Drawers.close()
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
     }
 
-    Rectangle {
-        visible: root.overflow && !root.wallpaperMode
-        x: root.width - 6
-        y: list.y + list.visibleArea.yPosition * list.height
-        width: 4
-        height: Math.max(24, list.visibleArea.heightRatio * list.height)
-        radius: 2
-        color: Colors.outline_variant
+    ScrollBar {
+        flickable: list
+        x: root.width - 14
+        y: list.y
+        width: 14
+        height: list.height
+        visible: root.overflow && !root.wallpaperMode && list.contentHeight > list.height
+        wheelStep: root.rowHeight * 3
+        z: 20
     }
 
     Text {
-        visible: !root.wallpaperMode && root.results.length === 0
+        visible: opacity > 0.001
+        opacity: !root.wallpaperMode && root.results.length === 0 ? 1 : 0
+        scale: opacity > 0.5 ? 1 : 0.9
         x: 68
         anchors.verticalCenter: parent.top
         anchors.verticalCenterOffset: root.rowHeight / 2
@@ -330,6 +396,17 @@ Item {
         color: Colors.on_surface_variant
         font.family: Appearance.fonts.ui
         font.pixelSize: Appearance.fonts.body
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+        Behavior on scale {
+            Anim {
+                type: Anim.DefaultSpatial
+            }
+        }
     }
 
     // ---- Filter chips ------------------------------------------------------
@@ -377,13 +454,20 @@ Item {
         Text {
             x: 56
             anchors.verticalCenter: parent.verticalCenter
-            visible: search.text.length === 0
+            visible: opacity > 0.001
+            opacity: search.text.length === 0 ? 1 : 0
             text: root.wallpaperMode
                 ? "Search wallpapers…"
                 : "Search apps, actions, = calculator, :w wallpapers..."
             color: Colors.on_surface_variant
             font.family: Appearance.fonts.ui
             font.pixelSize: 16
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
         }
 
         TextInput {

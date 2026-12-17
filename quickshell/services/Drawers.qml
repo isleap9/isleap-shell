@@ -8,7 +8,7 @@ import qs.config
 
 // Shared drawer state + animated progress values. Only one drawer is open at
 // a time; DrawerHost and Frame read the same progress values so the cutout,
-// flares and input mask stay in sync during the emphasized animation.
+// flares and input mask stay in sync during the default spatial animation.
 Singleton {
     id: root
 
@@ -37,37 +37,37 @@ Singleton {
 
     Behavior on launcherProgress {
         NumberAnimation {
-            duration: Appearance.anim.emphasized
+            duration: Appearance.anim.defaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
         }
     }
     Behavior on dashboardProgress {
         NumberAnimation {
-            duration: Appearance.anim.emphasized
+            duration: Appearance.anim.defaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
         }
     }
     Behavior on controlCenterProgress {
         NumberAnimation {
-            duration: Appearance.anim.emphasized
+            duration: Appearance.anim.defaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
         }
     }
     Behavior on powerProgress {
         NumberAnimation {
-            duration: Appearance.anim.emphasized
+            duration: Appearance.anim.defaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
         }
     }
     Behavior on sectionProgress {
         NumberAnimation {
-            duration: Appearance.anim.emphasized
+            duration: Appearance.anim.defaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
         }
     }
 

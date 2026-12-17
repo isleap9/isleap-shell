@@ -88,10 +88,8 @@ ColumnLayout {
                     color: Battery.percent <= 15 && !Battery.charging ? Colors.error : Colors.primary
 
                     Behavior on width {
-                        NumberAnimation {
-                            duration: Appearance.anim.standard
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
+                        Anim {
+                            type: Anim.DefaultSpatial
                         }
                     }
                 }

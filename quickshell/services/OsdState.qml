@@ -43,9 +43,9 @@ Singleton {
 
     Behavior on progress {
         NumberAnimation {
-            duration: Appearance.anim.emphasized
+            duration: Appearance.anim.defaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
         }
     }
 

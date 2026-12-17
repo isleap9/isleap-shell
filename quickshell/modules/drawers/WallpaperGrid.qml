@@ -178,6 +178,19 @@ Item {
 
             width: root.cardWidth
             height: root.itemHeight
+            scale: cell.selected ? 1 : (mouse.containsMouse ? 0.985 : 0.97)
+            opacity: cell.selected || mouse.containsMouse ? 1 : 0.94
+
+            Behavior on scale {
+                Anim {
+                    type: Anim.DefaultSpatial
+                }
+            }
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
 
             StyledRect {
                 id: card
@@ -191,10 +204,8 @@ Item {
                 clip: true
 
                 Behavior on border.width {
-                    NumberAnimation {
-                        duration: Appearance.anim.hover
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
+                    Anim {
+                        type: Anim.DefaultEffects
                     }
                 }
 
@@ -250,10 +261,8 @@ Item {
                     opacity: cell.showPalette ? 1 : 0
 
                     Behavior on opacity {
-                        NumberAnimation {
-                            duration: Appearance.anim.hover
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
+                        Anim {
+                            type: Anim.DefaultEffects
                         }
                     }
 
@@ -272,7 +281,9 @@ Item {
                 }
 
                 StyledRect {
-                    visible: cell.selected
+                    visible: opacity > 0.001
+                    opacity: cell.selected ? 1 : 0
+                    scale: cell.selected ? 1 : 0.7
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.topMargin: 8
@@ -281,6 +292,17 @@ Item {
                     height: 26
                     radius: 13
                     color: Colors.primary
+
+                    Behavior on opacity {
+                        Anim {
+                            type: Anim.DefaultEffects
+                        }
+                    }
+                    Behavior on scale {
+                        Anim {
+                            type: Anim.FastSpatial
+                        }
+                    }
 
                     MaterialIcon {
                         anchors.centerIn: parent

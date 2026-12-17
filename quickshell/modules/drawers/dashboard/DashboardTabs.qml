@@ -94,18 +94,12 @@ Item {
                             color: tabColumn.current ? Colors.primary : Colors.on_surface_variant
 
                             Behavior on fill {
-                                NumberAnimation {
-                                    duration: Appearance.anim.defaultEffects
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+                                Anim {
+                                    type: Anim.DefaultEffects
                                 }
                             }
                             Behavior on color {
-                                ColorAnimation {
-                                    duration: Appearance.anim.slowEffects
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Appearance.anim.slowEffectsCurve
-                                }
+                                CAnim {}
                             }
                         }
 
@@ -119,11 +113,7 @@ Item {
                             color: tabColumn.current ? Colors.primary : Colors.on_surface_variant
 
                             Behavior on color {
-                                ColorAnimation {
-                                    duration: Appearance.anim.slowEffects
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Appearance.anim.slowEffectsCurve
-                                }
+                                CAnim {}
                             }
                         }
 
@@ -153,17 +143,13 @@ Item {
         x: root.columnWidth * root.currentIndex + (root.columnWidth - width) / 2
 
         Behavior on x {
-            NumberAnimation {
-                duration: Appearance.anim.defaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
         Behavior on width {
-            NumberAnimation {
-                duration: Appearance.anim.defaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
     }

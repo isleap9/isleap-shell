@@ -47,18 +47,14 @@ Item {
     property real openProgress: toastCount > 0 ? 1 : 0
 
     Behavior on drawerHeight {
-        NumberAnimation {
-            duration: Appearance.anim.emphasized
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
     Behavior on openProgress {
-        NumberAnimation {
-            duration: Appearance.anim.emphasized
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -189,6 +185,7 @@ Item {
         id: contentClip
 
         visible: root.drawerHeight > 0.01 && root.drawerWidth > 0.01
+        opacity: Math.min(1, Math.max(0, root.openProgress))
         x: root.drawerX
         y: root.drawerY
         width: root.drawerWidth
@@ -228,20 +225,16 @@ Item {
             }
 
             move: Transition {
-                NumberAnimation {
+                Anim {
                     property: "y"
-                    duration: Appearance.anim.emphasized
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.emphasizedCurve
+                    type: Anim.DefaultSpatial
                 }
             }
 
             displaced: Transition {
-                NumberAnimation {
+                Anim {
                     property: "y"
-                    duration: Appearance.anim.emphasized
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.emphasizedCurve
+                    type: Anim.DefaultSpatial
                 }
             }
         }

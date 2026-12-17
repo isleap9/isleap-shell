@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -20,10 +21,8 @@ Item {
     property int exitSign: 1
     property real remainingMs: Math.max(1000, Notifs.timeoutSeconds(root.notification) * 1000)
 
-    // Collapsing the delegate height immediately lets the panel background
-    // animate closed while the card is still sliding out.
     implicitWidth: width
-    implicitHeight: root.removing ? 0 : content.implicitHeight
+    implicitHeight: content.implicitHeight
     height: implicitHeight
 
     readonly property real slideDistance: Math.max(1, root.width + 14)
@@ -34,6 +33,33 @@ Item {
         height: implicitHeight
         notification: root.notification
         onCloseRequested: dismiss => root.requestClose(dismiss)
+    }
+
+    Anim {
+        id: enterAnim
+        target: root
+        property: "x"
+        to: 0
+        type: Anim.DefaultSpatial
+        easing.bezierCurve: Appearance.anim.emphasizedDecelCurve
+    }
+
+    Anim {
+        id: snapBackAnim
+        target: root
+        property: "x"
+        to: 0
+        type: Anim.DefaultSpatial
+        easing.bezierCurve: Appearance.anim.emphasizedDecelCurve
+    }
+
+    Anim {
+        id: exitAnim
+        target: root
+        property: "x"
+        to: root.exitSign * root.slideDistance * 1.4
+        type: Anim.Emphasized
+        onFinished: root.finishClose()
     }
 
     HoverHandler {
@@ -73,37 +99,6 @@ Item {
             if (Math.abs(translation.y) > 20)
                 content.expanded = translation.y > 0;
         }
-    }
-
-    NumberAnimation {
-        id: enterAnim
-        target: root
-        property: "x"
-        to: 0
-        duration: Appearance.anim.emphasized
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Appearance.anim.emphasizedCurve
-    }
-
-    NumberAnimation {
-        id: snapBackAnim
-        target: root
-        property: "x"
-        to: 0
-        duration: Appearance.anim.emphasized
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Appearance.anim.emphasizedCurve
-    }
-
-    NumberAnimation {
-        id: exitAnim
-        target: root
-        property: "x"
-        to: root.exitSign * root.slideDistance * 1.4
-        duration: Appearance.anim.emphasized
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Appearance.anim.emphasizedCurve
-        onFinished: root.finishClose()
     }
 
     Timer {

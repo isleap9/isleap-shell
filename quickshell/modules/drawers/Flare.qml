@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.config
 import qs.services
+import qs.components
 
 // Concave fillet joining a partial drawer to the frame.
 // The item is a square of side `radius`; the filled part is everything outside
@@ -67,11 +68,7 @@ Item {
             }
 
             Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
         }
     }

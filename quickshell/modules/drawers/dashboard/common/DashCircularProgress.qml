@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -43,11 +44,16 @@ Item {
     Component.onCompleted: root.displayedValue = root.clampedValue
 
     Behavior on displayedValue {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
+    }
+
+    Behavior on fgColour {
+        CAnim {}
+    }
+    Behavior on bgColour {
+        CAnim {}
     }
 
     onDisplayedValueChanged: canvas.requestPaint()

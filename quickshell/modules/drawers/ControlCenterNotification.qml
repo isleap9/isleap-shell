@@ -66,11 +66,7 @@ StyledRect {
                         color: closeMouse.containsMouse ? Colors.surface_container_highest : Colors.surface_container_high
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: Appearance.anim.hover
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Appearance.anim.standardCurve
-                            }
+                            CAnim {}
                         }
                     }
 

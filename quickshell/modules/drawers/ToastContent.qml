@@ -73,10 +73,8 @@ StyledRect {
     antialiasing: true
 
     Behavior on implicitHeight {
-        NumberAnimation {
-            duration: Appearance.anim.emphasized
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -126,10 +124,8 @@ StyledRect {
             visible: opacity > 0.001
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
+                Anim {
+                    type: Anim.DefaultEffects
                 }
             }
 
@@ -175,10 +171,8 @@ StyledRect {
             spacing: Appearance.spacing.sm
 
             Behavior on y {
-                NumberAnimation {
-                    duration: Appearance.anim.emphasized
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.emphasizedCurve
+                Anim {
+                    type: Anim.DefaultSpatial
                 }
             }
 
@@ -236,10 +230,8 @@ StyledRect {
             opacity: root.expanded ? 0 : 1
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
+                Anim {
+                    type: Anim.DefaultEffects
                 }
             }
         }
@@ -260,10 +252,8 @@ StyledRect {
             opacity: root.expanded ? 1 : 0
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
+                Anim {
+                    type: Anim.DefaultEffects
                 }
             }
         }
@@ -296,10 +286,8 @@ StyledRect {
                 rotation: root.expanded ? 180 : 0
 
                 Behavior on rotation {
-                    NumberAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
+                    Anim {
+                        type: Anim.DefaultSpatial
                     }
                 }
             }

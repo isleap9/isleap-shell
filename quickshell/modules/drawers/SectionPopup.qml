@@ -138,10 +138,8 @@ Item {
     }
 
     Behavior on fullHeight {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -211,11 +209,7 @@ Item {
             PathSvg { path: root.backgroundPath }
 
             Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
         }
     }
@@ -238,6 +232,7 @@ Item {
         id: contentClip
 
         visible: root.shown && root.areaWidth > 0.01 && root.areaHeight > 0.01
+        opacity: Math.min(1, Math.max(0, root.progress))
         x: root.areaX
         y: root.areaY
         width: root.areaWidth
@@ -269,12 +264,12 @@ Item {
                     onCloseRequested: Drawers.close()
                 }
 
-                Loader {
+                AnimLoader {
                     id: sectionLoader
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: item ? item.implicitHeight : 0
-                    sourceComponent: {
+                    sourceComp: {
                         switch (root.section) {
                         case "network":
                             return networkComp;

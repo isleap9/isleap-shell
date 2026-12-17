@@ -26,11 +26,7 @@ Item {
     implicitHeight: 132
 
     Behavior on fallbackColor {
-        ColorAnimation {
-            duration: 300
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: [0.34, 0.88, 0.34, 1, 1, 1]
-        }
+        CAnim {}
     }
 
     NumberAnimation on rotationAngle {
@@ -91,10 +87,17 @@ Item {
 
     MultiEffect {
         anchors.fill: parent
-        visible: root.hasArt
+        opacity: root.hasArt ? 1 : 0
+        visible: opacity > 0.001
         source: image
         maskEnabled: true
         maskSource: maskLayer
         autoPaddingEnabled: false
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
     }
 }

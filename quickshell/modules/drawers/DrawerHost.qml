@@ -62,18 +62,14 @@ Item {
     readonly property real launcherTop: cutoutBottom - launcherAreaHeight
 
     Behavior on launcherFullWidth {
-        NumberAnimation {
-            duration: Appearance.anim.emphasized
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
     Behavior on launcherFullHeight {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -87,10 +83,8 @@ Item {
     readonly property real powerTop: cutoutBottom - powerAreaHeight
 
     Behavior on powerFullHeight {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -159,6 +153,7 @@ Item {
     Item {
         id: launcherClip
         visible: root.launcherProgress > 0.0001
+        opacity: Math.min(1, Math.max(0, root.launcherProgress))
         x: root.launcherX
         y: root.launcherTop
         width: root.launcherWidth
@@ -205,6 +200,7 @@ Item {
     Item {
         id: powerClip
         visible: root.powerProgress > 0.0001
+        opacity: Math.min(1, Math.max(0, root.powerProgress))
         x: root.powerX
         y: root.powerTop
         width: root.powerWidth
@@ -251,6 +247,7 @@ Item {
     Item {
         id: dashboardClip
         visible: root.dashboardProgress > 0.0001
+        opacity: Math.min(1, Math.max(0, root.dashboardProgress))
         x: root.dashboardX
         y: root.dashboardTop
         width: root.dashboardWidth
@@ -307,6 +304,7 @@ Item {
     Item {
         id: controlCenterClip
         visible: root.controlCenterProgress > 0.0001
+        opacity: Math.min(1, Math.max(0, root.controlCenterProgress))
         x: root.controlCenterLeft + root.contentPadding
         y: root.cutoutY + root.contentPadding
         width: Math.max(0, root.controlCenterAreaWidth - root.contentPadding * 2)

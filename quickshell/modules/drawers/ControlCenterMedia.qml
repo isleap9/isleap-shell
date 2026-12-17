@@ -150,10 +150,8 @@ StyledRect {
                     color: Colors.primary
 
                     Behavior on width {
-                        NumberAnimation {
-                            duration: Appearance.anim.standard
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
+                        Anim {
+                            type: Anim.StandardLarge
                         }
                     }
                 }

@@ -45,6 +45,12 @@ Item {
                 visible: opacity > 0
                 spacing: 8
 
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+
                 M3Shape {
                     Layout.alignment: Qt.AlignHCenter
                     implicitSize: 48 * 2 + 56
@@ -80,6 +86,12 @@ Item {
                 opacity: Player.available ? 1 : 0
                 visible: opacity > 0
                 spacing: 28
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
 
                 MediaDetails {
                     Layout.fillWidth: true

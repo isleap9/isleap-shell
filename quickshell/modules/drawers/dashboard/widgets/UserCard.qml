@@ -80,7 +80,7 @@ StyledRect {
                 layer.enabled: true
             }
 
-            Rectangle {
+            StyledRect {
                 anchors.fill: parent
                 radius: height / 2
                 color: Colors.surface_container_highest
@@ -101,11 +101,18 @@ StyledRect {
 
             MultiEffect {
                 anchors.fill: parent
-                visible: root.avatarReady
+                opacity: root.avatarReady ? 1 : 0
+                visible: opacity > 0.001
                 source: avatarImage
                 maskEnabled: true
                 maskSource: avatarMask
                 autoPaddingEnabled: false
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
             }
 
             DIcon {
@@ -118,17 +125,15 @@ StyledRect {
                 color: Colors.on_surface_variant
             }
 
-            Rectangle {
+            StyledRect {
                 anchors.fill: parent
                 radius: height / 2
                 color: Qt.rgba(Colors.scrim.r, Colors.scrim.g, Colors.scrim.b, root.avatarReady ? 0.4 : 0)
                 opacity: pfpMouse.containsMouse ? 1 : 0
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: Appearance.anim.defaultEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+                    Anim {
+                        type: Anim.DefaultEffects
                     }
                 }
 
@@ -140,10 +145,8 @@ StyledRect {
                     scale: pfpMouse.pressed ? 0.9 : (pfpMouse.containsMouse ? 1 : 0.7)
 
                     Behavior on scale {
-                        NumberAnimation {
-                            duration: Appearance.anim.fastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.fastSpatialCurve
+                        Anim {
+                            type: Anim.FastSpatial
                         }
                     }
 
@@ -197,7 +200,7 @@ StyledRect {
             width: content.width - x - 28
         }
 
-        Rectangle {
+        StyledRect {
             id: wmContainer
 
             anchors.left: bubble2.left
@@ -244,7 +247,7 @@ StyledRect {
             implicitWidth: 10
             implicitHeight: 10
 
-            Rectangle {
+            StyledRect {
                 anchors.fill: parent
                 radius: 5
                 color: Colors.secondary_container
@@ -260,7 +263,7 @@ StyledRect {
             implicitWidth: 15
             implicitHeight: 15
 
-            Rectangle {
+            StyledRect {
                 anchors.fill: parent
                 radius: 7.5
                 color: Colors.secondary_container

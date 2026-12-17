@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.components
 
 // Thin media seek slider matching the reference: rounded remaining track
 // (secondaryContainer), primary filled part (wavy while playing), 4px tall
@@ -51,15 +52,21 @@ Item {
         root.animatedValue = root.clamp(root.value);
     }
 
+    Behavior on fgColour {
+        CAnim {}
+    }
+    Behavior on bgColour {
+        CAnim {}
+    }
+
     onValueChanged: root.syncValue()
     Component.onCompleted: root.syncValue()
 
     Behavior on animatedValue {
         enabled: !root.dragging
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 
@@ -129,7 +136,7 @@ Item {
         antialiasing: true
 
         Behavior on color {
-            ColorAnimation { duration: 200 }
+            CAnim {}
         }
     }
 
@@ -146,6 +153,10 @@ Item {
         color: root.bgColour
         opacity: root.remainingOpacity
         antialiasing: true
+
+        Behavior on color {
+            CAnim {}
+        }
     }
 
     // End dot.
@@ -170,11 +181,12 @@ Item {
         color: root.fgColour
         antialiasing: true
 
+        Behavior on color {
+            CAnim {}
+        }
         Behavior on height {
-            NumberAnimation {
-                duration: 250
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.FastSpatial
             }
         }
     }

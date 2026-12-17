@@ -118,17 +118,11 @@ Item {
                     scale: mouse.pressed ? 0.95 : 1.0
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.standard
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
+                        CAnim {}
                     }
                     Behavior on scale {
-                        NumberAnimation {
-                            duration: Appearance.anim.hover
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
+                        Anim {
+                            type: Anim.FastSpatial
                         }
                     }
                 }
@@ -144,11 +138,7 @@ Item {
                         color: actionButton.confirming ? Colors.on_error_container : Colors.on_surface
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: Appearance.anim.hover
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Appearance.anim.standardCurve
-                            }
+                            CAnim {}
                         }
                     }
 
@@ -161,11 +151,7 @@ Item {
                         font.weight: Font.Medium
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: Appearance.anim.hover
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Appearance.anim.standardCurve
-                            }
+                            CAnim {}
                         }
                     }
                 }

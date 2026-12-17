@@ -144,8 +144,15 @@ Item {
 
                 ColumnLayout {
                     anchors.centerIn: parent
-                    visible: Lyrics.loading
+                    opacity: Lyrics.loading ? 1 : 0
+                    visible: opacity > 0.001
                     spacing: 16
+
+                    Behavior on opacity {
+                        Anim {
+                            type: Anim.DefaultEffects
+                        }
+                    }
 
                     Rectangle {
                         Layout.alignment: Qt.AlignHCenter
@@ -174,8 +181,15 @@ Item {
 
                 ColumnLayout {
                     anchors.centerIn: parent
-                    visible: !Lyrics.loading && !root.showLyrics
+                    opacity: !Lyrics.loading && !root.showLyrics ? 1 : 0
+                    visible: opacity > 0.001
                     spacing: 8
+
+                    Behavior on opacity {
+                        Anim {
+                            type: Anim.DefaultEffects
+                        }
+                    }
 
                     DIcon {
                         Layout.alignment: Qt.AlignHCenter
@@ -204,8 +218,15 @@ Item {
                     anchors.bottomMargin: parent.height * 0.05
                     displayMarginBeginning: parent.height * 0.05
                     displayMarginEnd: parent.height * 0.05
-                    visible: root.showLyrics
+                    opacity: root.showLyrics ? 1 : 0
+                    visible: opacity > 0.001
                     clip: true
+
+                    Behavior on opacity {
+                        Anim {
+                            type: Anim.DefaultEffects
+                        }
+                    }
                     spacing: 8
                     boundsBehavior: Flickable.StopAtBounds
                     model: root.lineModel
@@ -272,8 +293,11 @@ Item {
         }
     }
 
-    Rectangle {
-        visible: root.infoOpen
+    StyledRect {
+        opacity: root.infoOpen ? 1 : 0
+        visible: opacity > 0.001
+        scale: root.infoOpen ? 1 : 0.9
+        transformOrigin: Item.TopRight
         z: 10
         anchors.right: parent.right
         anchors.top: parent.top
@@ -282,6 +306,17 @@ Item {
         implicitHeight: infoLayout.implicitHeight + 32
         radius: 12
         color: Colors.surface_container_highest
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+        Behavior on scale {
+            Anim {
+                type: Anim.DefaultSpatial
+            }
+        }
 
         ColumnLayout {
             id: infoLayout

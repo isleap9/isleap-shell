@@ -96,10 +96,14 @@ Row {
         antialiasing: true
 
         Behavior on topLeftRadius {
-            NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Appearance.anim.standardCurve }
+            Anim {
+                type: Anim.DefaultEffects
+            }
         }
         Behavior on bottomLeftRadius {
-            NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Appearance.anim.standardCurve }
+            Anim {
+                type: Anim.DefaultEffects
+            }
         }
 
         DIcon {
@@ -113,7 +117,15 @@ Row {
             rotation: root.expanded ? 180 : 0
 
             Behavior on rotation {
-                NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Appearance.anim.standardCurve }
+                Anim {
+                    type: Anim.DefaultSpatial
+                }
+            }
+
+            Behavior on anchors.horizontalCenterOffset {
+                Anim {
+                    type: Anim.DefaultSpatial
+                }
             }
         }
 
