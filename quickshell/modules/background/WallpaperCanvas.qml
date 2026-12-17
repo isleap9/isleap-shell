@@ -92,6 +92,7 @@ Item {
         if (!slot.ready || slot.source !== root._incomingSource)
             return;
         root._waitingIncoming = false;
+        root._transitioning = true;
         const reveal = root._reveal(isA);
         reveal.visible = true;
         root.progress = 0;
@@ -102,17 +103,36 @@ Item {
             root._finishTransition();
             return;
         }
-        root._transitioning = true;
         progressAnim.restart();
     }
+    function _abortIfIncomingFailed(): void {
+        if (!root._transitioning || !root._slot(root._incomingIsA).failed)
+            return;
+        progressAnim.stop();
+        root._transitioning = false;
+        root.progress = 1;
+        root._clearSlot(root._incomingIsA);
+        const current = root._currentIsA;
+        root._resetReveal(current);
+        const reveal = root._reveal(current);
+        reveal.visible = true;
+        reveal.opacity = 1;
+        root._slot(current).scale = 1;
+    }
     function _onSlotStateChanged(): void {
-        if (root._waitingIncoming)
+        if (root._waitingIncoming) {
             Qt.callLater(root._maybeStartIncoming);
+            return;
+        }
+        if (root._transitioning)
+            Qt.callLater(root._abortIfIncomingFailed);
     }
     function applySource(): void {
         const nextSource = root.source.length > 0 ? root.source : "";
         const nextKind = WallpaperOwnership.mediaKind(nextSource) || root.kind;
-        if (root._transitioning || root._waitingIncoming)
+        if (root._transitioning && root._slot(root._incomingIsA).failed)
+            root._abortIfIncomingFailed();
+        else if (root._transitioning || root._waitingIncoming)
             root._commitIncoming(true);
         if (nextSource.length === 0) {
             progressAnim.stop();
@@ -165,56 +185,29 @@ Item {
     function _applyProgress(p): void {
         if (!root._hasCurrent)
             return;
+        const state = WallpaperTransition.visualState(root.normalizedTransition, p);
         const current = root._currentIsA;
         const incoming = root._incomingIsA;
         const currentReveal = root._reveal(current);
         const incomingReveal = root._reveal(incoming);
-        const currentSlot = root._slot(current);
-        const incomingSlot = root._slot(incoming);
-        const value = Math.max(0, Math.min(1, Number(p)));
         root._resetReveal(current);
         root._resetReveal(incoming);
         currentReveal.visible = true;
         incomingReveal.visible = true;
-        currentReveal.opacity = 1;
-        incomingReveal.opacity = 1;
-        currentSlot.scale = 1;
-        incomingSlot.scale = 1;
-        switch (root.normalizedTransition) {
-        case "fade":
-            if (value <= 0.5) {
-                currentReveal.opacity = 1 - value * 2;
-                incomingReveal.opacity = 0;
-            } else {
-                currentReveal.opacity = 0;
-                incomingReveal.opacity = (value - 0.5) * 2;
-            }
-            break;
-        case "zoom":
-            incomingReveal.opacity = value;
-            incomingSlot.scale = 1.06 - 0.06 * value;
-            break;
-        case "wipe-left":
-            incomingReveal.x = root.width * (1 - value);
-            incomingReveal.width = root.width * value;
-            break;
-        case "wipe-right":
-            incomingReveal.width = root.width * value;
-            break;
-        case "wipe-up":
-            incomingReveal.y = root.height * (1 - value);
-            incomingReveal.height = root.height * value;
-            break;
-        case "wipe-down":
-            incomingReveal.height = root.height * value;
-            break;
-        case "crossfade":
-        default:
-            incomingReveal.opacity = value;
-            break;
-        }
+        currentReveal.opacity = state.currentOpacity;
+        incomingReveal.opacity = state.incomingOpacity;
+        root._slot(current).scale = 1;
+        root._slot(incoming).scale = state.incomingScale;
+        incomingReveal.x = state.x * root.width;
+        incomingReveal.y = state.y * root.height;
+        incomingReveal.width = state.width * root.width;
+        incomingReveal.height = state.height * root.height;
     }
     function _finishTransition(): void {
+        if (root._transitioning && root._slot(root._incomingIsA).failed) {
+            root._abortIfIncomingFailed();
+            return;
+        }
         root._commitIncoming(false);
     }
     function _refreshGeometry(): void {

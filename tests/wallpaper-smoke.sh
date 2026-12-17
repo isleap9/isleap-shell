@@ -63,14 +63,17 @@ export CFG MON FOCUSED_MONITOR WALL_A WALL_B TINY_GIF
 
 FAKE_AWWW_LOG="$TMP/fake-awww.log"
 FAKE_AWWW_STATE="$TMP/awww-daemon.state"
+FAKE_AWWW_SURFACE="$TMP/fake-awww.surface"
 : >"$FAKE_AWWW_LOG"
-export FAKE_AWWW_LOG FAKE_AWWW_STATE
+: >"$FAKE_AWWW_SURFACE"
+export FAKE_AWWW_LOG FAKE_AWWW_STATE FAKE_AWWW_SURFACE
 
 cat >"$TMP/bin/awww" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
 : "${FAKE_AWWW_LOG:?}"
 : "${FAKE_AWWW_STATE:?}"
+: "${FAKE_AWWW_SURFACE:?}"
 printf 'awww %s\n' "$*" >>"$FAKE_AWWW_LOG"
 case "${1:-}" in
 query)
@@ -80,6 +83,8 @@ kill)
     rm -f "$FAKE_AWWW_STATE"
     ;;
 img)
+    sleep 0.4
+    printf '%s\n' "${@: -1}" >"$FAKE_AWWW_SURFACE"
     ;;
 *)
     ;;
@@ -92,6 +97,7 @@ set -euo pipefail
 : "${FAKE_AWWW_LOG:?}"
 : "${FAKE_AWWW_STATE:?}"
 printf 'awww-daemon %s\n' "$*" >>"$FAKE_AWWW_LOG"
+sleep 0.4
 touch "$FAKE_AWWW_STATE"
 exit 0
 SH
@@ -191,28 +197,51 @@ sleep 0.4
 ipc wallpaper set "$WALL_A" >/dev/null
 wait_for "wallpaper restored after missing" '[ "$(ipc wallpaper get)" = "$WALL_A" ]'
 sleep 0.5
+
+printf '{"background":{"wallpaperEnabled":false}}\n' >"$OVERLAY"
+wait_for "third daemon spawn logged" '[ "$(grep -c "^awww-daemon" "$FAKE_AWWW_LOG")" -ge 3 ]'
+ipc wallpaper set "$WALL_B" >/dev/null
+wait_for "latest B applied after startup" 'grep -q "^awww img --outputs $FOCUSED_MONITOR $WALL_B$" "$FAKE_AWWW_LOG" && [ -f "$FAKE_AWWW_STATE" ]'
+[ "$(grep -c "^awww-daemon" "$FAKE_AWWW_LOG")" -eq 3 ]
+wait_for "startup B surface applied" '[ "$(cat "$FAKE_AWWW_SURFACE")" = "$WALL_B" ]'
+sleep 0.1
+
+ipc wallpaper set "$WALL_A" >/dev/null
+wait_for "in-flight A img logged" '[ "$(grep -c "^awww img --outputs $FOCUSED_MONITOR $WALL_A$" "$FAKE_AWWW_LOG")" -ge 3 ]'
+ipc wallpaper set "$WALL_B" >/dev/null
+wait_for "B reapplied after stale A completion" '[ "$(grep -c "^awww img --outputs $FOCUSED_MONITOR $WALL_B$" "$FAKE_AWWW_LOG")" -ge 2 ] && [ "$(cat "$FAKE_AWWW_SURFACE")" = "$WALL_B" ]'
+printf '{}\n' >"$OVERLAY"
+wait_for "rapid scenario returns in-shell" '[ ! -f "$FAKE_AWWW_STATE" ] && [ "$(grep -c "^awww kill" "$FAKE_AWWW_LOG")" -ge 4 ]'
+ipc wallpaper set "$WALL_A" >/dev/null
+wait_for "final wallpaper restored" '[ "$(ipc wallpaper get)" = "$WALL_A" ]'
 EOF
 
-python3 - "$FAKE_AWWW_LOG" "$FOCUSED_MONITOR" "$WALL_A" "$CFG/config.json" "$MON/$FOCUSED_MONITOR/config.json" "$FAKE_AWWW_STATE" <<'PY'
+python3 - "$FAKE_AWWW_LOG" "$FOCUSED_MONITOR" "$WALL_A" "$WALL_B" "$CFG/config.json" "$MON/$FOCUSED_MONITOR/config.json" "$FAKE_AWWW_STATE" "$FAKE_AWWW_SURFACE" <<'PY'
 import json
+import os
 import sys
 
-log_path, monitor, wall_a, config_path, overlay_path, state_path = sys.argv[1:]
+(log_path, monitor, wall_a, wall_b, config_path, overlay_path,
+ state_path, surface_path) = sys.argv[1:]
 with open(log_path) as f:
     lines = [line.rstrip("\n") for line in f if line.strip()]
 img = [line for line in lines if line.startswith("awww img")]
-expected = f"awww img --outputs {monitor} {wall_a}"
-assert img == [expected, expected], img
-assert sum(1 for line in lines if line.startswith("awww-daemon")) >= 2, lines
-assert sum(1 for line in lines if line == "awww kill") >= 3, lines
+assert img, lines
+assert all(line.startswith(f"awww img --outputs {monitor} ") for line in img), img
+assert sum(1 for line in img if line.endswith(f" {wall_a}")) >= 3, img
+assert sum(1 for line in img if line.endswith(f" {wall_b}")) >= 2, img
+assert img[-1] == f"awww img --outputs {monitor} {wall_b}", img
+assert sum(1 for line in lines if line.startswith("awww-daemon")) == 3, lines
+assert sum(1 for line in lines if line == "awww kill") >= 4, lines
 with open(config_path) as f:
     config = json.load(f)
 assert config["appearance"]["wallpaper"] == wall_a, config["appearance"]
 with open(overlay_path) as f:
     overlay = json.load(f)
 assert overlay == {}, overlay
-import os
 assert not os.path.exists(state_path)
+with open(surface_path) as f:
+    assert f.read().strip() == wall_b
 PY
 
 echo "wallpaper smoke passed"

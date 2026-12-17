@@ -32,8 +32,10 @@ Item {
         if (!root.hasSource || !root._exists)
             return false;
         if (root.kind === "video") {
-            return video.error === MediaPlayer.NoError
-                && (video.hasVideo || video.playbackState !== MediaPlayer.StoppedState || !root.playing);
+            return videoPlayer.error === MediaPlayer.NoError
+                && (videoPlayer.hasVideo
+                    || videoPlayer.mediaStatus === MediaPlayer.LoadedMedia
+                    || videoPlayer.mediaStatus === MediaPlayer.BufferedMedia);
         }
         if (root.kind === "gif")
             return gif.status === Image.Ready;
@@ -46,8 +48,10 @@ Item {
             return false;
         if (root._checked && !root._exists)
             return true;
-        if (root.kind === "video")
-            return video.error !== MediaPlayer.NoError;
+        if (root.kind === "video") {
+            return videoPlayer.error !== MediaPlayer.NoError
+                || videoPlayer.mediaStatus === MediaPlayer.InvalidMedia;
+        }
         if (root.kind === "gif")
             return gif.status === Image.Error;
         if (root.kind === "image")
@@ -92,19 +96,16 @@ Item {
         if (root.kind !== "video" || !root.hasSource || !root._exists)
             return;
         if (root.playing)
-            video.play();
+            videoPlayer.play();
         else
-            video.pause();
+            videoPlayer.pause();
     }
 
     onPlayingChanged: root.syncPlayback()
     onSourceChanged: {
-        if (root.source.length === 0) {
-            if (root.kind === "video")
-                video.stop();
-        }
-        root._recheckIfNeeded();
-        root.syncPlayback();
+        if (root.source.length === 0 && root.kind === "video")
+            videoPlayer.stop();
+        Qt.callLater(root._recheckIfNeeded);
     }
     onKindChanged: root.syncPlayback()
     Component.onCompleted: {
@@ -116,7 +117,7 @@ Item {
         id: image
 
         anchors.fill: parent
-        visible: root.kind === "image" && root.hasSource
+        visible: root.kind === "image" && root.hasSource && root._exists
         source: root.kind === "image" && root._exists ? root.source : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -124,15 +125,27 @@ Item {
         smooth: true
     }
 
-    Video {
-        id: video
+    AudioOutput {
+        id: videoAudio
+
+        muted: true
+    }
+
+    MediaPlayer {
+        id: videoPlayer
+
+        source: root.kind === "video" && root._exists && root.hasSource ? root.source : ""
+        loops: MediaPlayer.Infinite
+        autoPlay: false
+        audioOutput: videoAudio
+        videoOutput: videoOutput
+    }
+
+    VideoOutput {
+        id: videoOutput
 
         anchors.fill: parent
-        visible: root.kind === "video" && root.hasSource
-        source: root.kind === "video" && root._exists ? root.source : ""
-        loops: MediaPlayer.Infinite
-        muted: true
-        autoPlay: root.kind === "video" && root.playing && root.hasSource && root._exists
+        visible: root.kind === "video" && root.hasSource && root._exists
         fillMode: VideoOutput.PreserveAspectCrop
     }
 
@@ -140,7 +153,7 @@ Item {
         id: gif
 
         anchors.fill: parent
-        visible: root.kind === "gif" && root.hasSource
+        visible: root.kind === "gif" && root.hasSource && root._exists
         source: root.kind === "gif" && root._exists ? root.source : ""
         fillMode: Image.PreserveAspectCrop
         cache: false

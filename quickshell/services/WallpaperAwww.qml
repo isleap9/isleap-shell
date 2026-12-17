@@ -12,19 +12,20 @@ Scope {
     property string path: ""
     property var outputs: []
 
-    property int _generation: 0
-    property int _chainGeneration: 0
     property bool _running: false
+    property bool _pending: false
     property string _action: ""
-    property string _wantPath: ""
-    property string _wantOutputs: ""
     property bool _ownership: false
     property string _appliedOutputs: ""
     property string _appliedPath: ""
     property int _startAttempts: 0
+    property string _wantPath: ""
+    property string _wantOutputs: ""
+    property string _actionOutputs: ""
+    property string _actionPath: ""
 
     function requestSync(): void {
-        root._generation += 1;
+        root._pending = true;
         if (root._running)
             return;
         root._run();
@@ -43,11 +44,27 @@ Scope {
         return result.join(",");
     }
 
+    function _adsorbDesired(): void {
+        const outputs = root._desiredOutputs();
+        root._wantOutputs = outputs;
+        root._wantPath = outputs.length > 0 ? root.path : "";
+        root._pending = false;
+    }
+
+    function _resync(): bool {
+        const outputs = root._desiredOutputs();
+        const path = outputs.length > 0 ? root.path : "";
+        if (outputs === root._wantOutputs && path === root._wantPath)
+            return false;
+        root._adsorbDesired();
+        root._startAttempts = 0;
+        root._exec("query", ["awww", "query"]);
+        return true;
+    }
+
     function _run(): void {
         root._running = true;
-        root._chainGeneration = root._generation;
-        root._wantOutputs = root._desiredOutputs();
-        root._wantPath = root._wantOutputs.length > 0 ? root.path : "";
+        root._adsorbDesired();
         root._startAttempts = 0;
         root._exec("query", ["awww", "query"]);
     }
@@ -58,27 +75,10 @@ Scope {
         cmdProc.running = true;
     }
 
-    function _stale(): bool {
-        return root._chainGeneration !== root._generation;
-    }
-
-    function _restartIfStale(): bool {
-        if (!root._stale())
-            return false;
-        startTimer.stop();
-        root._running = false;
-        root._action = "";
-        root._run();
-        return true;
-    }
-
-    function _finish(): void {
-        startTimer.stop();
-        root._running = false;
-        root._action = "";
-        if (root._stale() && !cmdProc.running) {
-            root._run();
-        }
+    function _startImg(outputs, path): void {
+        root._actionOutputs = outputs;
+        root._actionPath = path;
+        root._exec("img", ["awww", "img", "--outputs", outputs, path]);
     }
 
     function _startDaemon(): void {
@@ -90,21 +90,28 @@ Scope {
         startTimer.restart();
     }
 
+    function _finish(): void {
+        startTimer.stop();
+        root._running = false;
+        root._action = "";
+        root._pending = false;
+    }
+
     function _onProcessExited(exitCode): void {
-        if (root._restartIfStale())
-            return;
         const action = root._action;
         root._action = "";
-        if (action === "query")
-            root._handleQuery(exitCode === 0);
-        else if (action === "kill")
-            root._handleKill();
-        else if (action === "img")
+        if (action === "img") {
             root._handleImg(exitCode);
-        else if (action === "start-query")
+        } else if (action === "kill") {
+            root._handleKill();
+        } else if (action === "start-query") {
             root._handleStartQuery(exitCode === 0);
-        else
+        } else if (action === "query") {
+            if (!root._resync())
+                root._handleQuery(exitCode === 0);
+        } else {
             root._finish();
+        }
     }
 
     function _handleQuery(running): void {
@@ -128,7 +135,7 @@ Scope {
             return;
         }
         if (root._wantPath !== root._appliedPath) {
-            root._exec("img", ["awww", "img", "--outputs", root._wantOutputs, root._wantPath]);
+            root._startImg(root._wantOutputs, root._wantPath);
             return;
         }
         root._finish();
@@ -138,6 +145,8 @@ Scope {
         root._ownership = false;
         root._appliedOutputs = "";
         root._appliedPath = "";
+        if (root._resync())
+            return;
         if (root._wantPath.length === 0) {
             root._finish();
             return;
@@ -146,32 +155,13 @@ Scope {
     }
 
     function _handleImg(exitCode): void {
-        if (exitCode === 0) {
-            root._ownership = true;
-            root._appliedOutputs = root._wantOutputs;
-            root._appliedPath = root._wantPath;
-        } else {
-            root._ownership = false;
-            root._appliedOutputs = "";
-            root._appliedPath = "";
-        }
+        const ok = exitCode === 0;
+        root._ownership = ok;
+        root._appliedOutputs = ok ? root._actionOutputs : "";
+        root._appliedPath = ok ? root._actionPath : "";
+        if (root._resync())
+            return;
         root._finish();
-    }
-
-    function _pollStart(): void {
-        if (root._restartIfStale())
-            return;
-        if (cmdProc.running)
-            return;
-        if (root._startAttempts >= 10) {
-            root._ownership = false;
-            root._appliedOutputs = "";
-            root._appliedPath = "";
-            root._finish();
-            return;
-        }
-        root._startAttempts += 1;
-        root._exec("start-query", ["awww", "query"]);
     }
 
     function _handleStartQuery(running): void {
@@ -179,7 +169,30 @@ Scope {
             return;
         startTimer.stop();
         root._ownership = true;
-        root._exec("img", ["awww", "img", "--outputs", root._wantOutputs, root._wantPath]);
+        root._appliedOutputs = "";
+        root._appliedPath = "";
+        root._adsorbDesired();
+        if (root._wantPath.length === 0) {
+            root._exec("kill", ["awww", "kill"]);
+            return;
+        }
+        root._startImg(root._wantOutputs, root._wantPath);
+    }
+
+    function _pollStart(): void {
+        if (cmdProc.running)
+            return;
+        if (root._startAttempts >= 10) {
+            startTimer.stop();
+            root._ownership = false;
+            root._appliedOutputs = "";
+            root._appliedPath = "";
+            root._pending = false;
+            root._finish();
+            return;
+        }
+        root._startAttempts += 1;
+        root._exec("start-query", ["awww", "query"]);
     }
 
     onPathChanged: root.requestSync()

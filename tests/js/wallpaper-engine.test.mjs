@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadQmlLibrary } from "../lib/qml-library.mjs";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/services");
-const T = loadQmlLibrary(path.join(dir, "WallpaperTransition.js"), ["normalize", "getOptions"]);
+const T = loadQmlLibrary(path.join(dir, "WallpaperTransition.js"), ["normalize", "getOptions", "visualState"]);
 const O = loadQmlLibrary(path.join(dir, "WallpaperOwnership.js"), [
     "mediaKind", "inShellActive", "desiredAwwwOutputs"
 ]);
@@ -26,6 +26,55 @@ test("WallpaperTransition exposes canonical options and normalizes aliases", () 
         ["", "crossfade"], ["unknown-shader", "crossfade"], [null, "crossfade"], [42, "crossfade"]
     ])
         assert.equal(T.normalize(input), expected, String(input));
+});
+
+test("WallpaperTransition visualState computes cheap transition progress", () => {
+    assert.deepEqual(T.visualState("crossfade", 0), {
+        transition: "crossfade", progress: 0, currentOpacity: 1, incomingOpacity: 0,
+        incomingScale: 1, x: 0, y: 0, width: 1, height: 1
+    });
+    assert.equal(T.visualState("Crossfade", 0.25).incomingOpacity, 0.25);
+    assert.deepEqual(T.visualState("crossfade", -1).progress, 0);
+    assert.deepEqual(T.visualState("crossfade", 5).progress, 1);
+    assert.deepEqual(T.visualState("unknown", "bad"), {
+        transition: "crossfade", progress: 0, currentOpacity: 1, incomingOpacity: 0,
+        incomingScale: 1, x: 0, y: 0, width: 1, height: 1
+    });
+
+    assert.deepEqual(T.visualState("fade", 0.25), {
+        transition: "fade", progress: 0.25, currentOpacity: 0.5, incomingOpacity: 0,
+        incomingScale: 1, x: 0, y: 0, width: 1, height: 1
+    });
+    assert.deepEqual(T.visualState("fade", 0.5), {
+        transition: "fade", progress: 0.5, currentOpacity: 0, incomingOpacity: 0,
+        incomingScale: 1, x: 0, y: 0, width: 1, height: 1
+    });
+    assert.deepEqual(T.visualState("fade", 0.75), {
+        transition: "fade", progress: 0.75, currentOpacity: 0, incomingOpacity: 0.5,
+        incomingScale: 1, x: 0, y: 0, width: 1, height: 1
+    });
+
+    const zoom = T.visualState("ZoomBlurPull", 0.5);
+    assert.equal(zoom.transition, "zoom");
+    assert.equal(zoom.incomingOpacity, 0.5);
+    assert.equal(zoom.incomingScale, 1.03);
+    assert.equal(T.visualState("zoom", 1).incomingScale, 1);
+
+    const left = T.visualState("wipe-left", 0.25);
+    assert.equal(left.x, 0.75);
+    assert.equal(left.width, 0.25);
+    assert.equal(left.y, 0);
+    assert.equal(left.height, 1);
+    const right = T.visualState("wipe-right", 0.25);
+    assert.equal(right.x, 0);
+    assert.equal(right.width, 0.25);
+    const up = T.visualState("wipe-up", 0.25);
+    assert.equal(up.y, 0.75);
+    assert.equal(up.height, 0.25);
+    assert.equal(up.width, 1);
+    const down = T.visualState("wipe-down", 0.25);
+    assert.equal(down.y, 0);
+    assert.equal(down.height, 0.25);
 });
 
 test("WallpaperOwnership classifies media, gates and fallback outputs", () => {
