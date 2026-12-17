@@ -74,6 +74,12 @@ Singleton {
         return minutes + ":" + (secs < 10 ? "0" : "") + secs;
     }
 
+    function refreshPosition(): void {
+        if (root.player)
+            root.player.positionChanged();
+        root.tick++;
+    }
+
     function toggle(): void {
         if (player && player.canTogglePlaying)
             player.togglePlaying();
@@ -175,11 +181,7 @@ Singleton {
         interval: 1000
         repeat: true
         running: root.available && root.playing
-        onTriggered: {
-            if (root.player)
-                root.player.positionChanged();
-            root.tick++;
-        }
+        onTriggered: root.refreshPosition()
     }
 
     IpcHandler {

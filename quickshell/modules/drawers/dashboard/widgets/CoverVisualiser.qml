@@ -4,23 +4,42 @@ import qs.config
 import qs.services
 import "../common"
 
-// 200px Cookie9 cover art surrounded by 60 radial visualiser bars (4px wide,
-// round caps, primary color) that start just outside the rotating cookie edge
-// and grow by up to 38px. The animation is a decorative phase-driven stand-in
-// for the reference's cava input (not audio-reactive).
+// 200px Cookie9 cover art surrounded by radial visualiser bars driven by the
+// shared Cava provider while the Media tab is active. Falls back to the
+// procedural animation when cava is unavailable so the UI stays alive.
 Item {
     id: root
 
     property bool paneActive: true
     property real phase: 0
+    property bool _cavaHeld: false
 
     readonly property real coverSize: 200
-    readonly property int barCount: 60
+    readonly property int barCount: Math.max(8, Config.services.visualiserBars || 60)
     readonly property real spacing: 12
     readonly property real maxMagnitude: (width - root.coverSize) / 2 - root.spacing
     readonly property bool playing: Player.playing && root.paneActive
 
     implicitWidth: 300
+
+    function updateCava(): void {
+        if (root.paneActive && !root._cavaHeld) {
+            Audio.cava.acquire("dashboard-visualiser");
+            root._cavaHeld = true;
+        } else if (!root.paneActive && root._cavaHeld) {
+            Audio.cava.release("dashboard-visualiser");
+            root._cavaHeld = false;
+        }
+    }
+
+    onPaneActiveChanged: root.updateCava()
+    Component.onCompleted: root.updateCava()
+    Component.onDestruction: {
+        if (root._cavaHeld) {
+            Audio.cava.release("dashboard-visualiser");
+            root._cavaHeld = false;
+        }
+    }
 
     onWidthChanged: canvas.requestPaint()
     onHeightChanged: canvas.requestPaint()
@@ -39,6 +58,8 @@ Item {
             const half = root.coverSize / 2;
             const strokeWidth = 360 / root.barCount - 8 / 4;
             const coverRot = cover.rotationAngle * Math.PI / 180;
+            const values = Audio.cava.values;
+            const useCava = Audio.cava.available && Array.isArray(values) && values.length > 0;
 
             ctx.strokeStyle = Colors.primary;
             ctx.lineWidth = strokeWidth;
@@ -48,10 +69,15 @@ Item {
                 const localAngle = (i / root.barCount) * Math.PI * 2;
                 let value = 0.01;
                 if (root.playing) {
-                    value = 0.08
-                        + 0.42 * Math.abs(Math.sin(root.phase * 1.3 + i * 0.55) * Math.cos(root.phase * 0.7 + i * 0.23))
-                        + 0.34 * Math.abs(Math.sin(root.phase * 2.1 + i * 1.27));
-                    value = Math.max(0.01, Math.min(1, value));
+                    if (useCava) {
+                        const raw = Number(Audio.cava.values[i % Audio.cava.values.length]);
+                        value = isFinite(raw) ? Math.max(0.01, Math.min(1, raw)) : 0.01;
+                    } else {
+                        value = 0.08
+                            + 0.42 * Math.abs(Math.sin(root.phase * 1.3 + i * 0.55) * Math.cos(root.phase * 0.7 + i * 0.23))
+                            + 0.34 * Math.abs(Math.sin(root.phase * 2.1 + i * 1.27));
+                        value = Math.max(0.01, Math.min(1, value));
+                    }
                 }
 
                 const edge = root.cookieEdgeDistance(localAngle - coverRot, half);
@@ -73,7 +99,6 @@ Item {
     // a ray in the shape's local coordinates.
     function cookieEdgeDistance(angle: real, outerRadius: real): real {
         const innerRadius = outerRadius * 0.8;
-        const step = Math.PI * 2 / 9;
         const start = -Math.PI / 2;
         let best = outerRadius;
         let dx = Math.cos(angle);
@@ -104,8 +129,17 @@ Item {
         repeat: true
         running: root.playing
         onTriggered: {
-            root.phase += 0.055;
+            if (!Audio.cava.available)
+                root.phase += 0.055;
             canvas.requestPaint();
+        }
+    }
+
+    Connections {
+        target: Audio.cava
+        function onValuesChanged() {
+            if (root.paneActive)
+                canvas.requestPaint();
         }
     }
 

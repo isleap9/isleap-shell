@@ -26,3 +26,27 @@ test("dashboard opening guards and edge sensors are wired", () => {
     assert.match(user, /Drawers\.close\(\)/);
     assert.match(calendar, /MiddleButton/);
 });
+
+test("media visuals, beat tracker, gif and position tick are wired", () => {
+    const vis = read("quickshell/modules/drawers/dashboard/widgets/CoverVisualiser.qml");
+    const bt = read("quickshell/services/BeatTracker.qml");
+    const audio = read("quickshell/services/Audio.qml");
+    const mini = read("quickshell/modules/drawers/dashboard/widgets/MediaMiniCard.qml");
+    const details = read("quickshell/modules/drawers/dashboard/widgets/MediaDetails.qml");
+    const player = read("quickshell/services/Player.qml");
+    const dashboard = read("quickshell/modules/drawers/Dashboard.qml");
+    assert.match(vis, /Audio\.cava\.acquire\("dashboard-visualiser"\)/);
+    assert.match(vis, /Audio\.cava\.release\("dashboard-visualiser"\)/);
+    assert.match(vis, /Audio\.cava\.values/);
+    assert.match(bt, /BeatEstimate/);
+    assert.match(bt, /acquire\("dashboard-beat"\)/);
+    assert.match(bt, /release\("dashboard-beat"\)/);
+    assert.match(audio, /beatTracker/);
+    assert.match(dashboard, /BeatTracker\.active/);
+    assert.match(mini, /mediaGif/);
+    assert.match(mini, /mediaGifSpeedAdjustment/);
+    assert.match(mini, /Audio\.beatTracker\.bpm/);
+    assert.match(details, /mediaUpdateInterval/);
+    assert.match(details, /Player\.refreshPosition/);
+    assert.match(player, /function refreshPosition/);
+});

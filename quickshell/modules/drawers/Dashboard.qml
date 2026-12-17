@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
+import "../../services/AssetPaths.js" as AssetPaths
 import "dashboard/common"
 import "dashboard"
 
@@ -78,6 +80,8 @@ Item {
         SystemInfo.dashboardActive = on;
         Weather.dashboardActive = on;
         Lyrics.active = on && root.activeTabId === "media";
+        BeatTracker.active = on && root.activeTabId === "dashboard"
+            && AssetPaths.assetUrl(Config.paths.mediaGif, Quickshell.env("HOME")) !== "";
         if (on && root.activeTabId === "weather")
             Weather.ensureFresh(false);
     }

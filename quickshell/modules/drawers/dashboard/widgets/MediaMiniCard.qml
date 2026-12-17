@@ -1,8 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 import qs.components
 import qs.config
 import qs.services
+import "../../../../services/AssetPaths.js" as AssetPaths
 import "../common"
 
 // Tall media mini-card on the main dashboard tab, matching the reference:
@@ -16,11 +19,25 @@ StyledRect {
     readonly property string titleText: root.hasPlayer ? (Player.title || "Unknown title") : "No media"
     readonly property string albumText: root.hasPlayer ? (Player.album || "Unknown album") : "No media"
     readonly property string artistText: root.hasPlayer ? (Player.artist || "Unknown artist") : "No media"
+    readonly property string mediaGifPath: AssetPaths.resolvePath(Config.paths.mediaGif, Quickshell.env("HOME"))
+    readonly property string mediaGifUrl: root.mediaGifPath !== "" ? AssetPaths.assetUrl(Config.paths.mediaGif, Quickshell.env("HOME")) : ""
+    readonly property bool hasMediaGif: root.mediaGifUrl !== "" && mediaGifFile.exists && root.paneActive
 
     signal mediaClicked
 
     radius: 56
     color: Colors.surface_container
+
+    FileView {
+        id: mediaGifFile
+        path: root.mediaGifPath
+        blockLoading: true
+        printErrors: false
+        property bool exists: false
+        onLoaded: exists = true
+        onLoadFailed: exists = false
+        onFileChanged: reload()
+    }
 
     Item {
         id: media
@@ -128,6 +145,23 @@ StyledRect {
             anchors.right: parent.right
             anchors.leftMargin: 16
             anchors.rightMargin: 16
+        }
+
+        AnimatedImage {
+            anchors.top: controls.bottom
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.topMargin: 8
+            anchors.bottomMargin: 14
+            anchors.leftMargin: 24
+            anchors.rightMargin: 24
+            visible: root.hasMediaGif
+            playing: Player.playing && root.paneActive
+            source: root.hasMediaGif ? root.mediaGifUrl : ""
+            speed: Audio.beatTracker.bpm / Math.max(1, Config.general.mediaGifSpeedAdjustment)
+            asynchronous: true
+            fillMode: Image.PreserveAspectFit
         }
     }
 }

@@ -26,6 +26,7 @@ Singleton {
     property string previousSourceName: ""
 
     readonly property var cava: Cava
+    readonly property var beatTracker: BeatTracker
 
     readonly property string micIcon: {
         if (!sourceAvailable || sourceMuted || sourceVolume <= 0.001)

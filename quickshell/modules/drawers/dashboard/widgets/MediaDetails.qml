@@ -29,6 +29,13 @@ ColumnLayout {
 
     spacing: 4
 
+    Timer {
+        interval: Math.max(100, Config.dashboard.mediaUpdateInterval || 500)
+        repeat: true
+        running: root.paneActive && Player.playing
+        onTriggered: Player.refreshPosition()
+    }
+
     DText {
         id: titleText
 
