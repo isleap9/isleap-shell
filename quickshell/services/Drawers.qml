@@ -17,6 +17,7 @@ Singleton {
     property string current: ""
     property string targetScreen: ""
     property string dashboardTab: "dashboard"
+    property bool dashboardHoverActive: false
 
     readonly property var dashboardTabs: ["dashboard", "media", "performance", "weather"]
 
@@ -83,6 +84,8 @@ Singleton {
             return;
         if (name === "launcher" && !Config.launcher.enabled)
             return;
+        if (name === "dashboard" && !Config.dashboard.enabled)
+            return;
         if (root.current === name)
             root.close();
         else
@@ -98,13 +101,31 @@ Singleton {
             return;
         if (name === "launcher" && !Config.launcher.enabled)
             return;
+        if (name === "dashboard" && !Config.dashboard.enabled)
+            return;
         root.targetScreen = (screenName && screenName.length > 0)
             ? screenName
             : root.focusedScreenName();
+        root.dashboardHoverActive = false;
+        root.current = name;
+    }
+
+    function openHover(name: string, screenName: string): void {
+        if (!isValid(name))
+            return;
+        if (name === "launcher" && !Config.launcher.enabled)
+            return;
+        if (name === "dashboard" && !Config.dashboard.enabled)
+            return;
+        root.targetScreen = (screenName && screenName.length > 0)
+            ? screenName
+            : root.focusedScreenName();
+        root.dashboardHoverActive = name === "dashboard";
         root.current = name;
     }
 
     function close(): void {
+        root.dashboardHoverActive = false;
         root.current = "";
     }
 
@@ -122,6 +143,14 @@ Singleton {
         target: Config.launcher
         function onEnabledChanged(): void {
             if (!Config.launcher.enabled && root.current === "launcher")
+                root.close();
+        }
+    }
+
+    Connections {
+        target: Config.dashboard
+        function onEnabledChanged(): void {
+            if (!Config.dashboard.enabled && root.current === "dashboard")
                 root.close();
         }
     }

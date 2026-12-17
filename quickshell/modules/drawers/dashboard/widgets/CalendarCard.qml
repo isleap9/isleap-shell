@@ -146,6 +146,12 @@ StyledRect {
         }
     }
 
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.MiddleButton
+        onClicked: root.goToday()
+    }
+
     Item {
         anchors.fill: parent
         anchors.margins: 16

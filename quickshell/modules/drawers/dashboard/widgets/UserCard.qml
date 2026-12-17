@@ -165,7 +165,10 @@ StyledRect {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: avatarDialog.open()
+                onClicked: {
+                    Drawers.close();
+                    avatarDialog.open();
+                }
             }
         }
 
