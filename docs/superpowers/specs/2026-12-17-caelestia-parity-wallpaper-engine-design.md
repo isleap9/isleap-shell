@@ -109,19 +109,60 @@ selection, thumbnails, smart-palette and Matugen workflows intact.
   is visible at `WlrLayer.Background` (namespace `isleap-wallpaper`,
   click-through empty mask, all-edge anchors) and renders the wallpaper.
 - When `inShellActive` is false (either gate off), the new window is hidden
-  and detached (`Loader.active: false`) so it releases decoders. The existing
+  and detached (`Loader.active: false`) so it releases decoders. The legacy
   fallback remains:
-  - `Wallpaper.qml` continues applying still images through `awww` as today;
-    this also keeps the external fallback ready when the shell toggles off.
   - `WallpaperVideo.qml` remains the legacy video/GIF window, with
     `visible: root.animated && !inShellActive`. The new engine and legacy
     video window must never both decode the same animated wallpaper.
+  - Still-image fallback is coordinated by `Wallpaper.qml` as described
+    below; awww is never left with a surface on an in-shell output.
 - The existing `modules/background/Background.qml` bottom-layer overlay for
   desktop clock/visualiser stays separate; the new wallpaper window sits on
   `WlrLayer.Background` beneath it, preserving the existing layer ordering.
 - Changing either gate live hides/shows the appropriate path without a shell
   restart; toggling the in-shell path on loads the current wallpaper without
   a startup transition.
+
+### 1a. Shell-coordinated awww ownership
+
+Both awww and the shell's wallpaper windows are layer-shell clients on
+`WlrLayer.Background`, and same-layer stacking between clients is not
+guaranteed by layer-shell (it generally follows mapping order). The shell
+therefore coordinates `awww-daemon` so it never has a surface on an output
+where the in-shell renderer or legacy animated window owns the background.
+
+- Compute `desiredAwwwOutputs` from `Quickshell.screens`:
+  - For a still-image wallpaper (not video/GIF): the screen names whose
+    effective `background.enabled && background.wallpaperEnabled` is false
+    (fallback screens).
+  - For a video/GIF wallpaper: empty. Legacy `WallpaperVideo` owns animated
+    fallback screens; awww is not used for video/GIF.
+- **Empty desired outputs:** do not start `awww-daemon`; if a daemon is
+  running (left from a previous state or external startup), stop it with
+  `awww kill` so its surface cannot cover the in-shell wallpaper window or
+  legacy video window.
+- **Non-empty desired outputs:** apply the still image only to those outputs
+  with `awww img --outputs <comma-separated screen names>`. On initial shell
+  takeover or whenever the desired output set changes (per-screen gate
+  change, monitor hotplug), stop/restart the daemon before applying so no
+  stale awww surface remains on a screen that is now in-shell. When only the
+  image path changes with the same output set, reuse the running daemon and
+  apply to the same outputs.
+- Serialize and coalesce asynchronous reconciliation: every relevant config,
+  wallpaper or screen change recomputes the desired `{path, outputs}` state;
+  a single process chain converges to the latest desired state and ignores
+  stale async completions, avoiding overlapping/misordered `awww
+  query`/`kill`/`img` actions.
+- Live per-screen changes (`background.enabled`/`wallpaperEnabled`) and
+  screen hotplug retrigger reconciliation. CLI `wallpaper.py` behavior when
+  the shell is not running stays unchanged (applies to all outputs); when the
+  shell is running it only updates config/state as today and the shell
+  reconciles.
+
+Chosen over keeping awww applied unconditionally (mapping-order dependent;
+awww can mask all transitions) and over making fallback global all-or-nothing
+(simpler coordination, but breaks per-screen `wallpaperEnabled`/`enabled`
+semantics).
 
 ### 2. Components
 
@@ -216,10 +257,11 @@ Quick status properties), with the same failure fallback as still images.
   update live when `colors.json` changes, and components keep their existing
   color animations.
 - `Wallpaper.qml` service IPC (`wallpaper list/get/set`) and the CLI
-  `wallpaper` command keep their contracts. The service still applies still
-  images via awww as the external fallback; the new in-shell layer covers it
-  when active. Update comments/docs that currently say awww is the only
-  renderer.
+  `wallpaper` command keep their contracts. `Wallpaper.qml` becomes the
+  shell's awww coordinator described in section 1a: it stops awww when no
+  fallback outputs need a still image and applies `awww img --outputs ...`
+  only for fallback screens otherwise. Update comments/docs that currently
+  say awww is the only renderer.
 - `WallpaperPlayback` persistence and the utilities "wallpaper playback"
   quick toggle keep working; video/GIF slots honour it.
 
@@ -231,7 +273,10 @@ Quick status properties), with the same failure fallback as still images.
   controls, and that transitions are pure QML (no shader suite). Keep the
   blur limitation documented.
 - Add Node tests for `WallpaperTransition.js` (canonical list, aliases,
-  whitespace/separators/case, unknown/empty fallback, settings option labels).
+  whitespace/separators/case, unknown/empty fallback, settings option labels)
+  and for the pure desired-awww-output selection logic (still all-in-shell →
+  no outputs, mixed gates → fallback screen names, video/GIF → no outputs,
+  gate/screen changes recompute).
 - Add static QML tests for the new engine files, per-screen `screenCfg`
   gating, legacy `WallpaperVideo` exclusion when active, settings bindings,
   README content and file-size guard entries; include the new files in the
@@ -240,7 +285,11 @@ Quick status properties), with the same failure fallback as still images.
   generated still image(s), start the shell, switch wallpaper/transition via
   config or IPC, exercise `background.wallpaperEnabled`/`background.enabled`
   toggles, missing/unsupported file handling, and assert clean logs plus
-  preserved CLI/state behavior. Keep existing Node suite and all smoke
+  preserved CLI/state behavior. Put logging fake `awww`/`awww-daemon` shims
+  first in `PATH` to assert awww is not started/killed unexpectedly when all
+  screens are in-shell, is scoped with `--outputs` for fallback/mixed
+  screens, and gets stopped for video/GIF wallpapers; never touch the user's
+  real awww daemon or config/state. Keep existing Node suite and all smoke
   scripts green on the final tree.
 
 ## What's left to the builder
@@ -249,6 +298,9 @@ Quick status properties), with the same failure fallback as still images.
   the best slot lifecycle for releasing decoders; verify `PanelWindow` layer
   and namespace behavior with both the new window and legacy
   `WallpaperVideo` present but mutually hidden.
+- Verify `awww img --outputs` accepts the Quickshell/Hyprland screen names,
+  `awww kill` exits/stops as expected when no daemon is running, and the
+  serialized reconciliation chain coalesces rapid changes cleanly.
 - Choose concrete QML animation objects and clipping implementation to stay
   within the ~300-line file cap while preserving the recipes above.
 - Inspect the existing Settings controls (`SettingRow`, `SettingDropdown`,
