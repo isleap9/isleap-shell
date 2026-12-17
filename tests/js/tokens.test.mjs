@@ -7,7 +7,7 @@ import { loadQmlLibrary } from "../lib/qml-library.mjs";
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/config");
 const T = loadQmlLibrary(path.join(dir, "Tokens.js"), [
     "getDefaults", "isObjectPath", "isGlobalOnly", "validValue", "resolveValue",
-    "getAtPath", "setAtPath", "deleteAtPath", "makeRoot"
+    "getAtPath", "setAtPath", "deleteAtPath", "makeRoot", "hasOverride"
 ]);
 const defaults = T.getDefaults();
 
@@ -52,8 +52,23 @@ test("token value validation and resolution precedence", () => {
     assert.equal(T.resolveValue("radii.card", g, null, false), 30);
     assert.equal(T.resolveValue("radii.small", { radii: { small: "x" } }, null, false), defaults.radii.small);
     assert.equal(T.resolveValue("anim.small", g, s, true), 250);
+    assert.equal(T.resolveValue("anim.small", { anim: { small: 200 } }, { anim: { small: 900 } }, true), 200);
     assert.deepEqual(T.setAtPath({}, "radii.card", 20), { radii: { card: 20 } });
     assert.deepEqual(T.deleteAtPath({ radii: { card: 20 } }, "radii.card"), {});
+});
+
+test("hasOverride reports only valid values present at a known path", () => {
+    assert.equal(T.hasOverride({ radii: { small: 20 } }, "radii.small"), true);
+    assert.equal(T.hasOverride({ anim: { curves: { standard: [0.2, 0, 0, 1, 1, 1] } } }, "anim.curves.standard"), true);
+    assert.equal(T.hasOverride({ radii: { small: -1 } }, "radii.small"), false);
+    assert.equal(T.hasOverride({ radii: { small: "x" } }, "radii.small"), false);
+    assert.equal(T.hasOverride({ radii: { bogus: 2 } }, "radii.bogus"), false);
+    assert.equal(T.hasOverride({ anim: { curves: { standard: [0.2, 0, 0, 1, 1] } } }, "anim.curves.standard"), false);
+    assert.equal(T.hasOverride({ radii: { card: 20 } }, "radii.small"), false);
+    assert.equal(T.hasOverride({}, "radii.small"), false);
+    assert.equal(T.hasOverride(null, "radii.small"), false);
+    assert.equal(T.hasOverride(undefined, "radii.small"), false);
+    assert.equal(T.hasOverride([], "radii.small"), false);
 });
 
 test("token root can share the global anim proxy across screens", () => {

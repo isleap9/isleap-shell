@@ -102,6 +102,53 @@ Singleton {
         return layer ? String(layer.loadError ?? "") : "";
     }
 
+    function tokenValue(screenName: string, dottedPath: string): var {
+        const path = String(dottedPath ?? "");
+        if (typeof screenName !== "string" || screenName.length === 0)
+            return Tokens.resolveValue(path, tokenLayer.overrides, null, false);
+        if (!ScreenConfig.isValidScreenName(screenName))
+            return Tokens.resolveValue(path, tokenLayer.overrides, null, false);
+        const layer = root._ensureTokenLayer(screenName);
+        return Tokens.resolveValue(path, tokenLayer.overrides, layer ? layer.overrides : null, true);
+    }
+
+    function setToken(screenName: string, dottedPath: string, value): bool {
+        const path = String(dottedPath ?? "");
+        if (typeof screenName !== "string" || !Tokens.validValue(path, value))
+            return false;
+        if (screenName.length === 0) {
+            if (String(tokenLayer.loadError ?? "").length > 0)
+                return false;
+            const current = tokenLayer.overrides && typeof tokenLayer.overrides === "object" ? tokenLayer.overrides : {};
+            tokenLayer.writeOverrides(Tokens.setAtPath(current, path, value));
+            return true;
+        }
+        if (!ScreenConfig.isValidScreenName(screenName) || Tokens.isGlobalOnly(path))
+            return false;
+        const layer = root._ensureTokenLayer(screenName);
+        if (!layer || String(layer.loadError ?? "").length > 0)
+            return false;
+        const current = layer.overrides && typeof layer.overrides === "object" ? layer.overrides : {};
+        layer.writeOverrides(Tokens.setAtPath(current, path, value));
+        return true;
+    }
+
+    function hasTokenOverride(screenName: string, dottedPath: string): bool {
+        if (typeof screenName !== "string")
+            return false;
+        const path = String(dottedPath ?? "");
+        if (path.length === 0)
+            return false;
+        if (screenName.length === 0)
+            return Tokens.hasOverride(tokenLayer.overrides, path);
+        if (!ScreenConfig.isValidScreenName(screenName) || Tokens.isGlobalOnly(path))
+            return false;
+        const layer = root._screenLayers[screenName];
+        if (!layer || String(layer.loadError ?? "").length > 0)
+            return false;
+        return Tokens.hasOverride(layer.overrides, path);
+    }
+
     function resetOption(screenName, dottedPath): void {
         if (typeof screenName !== "string")
             return;

@@ -145,6 +145,13 @@ function validValue(path, value) {
     return false;
 }
 
+function hasOverride(overrides, path) {
+    if (!isPlainObject(overrides))
+        return false;
+    const value = getAtPath(overrides, path);
+    return typeof value !== "undefined" && validValue(path, value);
+}
+
 function resolveValue(path, globalOverrides, screenOverrides, useScreen) {
     const p = String(path ?? "");
     if (useScreen && !isGlobalOnly(p) && isPlainObject(screenOverrides)) {
@@ -185,7 +192,9 @@ function makeRoot(globalLayer, layer, configRoot, sharedAnim) {
         return resolveValue(path, globalRaw, screenRaw, true);
     }
     function writeToken(path, value) {
-        if (!layer || isGlobalOnly(path) || !validValue(path, value))
+        if (!layer || !validValue(path, value))
+            return true;
+        if (isGlobalOnly(path) && layer !== globalLayer)
             return true;
         if (String(layer.loadError ?? "").length > 0)
             return true;
