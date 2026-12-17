@@ -17,7 +17,9 @@ Item {
     property bool closing: false
     property bool closingDetached: false
     property bool detachedShown: false
+    property bool animateGeometry: false
     property real presence: root.activeHere && !root.detached ? 1 : 0
+    readonly property real reveal: Math.max(0, Math.min(1, root.presence))
     readonly property bool activeHere: Popouts.screenName === root.screenName
         && (Popouts.currentName !== "" || Popouts.detachedMode !== "")
     readonly property bool detached: root.activeHere && Popouts.detachedMode === "winfo"
@@ -43,12 +45,11 @@ Item {
         barThickness: Config.bar.thickness, frameThickness: Config.appearance.frameThickness,
         cardWidth: root.shellW, cardHeight: root.shellH, anchorX: Popouts.anchorX, anchorY: Popouts.anchorY
     })
-    readonly property real slideOffset: (1 - root.presence) * 12
     readonly property string edge: Config.bar.edge
-    Behavior on shellX { Anim { type: Anim.DefaultSpatial } }
-    Behavior on shellY { Anim { type: Anim.DefaultSpatial } }
-    Behavior on shellWAnim { Anim { type: Anim.DefaultSpatial } }
-    Behavior on shellHAnim { Anim { type: Anim.DefaultSpatial } }
+    Behavior on shellX { enabled: root.animateGeometry; Anim { type: Anim.DefaultSpatial } }
+    Behavior on shellY { enabled: root.animateGeometry; Anim { type: Anim.DefaultSpatial } }
+    Behavior on shellWAnim { enabled: root.animateGeometry; Anim { type: Anim.DefaultSpatial } }
+    Behavior on shellHAnim { enabled: root.animateGeometry; Anim { type: Anim.DefaultSpatial } }
     readonly property real maskX: root.activeHere ? (root.detached ? root.winfoRect.x : (root.cardW > 0 ? root.placed.x : 0)) : 0
     readonly property real maskY: root.activeHere ? (root.detached ? root.winfoRect.y : (root.cardW > 0 ? root.placed.y : 0)) : 0
     readonly property real maskWidth: root.activeHere ? (root.detached ? root.winfoRect.width : (root.cardW > 0 ? root.placed.width : 0)) : 0
@@ -117,10 +118,19 @@ Item {
             root.detachedShown = Popouts.detachedMode === "winfo";
             root.syncDisplayed();
             root.focusKeyboard();
-        } else if (root.displayedName !== "" || root.detachedShown || root.closing) {
-            root.closingDetached = root.detachedShown;
-            root.closing = true;
-            closingTimer.restart();
+            // Opening snaps geometry to the final clamped position and reveals
+            // by clipping from the bar edge; only later popout switches animate.
+            Qt.callLater(() => {
+                if (root.activeHere)
+                    root.animateGeometry = true;
+            });
+        } else {
+            root.animateGeometry = false;
+            if (root.displayedName !== "" || root.detachedShown || root.closing) {
+                root.closingDetached = root.detachedShown;
+                root.closing = true;
+                closingTimer.restart();
+            }
         }
     }
     Connections {
@@ -142,59 +152,72 @@ Item {
         }
     }
     Item {
-        id: popoutVisual
-        anchors.fill: parent
+        id: revealClip
         visible: root.showCard
-        opacity: root.presence
-        transform: Translate {
-            x: root.edge === "left" ? -root.slideOffset : root.edge === "right" ? root.slideOffset : 0
-            y: root.edge === "top" ? -root.slideOffset : root.edge === "bottom" ? root.slideOffset : 0
-        }
-        PopoutFrame {
-            anchors.fill: parent
-            shellX: root.shellX
-            shellY: root.shellY
-            shellWidth: root.shellWAnim
-            shellHeight: root.shellHAnim
-            presence: root.presence
-        }
+        clip: true
+        readonly property real shapeW: Math.max(0, popoutFrame.bounds.right - popoutFrame.bounds.left)
+        readonly property real shapeH: Math.max(0, popoutFrame.bounds.bottom - popoutFrame.bounds.top)
+        x: root.edge === "left" ? popoutFrame.bounds.left
+            : root.edge === "right" ? popoutFrame.bounds.right - width : 0
+        y: root.edge === "top" ? popoutFrame.bounds.top
+            : root.edge === "bottom" ? popoutFrame.bounds.bottom - height : 0
+        width: root.edge === "left" || root.edge === "right"
+            ? shapeW * root.reveal : root.width
+        height: root.edge === "top" || root.edge === "bottom"
+            ? shapeH * root.reveal : root.height
+
         Item {
-            id: shell
-            x: root.shellX
-            y: root.shellY
-            width: root.shellWAnim
-            height: root.shellHAnim
-            StyledRect {
-                id: card
-                x: root.edge === "right" ? shell.width - width - 12 : 12
-                y: root.edge === "bottom" ? shell.height - height - 12 : 12
-                width: Math.max(0, shell.width - 24)
-                height: Math.max(0, shell.height - 24)
-                radius: Appearance.radii.cardLarge
-                color: Colors.surface_container
+            id: popoutVisual
+            x: -revealClip.x
+            y: -revealClip.y
+            width: root.width
+            height: root.height
+            PopoutFrame {
+                id: popoutFrame
+                anchors.fill: parent
+                shellX: root.shellX
+                shellY: root.shellY
+                shellWidth: root.shellWAnim
+                shellHeight: root.shellHAnim
             }
             Item {
-                id: contentViewport
-                x: card.x + 16
-                y: card.y + 16
-                width: Math.max(0, card.width - 32)
-                height: Math.max(0, card.height - 32)
-                clip: true
-                Flickable {
-                    id: contentFlick
-                    anchors.fill: parent
-                    contentWidth: width
-                    contentHeight: root.contentHeight
-                    flickableDirection: Flickable.VerticalFlick
-                    boundsBehavior: Flickable.StopAtBounds
-                    interactive: contentHeight > height
+                id: shell
+                x: root.shellX
+                y: root.shellY
+                width: root.shellWAnim
+                height: root.shellHAnim
+                StyledRect {
+                    id: card
+                    x: root.edge === "right" ? shell.width - width - 12 : 12
+                    y: root.edge === "bottom" ? shell.height - height - 12 : 12
+                    width: Math.max(0, shell.width - 24)
+                    height: Math.max(0, shell.height - 24)
+                    radius: Appearance.radii.cardLarge
+                    color: Colors.surface_container
+                }
+                Item {
+                    id: contentViewport
+                    x: card.x + 16
+                    y: card.y + 16
+                    width: Math.max(0, card.width - 32)
+                    height: Math.max(0, card.height - 32)
                     clip: true
-                    Loader {
-                        id: contentLoader
-                        active: root.activeHere || root.closing
-                        width: root.contentWidth
-                        height: root.contentHeight
-                        sourceComponent: root.currentComp
+                    Flickable {
+                        id: contentFlick
+                        anchors.fill: parent
+                        contentWidth: width
+                        contentHeight: root.contentHeight
+                        flickableDirection: Flickable.VerticalFlick
+                        boundsBehavior: Flickable.StopAtBounds
+                        interactive: contentHeight > height
+                        clip: true
+                        Loader {
+                            id: contentLoader
+                            active: root.activeHere || root.closing
+                            width: root.contentWidth
+                            height: root.contentHeight
+                            sourceComponent: root.currentComp
+                        }
                     }
                 }
             }
@@ -242,42 +265,15 @@ Item {
                 event.accepted = true;
         }
     }
-    Component {
-        id: lockstatusComp
-        LockStatusPopout {}
-    }
-    Component {
-        id: audioComp
-        AudioPopout {}
-    }
-    Component {
-        id: activewindowComp
-        ActiveWindowPopout {}
-    }
-    Component {
-        id: networkComp
-        NetworkPopout {}
-    }
-    Component {
-        id: wirelesspasswordComp
-        WirelessPasswordPopout {}
-    }
-    Component {
-        id: bluetoothComp
-        BluetoothPopout {}
-    }
-    Component {
-        id: batteryComp
-        BatteryPopout {}
-    }
-    Component {
-        id: kblayoutComp
-        KbLayoutPopout {}
-    }
-    Component {
-        id: traymenuComp
-        TrayMenuPopout {}
-    }
+    Component { id: lockstatusComp; LockStatusPopout {} }
+    Component { id: audioComp; AudioPopout {} }
+    Component { id: activewindowComp; ActiveWindowPopout {} }
+    Component { id: networkComp; NetworkPopout {} }
+    Component { id: wirelesspasswordComp; WirelessPasswordPopout {} }
+    Component { id: bluetoothComp; BluetoothPopout {} }
+    Component { id: batteryComp; BatteryPopout {} }
+    Component { id: kblayoutComp; KbLayoutPopout {} }
+    Component { id: traymenuComp; TrayMenuPopout {} }
     Component {
         id: winfoComp
         WindowInfo {

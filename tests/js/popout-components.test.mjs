@@ -123,6 +123,22 @@ test("tray menu waits for asynchronous children before empty-menu close", () => 
     assert.ok(!tray.includes("Qt.callLater(root.closeIfEmpty)"));
 });
 
+test("tray menu keeps its content displayed during the closing animation", () => {
+    const tray = read("quickshell/modules/popouts/TrayMenuPopout.qml");
+    assert.match(tray, /property var heldItem: null/);
+    assert.match(tray, /readonly property var trayItem: root\.heldItem/);
+});
+
+test("popout host reveal-clips from the bar edge at final clamped geometry", () => {
+    const host = read("quickshell/modules/popouts/PopoutHost.qml");
+    const frame = read("quickshell/modules/popouts/PopoutFrame.qml");
+    assert.match(host, /id:\s*revealClip[\s\S]*?clip:\s*true/);
+    assert.match(host, /shapeW \* root\.reveal/);
+    assert.match(host, /shapeH \* root\.reveal/);
+    assert.match(host, /Behavior on shellX \{ enabled: root\.animateGeometry/);
+    assert.match(frame, /readonly property var bounds:/);
+});
+
 test("popout frame merges into every touched frame edge with mirrored flares", () => {
     const frame = read("quickshell/modules/popouts/PopoutFrame.qml");
     assert.match(frame, /touchLeft:/);

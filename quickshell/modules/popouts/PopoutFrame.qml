@@ -16,7 +16,6 @@ Item {
     property real shellY: 0
     property real shellWidth: 0
     property real shellHeight: 0
-    property real presence: 1
 
     readonly property string edge: Config.bar.edge
     readonly property int frameThickness: Config.appearance.frameThickness
@@ -111,6 +110,24 @@ Item {
         return list;
     }
 
+    // Screen-space bounds of the shell plus all flares, used by the host to
+    // clip-reveal the whole popout from the bar edge while its geometry stays
+    // at the final connected position.
+    readonly property var bounds: {
+        const R = Appearance.radii.flare;
+        let left = root.shellX - (root.touchLeft ? 1 : 0);
+        let top = root.shellY - (root.touchTop ? 1 : 0);
+        let right = root.shellX + root.shellWidth + (root.touchRight ? 1 : 0);
+        let bottom = root.shellY + root.shellHeight + (root.touchBottom ? 1 : 0);
+        for (const f of root.flares) {
+            left = Math.min(left, f.x);
+            top = Math.min(top, f.y);
+            right = Math.max(right, f.x + R);
+            bottom = Math.max(bottom, f.y + R);
+        }
+        return { left: left, top: top, right: right, bottom: bottom };
+    }
+
     Shape {
         anchors.fill: parent
 
@@ -135,7 +152,6 @@ Item {
             fillCorner: modelData.corner
             x: modelData.x
             y: modelData.y
-            scale: root.presence
         }
     }
 }

@@ -11,11 +11,15 @@ ColumnLayout {
     id: root
 
     property var stack: []
+    // Keep the last shown tray item/menu while the popout fades out: Popouts.close()
+    // clears Popouts.trayItem immediately, and following that would empty the menu
+    // and collapse the card before the closing animation can play.
+    property var heldItem: null
 
-    readonly property var trayItem: Popouts.trayItem
+    readonly property var trayItem: root.heldItem
     readonly property var currentMenu: root.stack.length > 0
         ? root.stack[root.stack.length - 1]
-        : (root.trayItem ? root.trayItem.menu : null)
+        : (root.heldItem ? root.heldItem.menu : null)
 
     spacing: 4
     implicitWidth: 300
@@ -52,7 +56,11 @@ ColumnLayout {
             Popouts.close();
     }
 
-    Component.onCompleted: root.scheduleEmptyCheck()
+    Component.onCompleted: {
+        if (Popouts.currentName === "traymenu" && Popouts.trayItem)
+            root.heldItem = Popouts.trayItem;
+        root.scheduleEmptyCheck();
+    }
 
     Timer {
         id: emptyCheckTimer
@@ -65,20 +73,23 @@ ColumnLayout {
         target: Popouts
 
         function onTrayItemChanged() {
-            if (Popouts.currentName === "traymenu") {
+            if (Popouts.currentName !== "traymenu" || !Popouts.trayItem)
+                return;
+            if (root.heldItem !== Popouts.trayItem) {
+                root.heldItem = Popouts.trayItem;
                 root.stack = [];
                 Popouts.setTrayDepth(0);
-                root.scheduleEmptyCheck();
             }
+            root.scheduleEmptyCheck();
         }
 
         function onCurrentNameChanged() {
-            if (Popouts.currentName !== "traymenu") {
-                root.stack = [];
-                Popouts.setTrayDepth(0);
-            } else {
+            if (Popouts.currentName === "traymenu" && Popouts.trayItem)
+                root.heldItem = Popouts.trayItem;
+            // Closing clears currentName/trayItem; keep heldItem/stack so the
+            // popout keeps its content until PopoutHost finishes fading out.
+            if (Popouts.currentName === "traymenu")
                 root.scheduleEmptyCheck();
-            }
         }
     }
 
