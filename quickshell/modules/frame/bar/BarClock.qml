@@ -18,7 +18,11 @@ StyledRect {
     readonly property bool showIcon: Config.bar.clock.showIcon
     readonly property bool showSeconds: Config.bar.clock.showSeconds
     readonly property bool background: Config.bar.clock.background
-    readonly property int padding: root.background ? 8 : 0
+    readonly property int capsuleThickness: 44
+    readonly property int paddingX: root.background ? (root.vertical ? 5 : 12) : 0
+    readonly property int paddingY: root.background ? 8 : 0
+    readonly property real contentWidth: root.vertical ? verticalContent.implicitWidth : horizontalContent.implicitWidth
+    readonly property real contentHeight: root.vertical ? verticalContent.implicitHeight : horizontalContent.implicitHeight
 
     readonly property int hour: use12h ? (clock.hours % 12 || 12) : clock.hours
     readonly property string hh: (hour < 10 ? "0" : "") + hour
@@ -30,14 +34,15 @@ StyledRect {
     readonly property int timeSize: 18
 
     implicitWidth: root.vertical
-        ? Math.max(verticalContent.implicitWidth, 24) + root.padding * 2
-        : horizontalContent.implicitWidth + root.padding * 2
+        ? Math.max(root.background ? root.capsuleThickness : 24, Math.ceil(root.contentWidth) + root.paddingX * 2)
+        : Math.ceil(root.contentWidth) + root.paddingX * 2
     implicitHeight: root.vertical
-        ? verticalContent.implicitHeight + root.padding * 2
-        : horizontalContent.implicitHeight + root.padding * 2
+        ? Math.ceil(root.contentHeight) + root.paddingY * 2
+        : Math.max(root.background ? root.capsuleThickness : 0, Math.ceil(root.contentHeight) + root.paddingY * 2)
 
-    color: root.background ? Colors.surface_container : "transparent"
-    radius: root.background ? (root.vertical ? root.width / 2 : root.height / 2) : 18
+    // Same capsule color and thickness as the tray and status capsules.
+    color: root.background ? Colors.surface_container_high : "transparent"
+    radius: root.background ? root.capsuleThickness / 2 : 18
 
     Behavior on color {
         ColorAnimation {
