@@ -1,26 +1,47 @@
 .pragma library
 
-// Navigation entries for the settings window. Pages with implemented: true
-// show a placeholder until their step adds the real controls.
+// Navigation entries for the settings window. `section` groups pages in the
+// sidebar; page ids are part of the public IPC/CLI contract.
 var pages = [
     {
         id: "appearance",
+        section: "Appearance",
         title: "Appearance",
-        subtitle: "Wallpaper, user icon, Material palette and per-app theming",
+        subtitle: "User icon, CLI colour scheme, palette and per-app theming",
         icon: "palette",
-        keywords: "wallpaper user avatar profile icon mode dark light scheme type contrast palette colors theming kitty starship gtk qt btop hyprland quickshell",
+        keywords: "user avatar profile icon mode dark light scheme name flavour flavour preset named dynamic catppuccin gruvbox rosepine contrast palette colors theming kitty starship gtk qt btop hyprland quickshell",
+        implemented: true
+    },
+    {
+        id: "wallpaper",
+        section: "Appearance",
+        title: "Wallpaper",
+        subtitle: "Current wallpaper, library folder and picking",
+        icon: "wallpaper",
+        keywords: "wallpaper current image gallery folder picker library awww regenerate palette",
+        implemented: true
+    },
+    {
+        id: "animations",
+        section: "Appearance",
+        title: "Animations",
+        subtitle: "Animation scale and motion curves",
+        icon: "animation",
+        keywords: "animation scale motion duration easing curve",
         implemented: true
     },
     {
         id: "bar",
+        section: "Shell",
         title: "Bar",
         subtitle: "Bar edge, behavior, modules, workspaces, tray, status icons, clock and scroll actions",
         icon: "toolbar",
-        keywords: "edge left top right bottom thickness frame persistent auto hide show on hover drag threshold modules order reorder launcher workspaces active window spacer system tray tray background recolour compact status icons lock keys keyboard layout microphone clock power workspace style shapes material count active indicator trail occupied background unoccupied per monitor windows max window icons category icons show title compact inverted seconds icon background scroll actions volume brightness date",
+        keywords: "edge left top right bottom thickness frame persistent auto hide show on hover drag threshold modules order reorder launcher workspaces active window spacer system tray tray background recolour compact status icons lock keys keyboard layout microphone clock power workspace style shapes material caelestia count active indicator trail occupied background unoccupied per monitor windows max window icons category icons show title compact inverted seconds icon background scroll actions volume brightness date",
         implemented: true
     },
     {
         id: "monitors",
+        section: "Shell",
         title: "Monitors",
         subtitle: "Arrangement, resolution, scaling and main monitor",
         icon: "monitor",
@@ -29,6 +50,7 @@ var pages = [
     },
     {
         id: "drawers",
+        section: "Shell",
         title: "Drawers",
         subtitle: "Drawer widths, hover behavior and timing",
         icon: "view_sidebar",
@@ -36,31 +58,8 @@ var pages = [
         implemented: true
     },
     {
-        id: "dashboard",
-        title: "Dashboard",
-        subtitle: "Weather location, units, resource rings and poll interval",
-        icon: "dashboard",
-        keywords: "dashboard tabs media performance weather calendar clock seconds lyrics visualiser profile uptime weather city location latitude longitude lat lon units metric imperial celsius fahrenheit refresh forecast resources interval poll cpu ram storage disk network battery rings bar module",
-        implemented: true
-    },
-    {
-        id: "launcher",
-        title: "Launcher",
-        subtitle: "Result count, filter chips, prefixes and wallpaper grid",
-        icon: "apps",
-        keywords: "launcher results chips actions calculator emoji prefixes wallpapers folder grid columns rows aspect palette preview",
-        implemented: true
-    },
-    {
-        id: "files",
-        title: "File Manager",
-        subtitle: "Start folder, view, hidden files, preview, sorting and shortcuts",
-        icon: "folder",
-        keywords: "file manager files browser start folder directory view list grid hidden dotfiles preview panel sort name size modified descending reverse shortcuts keys super e",
-        implemented: true
-    },
-    {
         id: "notifications",
+        section: "Shell",
         title: "Notifications",
         subtitle: "Toast position, timeout and do not disturb",
         icon: "notifications",
@@ -68,23 +67,35 @@ var pages = [
         implemented: true
     },
     {
-        id: "wallpaper",
-        title: "Wallpaper",
-        subtitle: "Browse and pick wallpapers from a folder",
-        icon: "wallpaper",
-        keywords: "wallpaper image gallery folder picker awww",
+        id: "launcher",
+        section: "Features",
+        title: "Launcher",
+        subtitle: "Result count, filter chips, prefixes and wallpaper grid",
+        icon: "apps",
+        keywords: "launcher results chips actions calculator emoji prefixes wallpapers folder grid columns rows aspect palette preview",
         implemented: true
     },
     {
-        id: "animations",
-        title: "Animations",
-        subtitle: "Animation scale and motion curves",
-        icon: "animation",
-        keywords: "animation scale motion duration easing curve",
+        id: "dashboard",
+        section: "Features",
+        title: "Dashboard",
+        subtitle: "Weather location, units, resource rings and poll interval",
+        icon: "dashboard",
+        keywords: "dashboard tabs media performance weather calendar clock seconds lyrics visualiser profile uptime weather city location latitude longitude lat lon units metric imperial celsius fahrenheit refresh forecast resources interval poll cpu ram storage disk network battery rings bar module",
+        implemented: true
+    },
+    {
+        id: "files",
+        section: "Features",
+        title: "File Manager",
+        subtitle: "Start folder, view, hidden files, preview, sorting and shortcuts",
+        icon: "folder",
+        keywords: "file manager files browser start folder directory view list grid hidden dotfiles preview panel sort name size modified descending reverse shortcuts keys super e",
         implemented: true
     },
     {
         id: "keybinds",
+        section: "System",
         title: "Keybinds",
         subtitle: "Edit shell actions and add custom Hyprland Lua keybinds",
         icon: "keyboard",
@@ -92,7 +103,17 @@ var pages = [
         implemented: true
     },
     {
+        id: "cli",
+        section: "System",
+        title: "CLI",
+        subtitle: "Post-hooks, recorder arguments and CLI configuration",
+        icon: "terminal",
+        keywords: "cli command line tool post hook theme wallpaper recorder gpu screen extra args cli.json toggles resizer",
+        implemented: true
+    },
+    {
         id: "services",
+        section: "System",
         title: "Services",
         subtitle: "Weather, battery and other optional services",
         icon: "dns",
@@ -101,6 +122,7 @@ var pages = [
     },
     {
         id: "about",
+        section: "System",
         title: "About",
         subtitle: "Shell version, dependencies and credits",
         icon: "info",

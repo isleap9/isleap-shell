@@ -95,6 +95,12 @@ var fileManager = {
     sortDescending: false
 };
 
+var cli = {
+    themePostHook: "",
+    wallpaperPostHook: "",
+    recordExtraArgs: []
+};
+
 var dashboard = {
     enabled: true,
     openOnHover: true,

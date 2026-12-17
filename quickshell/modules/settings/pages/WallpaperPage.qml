@@ -5,7 +5,8 @@ import qs.config
 import qs.services
 import "../SettingsDefaults.js" as Defaults
 
-// Wallpaper library: browse images in a folder and apply one with matugen.
+// Wallpaper management: current wallpaper with quick actions plus the image
+// library for the selected folder. Applying uses awww and the CLI scheme engine.
 ColumnLayout {
     id: root
 
@@ -33,10 +34,110 @@ ColumnLayout {
         }
     }
 
+    FilePicker {
+        id: wallpaperDialog
+        title: "Choose a wallpaper"
+        filterLabel: "Image files"
+        filters: ["png", "jpg", "jpeg", "webp", "bmp", "gif", "jfif", "avif"]
+        onAccepted: path => Wallpaper.setWallpaper(path)
+    }
+
+    Card {
+        Layout.fillWidth: true
+        title: "Current wallpaper"
+        subtitle: "Set with awww; the isleap CLI then regenerates the palette and enabled app themes."
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 18
+
+            StyledRect {
+                Layout.preferredWidth: 168
+                Layout.preferredHeight: 102
+                radius: 18
+                color: Colors.surface_container_highest
+                clip: true
+
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    visible: Wallpaper.wallpaper.length > 0
+                    source: Wallpaper.sourceUrl
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                }
+
+                MaterialIcon {
+                    anchors.centerIn: parent
+                    visible: Wallpaper.wallpaper.length === 0
+                    icon: "wallpaper"
+                    size: 34
+                    color: Colors.outline
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 4
+
+                Text {
+                    Layout.fillWidth: true
+                    text: Wallpaper.fileName.length > 0 ? Wallpaper.fileName : "No wallpaper selected"
+                    color: Colors.on_surface
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: 16
+                    font.weight: Appearance.fonts.weightMedium
+                    elide: Text.ElideMiddle
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: Wallpaper.wallpaper.length > 0
+                        ? Wallpaper.wallpaper
+                        : "Choose an image to generate a palette from it."
+                    color: Colors.on_surface_variant
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: Appearance.fonts.caption
+                    elide: Text.ElideMiddle
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: Wallpaper.busy
+                    text: "Generating palette…"
+                    color: Colors.primary
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: Appearance.fonts.caption
+                }
+
+                RowLayout {
+                    Layout.topMargin: 8
+                    spacing: 8
+
+                    PillButton {
+                        text: "Choose wallpaper"
+                        icon: "image"
+                        filled: true
+                        onClicked: wallpaperDialog.open()
+                    }
+
+                    PillButton {
+                        text: "Regenerate"
+                        icon: "refresh"
+                        interactive: Wallpaper.wallpaper.length > 0
+                        onClicked: Wallpaper.regenerate()
+                    }
+                }
+            }
+        }
+    }
+
     Card {
         Layout.fillWidth: true
         title: "Wallpaper library"
-        subtitle: "Click an image to set it with awww and regenerate the Material palette."
+        subtitle: "Click an image to set it with awww and regenerate the active scheme palette."
 
         RowLayout {
             Layout.fillWidth: true

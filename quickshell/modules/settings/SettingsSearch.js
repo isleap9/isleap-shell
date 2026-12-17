@@ -3,10 +3,11 @@
 // Cross-page search index. Each entry maps a control to its settings page.
 var entries = [
     { page: "appearance", title: "User icon", description: "Choose an image shown in the control center header", keywords: "user avatar profile icon image account person face control center" },
-    { page: "appearance", title: "Wallpaper", description: "Choose an image or regenerate the palette", keywords: "wallpaper image file awww matugen choose" },
-    { page: "appearance", title: "Mode", description: "Dark or light Material surface palette", keywords: "dark light mode theme appearance" },
-    { page: "appearance", title: "Scheme type", description: "Matugen color generation style and chips", keywords: "scheme tonal spot vibrant expressive fidelity content neutral monochrome rainbow fruit salad smart palette matugen" },
-    { page: "appearance", title: "Contrast", description: "Boost or soften color separation", keywords: "contrast color palette" },
+    { page: "appearance", title: "Scheme", description: "Dynamic wallpaper scheme or a named preset", keywords: "scheme theme preset named dynamic wallpaper caelestia catppuccin dracula everforest gruvbox nord rosepine tokyonight cli" },
+    { page: "appearance", title: "Scheme flavour", description: "Flavour variant of the selected scheme", keywords: "scheme flavour flavor catppuccin mocha latte frappe macchiato gruvbox hard medium soft rosepine dawn main moon everforest" },
+    { page: "appearance", title: "Mode", description: "Dark or light mode available for the selected scheme", keywords: "dark light mode theme appearance scheme" },
+    { page: "appearance", title: "Dynamic style", description: "Matugen palette variant for the dynamic wallpaper scheme", keywords: "scheme dynamic style variant tonal spot vibrant expressive fidelity content neutral monochrome rainbow fruit salad smart matugen" },
+    { page: "appearance", title: "Contrast", description: "Boost or soften dynamic colour separation", keywords: "contrast color palette dynamic" },
     { page: "appearance", title: "Palette preview", description: "Live Material color role swatches", keywords: "palette preview swatch colors roles" },
     { page: "appearance", title: "Quickshell theming", description: "Apply generated palette to the shell", keywords: "quickshell shell theming colors" },
     { page: "appearance", title: "Hyprland theming", description: "Generated window border colors", keywords: "hyprland border theming" },
@@ -95,8 +96,9 @@ var entries = [
     { page: "notifications", title: "Auto-dismiss timeout", description: "Time before a toast hides itself", keywords: "notification toast timeout dismiss auto" },
     { page: "notifications", title: "Do not disturb", description: "Suppress notification toast popups", keywords: "dnd do not disturb notifications silent" },
 
+    { page: "wallpaper", title: "Current wallpaper", description: "Preview, choose or regenerate the application palette", keywords: "wallpaper current image choose regenerate palette awww scheme" },
     { page: "wallpaper", title: "Wallpaper folder", description: "Choose the folder scanned for wallpapers", keywords: "wallpaper folder gallery library picker" },
-    { page: "wallpaper", title: "Wallpaper grid", description: "Pick a wallpaper from folder thumbnails", keywords: "wallpaper grid thumbnails images set" },
+    { page: "wallpaper", title: "Wallpaper library", description: "Pick a wallpaper from folder thumbnails", keywords: "wallpaper grid thumbnails library images set" },
     { page: "wallpaper", title: "Refresh folder", description: "Rescan the wallpaper folder", keywords: "wallpaper refresh rescan folder" },
 
     { page: "animations", title: "Animation scale", description: "Global multiplier for animation duration", keywords: "animation scale speed duration motion disable" },
@@ -107,6 +109,11 @@ var entries = [
     { page: "keybinds", title: "Action keybinds", description: "Edit shell action key combinations", keywords: "keybind keybindings shortcuts actions launcher media brightness lock" },
     { page: "keybinds", title: "Custom keybinds", description: "Add your own key chord and command bindings", keywords: "keybind keybindings custom add new shortcut command exec lua hyprland" },
     { page: "keybinds", title: "Generated keybinds.lua", description: "Preview the generated Lua snippet file", keywords: "keybind keybindings lua generated file" },
+
+    { page: "cli", title: "Theme post-hook", description: "Command run by the CLI after applying a colour scheme", keywords: "cli post hook theme scheme command script environment" },
+    { page: "cli", title: "Wallpaper post-hook", description: "Command run by the CLI after changing the wallpaper", keywords: "cli post hook wallpaper command script environment" },
+    { page: "cli", title: "Recorder extra arguments", description: "Additional gpu-screen-recorder arguments for isleap record", keywords: "cli record recorder screen gpu-screen-recorder ffmpeg extra args flags" },
+    { page: "cli", title: "CLI configuration", description: "Path and summary of cli.json settings", keywords: "cli config cli.json toggles special workspace resizer rules" },
 
     { page: "services", title: "Battery status", description: "Show battery in the bar status capsule", keywords: "services battery bar" },
     { page: "services", title: "Weather service", description: "Optional weather integration preference", keywords: "services weather" },

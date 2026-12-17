@@ -14,9 +14,11 @@ ColumnLayout {
 
     readonly property var dependencies: [
         { cmd: "qs", name: "Quickshell", purpose: "Shell runtime and QML host" },
+        { cmd: "python3", name: "Python", purpose: "isleap CLI, scheme engine and file manager helper" },
         { cmd: "hyprctl", name: "Hyprland", purpose: "Compositor, workspaces and IPC" },
-        { cmd: "matugen", name: "Matugen", purpose: "Material You palette generation" },
+        { cmd: "matugen", name: "Matugen", purpose: "Dynamic scheme palette generation" },
         { cmd: "awww-daemon", name: "awww", purpose: "Wallpaper daemon" },
+        { cmd: "jq", name: "jq", purpose: "JSON parsing in helper scripts" },
         { cmd: "brightnessctl", name: "brightnessctl", purpose: "Laptop backlight control" },
         { cmd: "ddcutil", name: "ddcutil", purpose: "External monitor brightness (optional)" },
         { cmd: "hyprlock", name: "hyprlock", purpose: "Lock screen" },
@@ -25,9 +27,20 @@ ColumnLayout {
         { cmd: "wpctl", name: "wireplumber", purpose: "PipeWire CLI volume keys" },
         { cmd: "gsettings", name: "glib2", purpose: "GTK theme and dark mode settings" },
         { cmd: "fc-list", name: "fontconfig", purpose: "Font lookup" },
-        { cmd: "kitty", name: "kitty", purpose: "Terminal theming (optional)" },
+        { cmd: "kitty", name: "kitty", purpose: "Terminal theming and monitor editor (optional)" },
         { cmd: "starship", name: "starship", purpose: "Prompt theming (optional)" },
-        { cmd: "btop", name: "btop", purpose: "System monitor theming (optional)" }
+        { cmd: "btop", name: "btop", purpose: "System monitor theming (optional)" },
+        { cmd: "grim", name: "grim", purpose: "Screenshots (optional)" },
+        { cmd: "slurp", name: "slurp", purpose: "Region selection for screenshots and recording (optional)" },
+        { cmd: "fuzzel", name: "fuzzel", purpose: "Clipboard and emoji picker (optional)" },
+        { cmd: "swappy", name: "swappy", purpose: "Screenshot annotation (optional)" },
+        { cmd: "gpu-screen-recorder", name: "gpu-screen-recorder", purpose: "Screen recording (optional)" },
+        { cmd: "ffmpeg", name: "ffmpeg", purpose: "Recording media helpers (optional)" },
+        { cmd: "cliphist", name: "cliphist", purpose: "Clipboard history (optional)" },
+        { cmd: "wl-copy", name: "wl-clipboard", purpose: "Clipboard copy and paste (optional)" },
+        { cmd: "notify-send", name: "libnotify", purpose: "CLI notifications and recording prompts (optional)" },
+        { cmd: "trash-put", name: "trash-cli", purpose: "Trash fallback on non-home mounts (optional)" },
+        { cmd: "nvidia-smi", name: "nvidia-utils", purpose: "GPU card on the Performance tab (optional)" }
     ]
 
     property var installed: ({})
@@ -120,7 +133,7 @@ ColumnLayout {
 
                 Text {
                     Layout.fillWidth: true
-                    text: "Version 0.1.0 · Quickshell / Qt 6 QML"
+                    text: "isleap CLI 2.0.0 · Quickshell / Qt 6 QML"
                     color: Colors.outline
                     font.family: Appearance.fonts.ui
                     font.pixelSize: Appearance.fonts.caption
@@ -130,7 +143,7 @@ ColumnLayout {
 
         Text {
             Layout.fillWidth: true
-            text: "Config: " + Config.configPath + " · Palette: " + Colors.colorsPath
+            text: "Config: " + Config.configPath + " · CLI: " + Config.configDir + "/cli.json · Palette: " + Colors.colorsPath
             color: Colors.outline
             font.family: Appearance.fonts.mono
             font.pixelSize: 11

@@ -58,9 +58,13 @@ State and user settings:
   used when offline.
 
 The settings window is opened from the control center header or with
-`qs ipc call settings toggle`. It covers Appearance, Bar, Monitors, Drawers,
-Dashboard, Launcher, File Manager, Notifications, Wallpaper, Animations,
-Keybinds, Services and About, with cross-page search and per-page reset.
+`qs ipc call settings toggle`. Its sidebar groups pages under Appearance
+(Appearance, Wallpaper, Animations), Shell (Bar, Monitors, Drawers,
+Notifications), Features (Launcher, Dashboard, File Manager) and System
+(Keybinds, CLI, Services, About), with cross-page search, a scrollbar and
+per-page reset. Appearance → Theme selects dynamic or named CLI schemes,
+flavours, modes, Matugen variants and contrast; the CLI page edits the
+post-hooks and recorder arguments stored in `cli.json`.
 
 ## Hyprland Lua setup
 

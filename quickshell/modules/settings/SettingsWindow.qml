@@ -181,6 +181,8 @@ FloatingWindow {
                             return animationsComp;
                         case "keybinds":
                             return keybindsComp;
+                        case "cli":
+                            return cliComp;
                         case "services":
                             return servicesComp;
                         case "about":
@@ -253,6 +255,7 @@ FloatingWindow {
     Component { id: wallpaperComp; WallpaperPage {} }
     Component { id: animationsComp; AnimationsPage {} }
     Component { id: keybindsComp; KeybindsPage {} }
+    Component { id: cliComp; CliPage {} }
     Component { id: servicesComp; ServicesPage {} }
     Component { id: aboutComp; AboutPage {} }
     Component {

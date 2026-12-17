@@ -5,13 +5,15 @@ import qs.config
 import qs.services
 import "SettingsSearch.js" as SearchIndex
 
-// Left navigation column: title, page search field and filtered page list.
+// Left navigation column: title, search field, grouped page list with a
+// scrollbar and auto-scroll to the active page, or cross-page search results.
 ColumnLayout {
     id: root
 
     property var pages: []
     property string selectedId: ""
     property alias query: searchInput.text
+    property Item activeEntry: null
 
     signal pageSelected(string pageId)
     signal resultSelected(string pageId)
@@ -20,9 +22,50 @@ ColumnLayout {
     readonly property bool searching: query.trim().length > 0
     readonly property var searchResults: root.searching ? SearchIndex.find(query, root.pages) : []
 
+    readonly property var groupedPages: {
+        const groups = [];
+        for (let i = 0; i < root.pages.length; i++) {
+            const page = root.pages[i];
+            const section = page.section || "More";
+            let group = null;
+            for (let j = 0; j < groups.length; j++) {
+                if (groups[j].section === section) {
+                    group = groups[j];
+                    break;
+                }
+            }
+            if (!group) {
+                group = { section: section, pages: [] };
+                groups.push(group);
+            }
+            group.pages.push(page);
+        }
+        return groups;
+    }
+
     function clearQuery(): void {
         searchInput.text = "";
     }
+
+    function scrollToActive(): void {
+        if (!root.activeEntry || root.searching || !navFlick)
+            return;
+        const y = root.activeEntry.mapToItem(navColumn, 0, 0).y;
+        const h = root.activeEntry.height;
+        const maxY = Math.max(0, navColumn.implicitHeight - navFlick.height);
+        let target = navFlick.contentY;
+        if (y < target + 8)
+            target = Math.max(0, y - 12);
+        else if (y + h > target + navFlick.height - 8)
+            target = Math.min(maxY, y + h - navFlick.height + 12);
+        if (Math.abs(target - navFlick.contentY) > 0.5) {
+            navScroll.to = target;
+            navScroll.restart();
+        }
+    }
+
+    onSelectedIdChanged: Qt.callLater(root.scrollToActive)
+    Component.onCompleted: Qt.callLater(root.scrollToActive)
 
     spacing: 16
 
@@ -122,108 +165,175 @@ ColumnLayout {
         }
     }
 
-    Flickable {
-        id: navFlick
+    Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        contentWidth: width
-        contentHeight: navColumn.implicitHeight
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
 
-        Column {
-            id: navColumn
-            width: navFlick.width
-            spacing: 4
+        Flickable {
+            id: navFlick
+            anchors.fill: parent
+            contentWidth: width
+            contentHeight: navColumn.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
 
-            SettingsSearchResults {
-                visible: opacity > 0.001
-                opacity: root.searching ? 1 : 0
+            Column {
+                id: navColumn
                 width: navFlick.width
-                results: root.searchResults
-                pages: root.pages
-                onResultSelected: pageId => root.resultSelected(pageId)
+                spacing: 2
 
-                Behavior on opacity {
-                    Anim {
-                        type: Anim.DefaultEffects
-                    }
-                }
-            }
+                SettingsSearchResults {
+                    visible: opacity > 0.001
+                    opacity: root.searching ? 1 : 0
+                    width: navFlick.width
+                    results: root.searchResults
+                    pages: root.pages
+                    onResultSelected: pageId => root.resultSelected(pageId)
 
-            Repeater {
-                model: root.searching ? [] : root.pages
-
-                delegate: Item {
-                    id: navEntry
-
-                    required property var modelData
-                    readonly property bool active: root.selectedId === navEntry.modelData.id
-
-                    width: navColumn.width
-                    height: 44
-
-                    StyledRect {
-                        anchors.fill: parent
-                        radius: 22
-                        color: navEntry.active
-                            ? Colors.secondary_container
-                            : (entryMouse.containsMouse ? Colors.surface_container_high : "transparent")
-
-                        Behavior on color {
-                            CAnim {}
+                    Behavior on opacity {
+                        Anim {
+                            type: Anim.DefaultEffects
                         }
                     }
+                }
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 14
-                        spacing: 12
+                Repeater {
+                    model: root.searching ? [] : root.groupedPages
 
-                        MaterialIcon {
-                            icon: navEntry.modelData.icon
-                            size: 20
-                            color: navEntry.active ? Colors.on_secondary_container : Colors.on_surface_variant
+                    delegate: Column {
+                        id: groupColumn
 
-                            Behavior on color {
-                                CAnim {}
+                        required property var modelData
+                        readonly property var entries: groupColumn.modelData.pages || []
+
+                        width: navColumn.width
+                        spacing: 2
+
+                        Item {
+                            width: groupColumn.width
+                            height: 30
+
+                            Text {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 16
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 6
+                                text: groupColumn.modelData.section
+                                color: Colors.outline
+                                font.family: Appearance.fonts.ui
+                                font.pixelSize: 11
+                                font.weight: Appearance.fonts.weightMedium
+                                font.letterSpacing: 0.8
+                                font.capitalization: Font.AllUppercase
                             }
                         }
 
-                        Text {
-                            Layout.fillWidth: true
-                            text: navEntry.modelData.title
-                            color: navEntry.active ? Colors.on_secondary_container : Colors.on_surface
-                            font.family: Appearance.fonts.ui
-                            font.pixelSize: Appearance.fonts.body
-                            font.weight: navEntry.active ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
-                            elide: Text.ElideRight
-                            opacity: navEntry.modelData.implemented === false ? 0.65 : 1
+                        Repeater {
+                            model: groupColumn.entries
 
-                            Behavior on color {
-                                CAnim {}
+                            delegate: Item {
+                                id: navEntry
+
+                                required property var modelData
+                                readonly property bool active: root.selectedId === navEntry.modelData.id
+
+                                width: groupColumn.width
+                                height: 44
+
+                                Component.onCompleted: {
+                                    if (navEntry.active) {
+                                        root.activeEntry = navEntry;
+                                        Qt.callLater(root.scrollToActive);
+                                    }
+                                }
+                                onActiveChanged: {
+                                    if (navEntry.active) {
+                                        root.activeEntry = navEntry;
+                                        Qt.callLater(root.scrollToActive);
+                                    }
+                                }
+
+                                StyledRect {
+                                    anchors.fill: parent
+                                    radius: 22
+                                    color: navEntry.active
+                                        ? Colors.secondary_container
+                                        : (entryMouse.containsMouse ? Colors.surface_container_high : "transparent")
+
+                                    Behavior on color {
+                                        CAnim {}
+                                    }
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 16
+                                    anchors.rightMargin: 14
+                                    spacing: 12
+
+                                    MaterialIcon {
+                                        icon: navEntry.modelData.icon
+                                        size: 20
+                                        color: navEntry.active ? Colors.on_secondary_container : Colors.on_surface_variant
+
+                                        Behavior on color {
+                                            CAnim {}
+                                        }
+                                    }
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: navEntry.modelData.title
+                                        color: navEntry.active ? Colors.on_secondary_container : Colors.on_surface
+                                        font.family: Appearance.fonts.ui
+                                        font.pixelSize: Appearance.fonts.body
+                                        font.weight: navEntry.active ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                                        elide: Text.ElideRight
+                                        opacity: navEntry.modelData.implemented === false ? 0.65 : 1
+
+                                        Behavior on color {
+                                            CAnim {}
+                                        }
+                                    }
+                                }
+
+                                StateLayer {
+                                    radius: 22
+                                    tint: navEntry.active ? Colors.on_secondary_container : Colors.on_surface
+                                    hovered: entryMouse.containsMouse
+                                    pressed: entryMouse.pressed
+                                }
+
+                                MouseArea {
+                                    id: entryMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.pageSelected(navEntry.modelData.id)
+                                }
                             }
                         }
                     }
-
-                    StateLayer {
-                        radius: 22
-                        tint: navEntry.active ? Colors.on_secondary_container : Colors.on_surface
-                        hovered: entryMouse.containsMouse
-                        pressed: entryMouse.pressed
-                    }
-
-                    MouseArea {
-                        id: entryMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.pageSelected(navEntry.modelData.id)
-                    }
                 }
             }
+        }
 
+        ScrollBar {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 12
+            flickable: navFlick
+            z: 10
+        }
+
+        NumberAnimation {
+            id: navScroll
+            target: navFlick
+            property: "contentY"
+            duration: Appearance.anim.standard
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.standardCurve
         }
     }
 
