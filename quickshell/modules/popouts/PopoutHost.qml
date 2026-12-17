@@ -14,10 +14,15 @@ Item {
     z: 30
     property string screenName: ""
     property string displayedName: ""
+    property bool closing: false
+    property bool closingDetached: false
+    property bool detachedShown: false
     property real presence: root.activeHere && !root.detached ? 1 : 0
     readonly property bool activeHere: Popouts.screenName === root.screenName
         && (Popouts.currentName !== "" || Popouts.detachedMode !== "")
     readonly property bool detached: root.activeHere && Popouts.detachedMode === "winfo"
+    readonly property bool showCard: root.displayedName !== "" && root.shellW > 0 && root.shellH > 0
+        && (root.activeHere ? Popouts.detachedMode !== "winfo" : (root.closing && !root.closingDetached))
     readonly property real contentWidth: Helpers.popoutWidth(root.displayedName)
     readonly property real contentHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
     readonly property real cardW: root.contentWidth > 0 ? root.contentWidth + 32 : 0
@@ -31,22 +36,12 @@ Item {
     readonly property real winfoWidth: winfoLoader.item ? winfoLoader.item.implicitWidth : 0
     readonly property real winfoHeight: winfoLoader.item ? winfoLoader.item.implicitHeight : 0
     readonly property var winfoRect: Geometry.centered({
-        width: root.width,
-        height: root.height,
-        itemWidth: root.winfoWidth,
-        itemHeight: root.winfoHeight
+        width: root.width, height: root.height, itemWidth: root.winfoWidth, itemHeight: root.winfoHeight
     })
     readonly property var placed: Geometry.place({
-        width: root.width,
-        height: root.height,
-        edge: Config.bar.edge,
-        barThickness: Config.bar.thickness,
-        frameThickness: Config.appearance.frameThickness,
-        cardWidth: root.shellW,
-        cardHeight: root.shellH,
-        anchorX: Popouts.anchorX,
-        anchorY: Popouts.anchorY,
-        margin: 12
+        width: root.width, height: root.height, edge: Config.bar.edge,
+        barThickness: Config.bar.thickness, frameThickness: Config.appearance.frameThickness,
+        cardWidth: root.shellW, cardHeight: root.shellH, anchorX: Popouts.anchorX, anchorY: Popouts.anchorY, margin: 12
     })
     readonly property real slideOffset: (1 - root.presence) * 12
     readonly property string edge: Config.bar.edge
@@ -54,36 +49,22 @@ Item {
     Behavior on shellY { Anim { type: Anim.DefaultSpatial } }
     Behavior on shellWAnim { Anim { type: Anim.DefaultSpatial } }
     Behavior on shellHAnim { Anim { type: Anim.DefaultSpatial } }
-    readonly property real maskX: root.activeHere
-        ? (root.detached ? root.winfoRect.x : (root.cardW > 0 ? root.placed.x : 0)) : 0
-    readonly property real maskY: root.activeHere
-        ? (root.detached ? root.winfoRect.y : (root.cardW > 0 ? root.placed.y : 0)) : 0
-    readonly property real maskWidth: root.activeHere
-        ? (root.detached ? root.winfoRect.width : (root.cardW > 0 ? root.placed.width : 0)) : 0
-    readonly property real maskHeight: root.activeHere
-        ? (root.detached ? root.winfoRect.height : (root.cardW > 0 ? root.placed.height : 0)) : 0
+    readonly property real maskX: root.activeHere ? (root.detached ? root.winfoRect.x : (root.cardW > 0 ? root.placed.x : 0)) : 0
+    readonly property real maskY: root.activeHere ? (root.detached ? root.winfoRect.y : (root.cardW > 0 ? root.placed.y : 0)) : 0
+    readonly property real maskWidth: root.activeHere ? (root.detached ? root.winfoRect.width : (root.cardW > 0 ? root.placed.width : 0)) : 0
+    readonly property real maskHeight: root.activeHere ? (root.detached ? root.winfoRect.height : (root.cardW > 0 ? root.placed.height : 0)) : 0
     readonly property var currentComp: {
         switch (root.displayedName) {
-        case "lockstatus":
-            return lockstatusComp;
-        case "audio":
-            return audioComp;
-        case "activewindow":
-            return activewindowComp;
-        case "network":
-            return networkComp;
-        case "wirelesspassword":
-            return wirelesspasswordComp;
-        case "bluetooth":
-            return bluetoothComp;
-        case "battery":
-            return batteryComp;
-        case "kblayout":
-            return kblayoutComp;
-        case "traymenu":
-            return traymenuComp;
-        default:
-            return null;
+        case "lockstatus": return lockstatusComp;
+        case "audio": return audioComp;
+        case "activewindow": return activewindowComp;
+        case "network": return networkComp;
+        case "wirelesspassword": return wirelesspasswordComp;
+        case "bluetooth": return bluetoothComp;
+        case "battery": return batteryComp;
+        case "kblayout": return kblayoutComp;
+        case "traymenu": return traymenuComp;
+        default: return null;
         }
     }
     function syncDisplayed(): void {
@@ -108,23 +89,38 @@ Item {
             return;
         Popouts.close();
     }
-    opacity: root.activeHere ? 1 : 0
-    visible: opacity > 0.001
+    visible: root.activeHere || root.closing
     enabled: root.activeHere
-    Behavior on opacity {
-        Anim {
-            type: Anim.DefaultEffects
-        }
-    }
     Behavior on presence {
         Anim {
             type: Anim.DefaultSpatial
         }
     }
+    Timer {
+        id: closingTimer
+        interval: Math.max(1, Appearance.anim.defaultSpatial)
+        repeat: false
+        onTriggered: {
+            if (!root.activeHere) {
+                root.closing = false;
+                root.closingDetached = false;
+                root.detachedShown = false;
+                root.displayedName = "";
+            }
+        }
+    }
     onActiveHereChanged: {
         if (root.activeHere) {
+            root.closing = false;
+            root.closingDetached = false;
+            closingTimer.stop();
+            root.detachedShown = Popouts.detachedMode === "winfo";
             root.syncDisplayed();
             root.focusKeyboard();
+        } else if (root.displayedName !== "" || root.detachedShown || root.closing) {
+            root.closingDetached = root.detachedShown;
+            root.closing = true;
+            closingTimer.restart();
         }
     }
     Connections {
@@ -134,6 +130,8 @@ Item {
             root.focusKeyboard();
         }
         function onDetachedModeChanged() {
+            if (root.activeHere)
+                root.detachedShown = Popouts.detachedMode === "winfo";
             root.syncDisplayed();
             root.focusKeyboard();
         }
@@ -144,7 +142,7 @@ Item {
     Item {
         id: popoutVisual
         anchors.fill: parent
-        visible: root.activeHere && root.displayedName !== "" && Popouts.detachedMode !== "winfo" && root.shellW > 0 && root.shellH > 0
+        visible: root.showCard
         opacity: root.presence
         transform: Translate {
             x: root.edge === "left" ? -root.slideOffset : root.edge === "right" ? root.slideOffset : 0
@@ -191,7 +189,7 @@ Item {
                     clip: true
                     Loader {
                         id: contentLoader
-                        active: root.activeHere
+                        active: root.activeHere || root.closing
                         width: root.contentWidth
                         height: root.contentHeight
                         sourceComponent: root.currentComp
@@ -214,7 +212,7 @@ Item {
     }
     Loader {
         id: winfoLoader
-        active: root.activeHere && Popouts.detachedMode === "winfo"
+        active: root.activeHere && Popouts.detachedMode === "winfo" || root.closing && root.closingDetached
         sourceComponent: winfoComp
         x: root.winfoRect.x
         y: root.winfoRect.y

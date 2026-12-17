@@ -43,12 +43,23 @@ ColumnLayout {
         return false;
     }
 
-    function closeIfEmpty(): void {
+    function scheduleEmptyCheck(): void {
+        emptyCheckTimer.restart();
+    }
+
+    function checkEmptyNow(): void {
         if (!Helpers.hasMenuEntries(opener.children))
             Popouts.close();
     }
 
-    Component.onCompleted: Qt.callLater(root.closeIfEmpty)
+    Component.onCompleted: root.scheduleEmptyCheck()
+
+    Timer {
+        id: emptyCheckTimer
+        interval: 150
+        repeat: false
+        onTriggered: root.checkEmptyNow()
+    }
 
     Connections {
         target: Popouts
@@ -57,7 +68,7 @@ ColumnLayout {
             if (Popouts.currentName === "traymenu") {
                 root.stack = [];
                 Popouts.setTrayDepth(0);
-                Qt.callLater(root.closeIfEmpty);
+                root.scheduleEmptyCheck();
             }
         }
 
@@ -66,7 +77,7 @@ ColumnLayout {
                 root.stack = [];
                 Popouts.setTrayDepth(0);
             } else {
-                Qt.callLater(root.closeIfEmpty);
+                root.scheduleEmptyCheck();
             }
         }
     }
@@ -81,7 +92,7 @@ ColumnLayout {
 
         function onChildrenChanged() {
             if (Popouts.currentName === "traymenu")
-                Qt.callLater(root.closeIfEmpty);
+                root.scheduleEmptyCheck();
         }
     }
 

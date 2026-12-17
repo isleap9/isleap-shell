@@ -95,7 +95,22 @@ test("keyboard layout and tray menu popouts are implemented and registered", () 
 test("popout host gates per-screen rendering, unloads content and clips overflow", () => {
     const host = read("quickshell/modules/popouts/PopoutHost.qml");
     assert.match(host, /winfoLoader[\s\S]*?active:\s*root\.activeHere\s*&&\s*Popouts\.detachedMode === "winfo"/);
-    assert.match(host, /id: contentLoader[\s\S]*?active:\s*root\.activeHere/);
+    assert.match(host, /id: contentLoader[\s\S]*?active:\s*root\.activeHere\s*\|\|\s*root\.closing/);
     assert.match(host, /Flickable/);
     assert.match(host, /clip:\s*true/);
+});
+
+test("popout host animates close before unloading content", () => {
+    const host = read("quickshell/modules/popouts/PopoutHost.qml");
+    assert.match(host, /property bool closing: false/);
+    assert.match(host, /visible:\s*root\.activeHere\s*\|\|\s*root\.closing/);
+    assert.match(host, /closingTimer/);
+    assert.match(host, /interval:\s*Math\.max\(1,\s*Appearance\.anim\.defaultSpatial\)/);
+});
+
+test("tray menu waits for asynchronous children before empty-menu close", () => {
+    const tray = read("quickshell/modules/popouts/TrayMenuPopout.qml");
+    assert.match(tray, /id:\s*emptyCheckTimer/);
+    assert.match(tray, /scheduleEmptyCheck/);
+    assert.ok(!tray.includes("Qt.callLater(root.closeIfEmpty)"));
 });
