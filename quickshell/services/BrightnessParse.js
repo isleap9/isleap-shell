@@ -90,3 +90,99 @@ function parseValueArg(arg, currentPercent) {
     const target = direction === 0 ? amount : current + direction * amount;
     return Math.max(1, Math.min(100, Math.round(target)));
 }
+
+function queryPatch(previous, parsed) {
+    if (!parsed) {
+        if (previous && previous.available)
+            return {};
+        return { available: false };
+    }
+    return {
+        percent: Math.max(0, Math.min(100, Math.round(Number(parsed.percent) || 0))),
+        max: Number(parsed.max) || 100,
+        available: true
+    };
+}
+
+function coalesceSetQueue(queue, item) {
+    const next = Array.from(queue || []).filter(entry => entry.screenName !== item.screenName);
+    next.push(item);
+    return next;
+}
+
+function buildQueryCommand(method, monitor) {
+    const data = monitor || {};
+    if (method === "ddcutil")
+        return ["ddcutil", "--display", String(data.display ?? 0), "--sleep-multiplier", "0.2", "--brief", "getvcp", "10"];
+    if (method === "brightnessctl") {
+        const command = ["brightnessctl", "--machine-readable", "--class=backlight"];
+        if (data.device)
+            command.push("--device", String(data.device));
+        command.push("info");
+        return command;
+    }
+    if (method === "asdbctl")
+        return ["asdbctl", "get"];
+    return null;
+}
+
+function buildSetCommand(method, monitor, percent) {
+    const data = monitor || {};
+    const value = String(percent);
+    if (method === "ddcutil")
+        return ["ddcutil", "--display", String(data.display ?? 0), "--sleep-multiplier", "0.2", "setvcp", "10", value];
+    if (method === "brightnessctl") {
+        const command = ["brightnessctl", "--machine-readable", "--class=backlight"];
+        if (data.device)
+            command.push("--device", String(data.device));
+        command.push("set", value + "%");
+        return command;
+    }
+    if (method === "asdbctl")
+        return ["asdbctl", "set", value];
+    return null;
+}
+
+function parseQueryResult(method, text) {
+    if (method === "ddcutil")
+        return parseDdcInfo(text);
+    if (method === "brightnessctl")
+        return parseBrightnessctlInfo(text);
+    if (method === "asdbctl") {
+        const match = String(text ?? "").match(/(\d{1,3})/);
+        if (!match)
+            return null;
+        return { percent: Math.max(0, Math.min(100, parseInt(match[1], 10))), max: 100 };
+    }
+    return null;
+}
+
+function matchMonitor(monitors, query) {
+    const needle = String(query ?? "").trim().toLowerCase();
+    if (needle.length === 0)
+        return null;
+    return Array.from(monitors || []).find(monitor => String(monitor.display) === needle
+        || String(monitor.screenName).toLowerCase().includes(needle)
+        || String(monitor.connector).toLowerCase().includes(needle)
+        || String(monitor.model).toLowerCase().includes(needle)) ?? null;
+}
+
+function brightctlTarget(monitors) {
+    const list = Array.from(monitors || []);
+    const target = list.find(monitor => !monitor.method && /^(eDP|LVDS)/i.test(monitor.screenName))
+        ?? list.find(monitor => !monitor.method) ?? null;
+    return target ? target.screenName : "";
+}
+
+function ddcAssignments(monitors, text, asdbAvailable) {
+    const out = [];
+    for (const display of parseDdcDetect(text)) {
+        const connector = String(display.connector || "").replace(/^card\d+-/, "");
+        const match = Array.from(monitors || []).find(monitor => monitor.method.length === 0
+            && (monitor.screenName === connector || monitor.connector === connector));
+        if (!match || (String(match.model).includes("StudioDisplay") && asdbAvailable))
+            continue;
+        out.push({ screenName: match.screenName, display: display.display, connector: connector, model: display.model || match.model });
+    }
+    return out;
+}

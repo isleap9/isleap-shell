@@ -5,8 +5,15 @@ import { fileURLToPath } from "node:url";
 import { loadQmlLibrary } from "../lib/qml-library.mjs";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/services");
-const B = loadQmlLibrary(path.join(dir, "BatteryWarn.js"), ["crossedWarnLevel"]);
+const B = loadQmlLibrary(path.join(dir, "BatteryWarn.js"), ["crossedWarnLevel", "chargingChange"]);
 const I = loadQmlLibrary(path.join(dir, "IdleActions.js"), ["classifyIdleAction"]);
+
+test("chargingChange suppresses the first observation", () => {
+    assert.deepEqual(B.chargingChange(false, false, true), { seeded: true, onBattery: true, toast: null });
+    assert.deepEqual(B.chargingChange(true, true, false), { seeded: true, onBattery: false, toast: "plugged" });
+    assert.deepEqual(B.chargingChange(true, false, true), { seeded: true, onBattery: true, toast: "unplugged" });
+    assert.deepEqual(B.chargingChange(true, true, true), { seeded: true, onBattery: true, toast: null });
+});
 
 test("crossedWarnLevel finds the first level crossed downwards", () => {
     const levels = [{ level: 20, title: "20" }, { level: 5, title: "5", critical: true }, { level: 10, title: "10" }];

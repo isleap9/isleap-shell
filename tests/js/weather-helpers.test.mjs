@@ -5,7 +5,34 @@ import { fileURLToPath } from "node:url";
 import { loadQmlLibrary } from "../lib/qml-library.mjs";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/services");
-const W = loadQmlLibrary(path.join(dir, "WeatherHelpers.js"), ["resolveLocation", "applyUnit", "parseHourly"]);
+const W = loadQmlLibrary(path.join(dir, "WeatherHelpers.js"), ["resolveLocation", "applyUnit", "parseHourly",
+    "geocodeAction", "cacheMatchesLocation", "buildForecastUrl"]);
+
+test("geocodeAction distinguishes config city from services override", () => {
+    assert.equal(W.geocodeAction("", "city", "London", "London"), "config");
+    assert.equal(W.geocodeAction("Vienna", "city", "Vienna", "Vienna"), "override");
+    assert.equal(W.geocodeAction("   ", "city", "London", "London"), "config");
+});
+
+test("cacheMatchesLocation requires matching provenance and coordinates", () => {
+    assert.equal(W.cacheMatchesLocation({ schema: 4, locationKind: "ip", coords: { lat: 1, lon: 2 } }, "ip", "", null, null), true);
+    assert.equal(W.cacheMatchesLocation({ schema: 4, locationKind: "city", coords: { lat: 1, lon: 2 } }, "ip", "", null, null), false);
+    assert.equal(W.cacheMatchesLocation({ schema: 4, locationKind: "ip" }, "ip", "", null, null), false);
+    assert.equal(W.cacheMatchesLocation({ schema: 3, locationKind: "ip", coords: { lat: 1, lon: 2 } }, "ip", "", null, null), false);
+    assert.equal(W.cacheMatchesLocation({ schema: 4, locationKind: "coords", coords: { lat: 51.5, lon: -0.12 } }, "coords", "", 51.5, -0.12), true);
+    assert.equal(W.cacheMatchesLocation({ schema: 4, locationKind: "coords", coords: { lat: 48.2, lon: 16.37 } }, "coords", "", 51.5, -0.12), false);
+    assert.equal(W.cacheMatchesLocation({ schema: 4, locationKind: "city", locationName: "London", coords: { lat: 1, lon: 2 } }, "city", "London", null, null), true);
+    assert.equal(W.cacheMatchesLocation({ schema: 4, locationKind: "city", locationName: "Paris", coords: { lat: 1, lon: 2 } }, "city", "London", null, null), false);
+    assert.equal(W.cacheMatchesLocation({ schema: 4, locationKind: "coords", coords: { lat: 51.5, lon: -0.12 } }, "city", "London", null, null), false);
+});
+
+test("buildForecastUrl adds hourly and only fahrenheit units", () => {
+    const celsius = W.buildForecastUrl(51.5, -0.12, "celsius");
+    assert.ok(celsius.includes("hourly=temperature_2m,weather_code"));
+    assert.ok(!celsius.includes("temperature_unit=fahrenheit"));
+    const fahrenheit = W.buildForecastUrl(51.5, -0.12, "fahrenheit");
+    assert.ok(fahrenheit.includes("&temperature_unit=fahrenheit&wind_speed_unit=mph"));
+});
 
 test("resolveLocation precedence", () => {
     assert.deepEqual(W.resolveLocation("", "London", null, null), { kind: "city", city: "London" });

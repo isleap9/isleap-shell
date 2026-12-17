@@ -16,3 +16,15 @@ function crossedWarnLevel(previous, current, levels) {
     }
     return null;
 }
+
+// Decides whether a charging-state observation should toast. The first
+// observation seeds the state without toasting so a laptop booting on
+// battery does not show a spurious "Charger unplugged" toast.
+
+function chargingChange(seeded, previousOnBattery, onBattery) {
+    if (!seeded)
+        return { seeded: true, onBattery: !!onBattery, toast: null };
+    if (previousOnBattery === onBattery)
+        return { seeded: true, onBattery: !!onBattery, toast: null };
+    return { seeded: true, onBattery: !!onBattery, toast: onBattery ? "unplugged" : "plugged" };
+}

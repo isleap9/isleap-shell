@@ -178,3 +178,95 @@ function securityRequiresPassword(security) {
         return false;
     return true;
 }
+
+function isConnectedState(state) {
+    return /^connected(\s|$)/.test(String(state ?? ""));
+}
+
+function buildConnectCommand(ssid, password) {
+    const command = ["nmcli", "--wait", "30", "device", "wifi", "connect", String(ssid ?? "")];
+    if (String(password ?? "").length > 0)
+        command.push("password", String(password));
+    return command;
+}
+
+function mergeNetworks(rows, savedSsids, connectingSsid) {
+    const savedLower = Array.from(savedSsids || []).map(ssid => String(ssid).toLowerCase());
+    const connecting = String(connectingSsid || "").toLowerCase();
+    const bySsid = {};
+    for (const row of Array.from(rows || [])) {
+        const key = row.ssid.toLowerCase();
+        const existing = bySsid[key];
+        if (!existing || row.signal > existing.signal || (row.active && !existing.active))
+            bySsid[key] = row;
+    }
+    return Object.keys(bySsid).map(key => {
+        const row = bySsid[key];
+        return {
+            ssid: row.ssid,
+            signal: row.signal,
+            security: row.security,
+            active: row.active,
+            saved: savedLower.indexOf(key) !== -1,
+            connecting: connecting.length > 0 && connecting === key
+        };
+    });
+}
+
+function summarizeDevices(rows) {
+    const list = Array.from(rows || []);
+    const wifi = [];
+    const ethernet = [];
+    const connected = [];
+    for (const row of list) {
+        if (row.type === "wifi")
+            wifi.push(row.device);
+        else if (row.type === "ethernet")
+            ethernet.push(row.device);
+        if (row.type !== "loopback" && isConnectedState(row.state))
+            connected.push(row);
+    }
+    const wifiRow = connected.find(row => row.type === "wifi") ?? null;
+    const ethernetRow = connected.find(row => row.type === "ethernet") ?? null;
+    const chosen = wifiRow ?? ethernetRow ?? connected[0] ?? null;
+    return {
+        wirelessInterfaces: wifi,
+        ethernetInterfaces: ethernet,
+        ethernetRows: list.filter(row => row.type === "ethernet"),
+        isConnected: connected.length > 0,
+        activeInterface: chosen ? chosen.device : "",
+        activeConnection: chosen ? chosen.connection : "",
+        ethernetDevice: ethernetRow ? ethernetRow.device : (list.find(row => row.type === "ethernet")?.device ?? "")
+    };
+}
+
+function ethernetDeviceList(rows, speedDevice, speed, detailDevice, details) {
+    return Array.from(rows || []).map(row => ({
+        name: row.device,
+        state: row.state,
+        connection: row.connection,
+        connected: isConnectedState(row.state),
+        speed: row.device === speedDevice ? speed : "",
+        details: row.device === detailDevice ? details : null
+    }));
+}
+
+function parseConnectionInfo(text) {
+    const result = {};
+    for (const line of String(text ?? "").split(/\r?\n/)) {
+        if (!line.trim())
+            continue;
+        const fields = splitTerse(line);
+        if (fields.length >= 2)
+            result[fields[0]] = fields.slice(1).join(":");
+    }
+    return result;
+}
+
+function resolveForgetName(ssid, ssidToName, savedConnections) {
+    const key = String(ssid ?? "").toLowerCase();
+    const mapped = (ssidToName || {})[key] || "";
+    if (mapped.length > 0)
+        return mapped;
+    return Array.from(savedConnections || []).find(entry => String(entry).toLowerCase() === key) || "";
+}

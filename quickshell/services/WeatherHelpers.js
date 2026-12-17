@@ -40,6 +40,88 @@ function applyUnit(parsed, unit) {
     return Object.assign({}, parsed, { current: current, daily: daily });
 }
 
+function geocodeAction(weatherLocation, modeKind, modeCity, name) {
+    const overrideActive = String(weatherLocation ?? "").trim().length > 0;
+    if (overrideActive && modeKind === "city" && modeCity === name)
+        return "override";
+    return "config";
+}
+
+function hasCoords(coords) {
+    return !!coords && isFinite(Number(coords.lat)) && isFinite(Number(coords.lon));
+}
+
+function cacheMatchesLocation(data, modeKind, modeCity, lat, lon) {
+    if (!data || data.schema !== 4 || data.locationKind !== modeKind)
+        return false;
+    if (modeKind === "ip")
+        return hasCoords(data.coords);
+    if (modeKind === "coords")
+        return hasCoords(data.coords) && lat !== null && lat !== undefined && lon !== null && lon !== undefined
+            && Math.abs(Number(data.coords.lat) - Number(lat)) < 1e-4
+            && Math.abs(Number(data.coords.lon) - Number(lon)) < 1e-4;
+    if (modeKind === "city")
+        return hasCoords(data.coords) && String(data.locationName || "") === String(modeCity || "");
+    return false;
+}
+
+function buildForecastUrl(lat, lon, unit) {
+    let url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat
+        + "&longitude=" + lon
+        + "&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m"
+        + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
+        + "&hourly=temperature_2m,weather_code"
+        + "&timezone=auto&forecast_days=7";
+    if (unit === "fahrenheit")
+        url += "&temperature_unit=fahrenheit&wind_speed_unit=mph";
+    return url;
+}
+
+function locationKeyFor(mode) {
+    if (mode.kind === "coords")
+        return "coords:" + mode.lat + "," + mode.lon;
+    if (mode.kind === "city")
+        return "city:" + mode.city;
+    return "ip";
+}
+
+function buildCachePayload(state) {
+    return {
+        schema: 4,
+        locationKind: state.mode.kind,
+        locationName: state.mode.kind === "city" ? state.mode.city : "",
+        placeName: state.placeName,
+        unit: state.unit,
+        updatedAt: state.updatedAt,
+        current: state.current,
+        daily: state.daily,
+        hourly: state.hourlyForecast,
+        coords: (state.lat !== null && state.lon !== null) ? { lat: state.lat, lon: state.lon } : null
+    };
+}
+
+function restoreCache(data, mode, overrideActive, lat, lon) {
+    if (!cacheMatchesLocation(data, mode.kind, mode.kind === "city" ? mode.city : "", lat, lon))
+        return null;
+    if (!data.current || !Array.isArray(data.daily))
+        return null;
+    const result = {
+        overrideCoords: null,
+        overrideKey: "",
+        current: data.current,
+        daily: data.daily,
+        hourlyForecast: Array.isArray(data.hourly) ? data.hourly : [],
+        updatedAt: Number(data.updatedAt) || 0,
+        placeName: data.placeName || "",
+        cachedUnit: data.unit || ""
+    };
+    if (mode.kind === "ip" || (mode.kind === "city" && overrideActive)) {
+        result.overrideCoords = { lat: Number(data.coords.lat), lon: Number(data.coords.lon) };
+        result.overrideKey = mode.kind === "ip" ? "ip" : "city:" + mode.city;
+    }
+    return result;
+}
+
 function parseHourly(data, offset) {
     const hourly = data && data.hourly ? data.hourly : null;
     if (!hourly)

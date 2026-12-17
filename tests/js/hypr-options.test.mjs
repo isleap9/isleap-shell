@@ -17,5 +17,6 @@ test("buildBatch nests colon-separated keys", () => {
     assert.equal(H.buildBatch({ "animations:enabled": 0, "decoration:blur:enabled": false }),
         "eval hl.config({ animations = { enabled = 0 } });eval hl.config({ decoration = { blur = { enabled = false } } })");
     assert.equal(H.buildBatch({ "general:col.active_border": "rgb(ff0000)" }),
-        'eval hl.config({ general = { col.active_border = "rgb(ff0000)" } })');
+        'eval hl.config({ general = { ["col.active_border"] = "rgb(ff0000)" } })');
+    assert.equal(H.buildBatch({ "a.b": 1 }), 'eval hl.config({ ["a.b"] = 1 })');
 });

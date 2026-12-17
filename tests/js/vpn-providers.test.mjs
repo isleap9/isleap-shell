@@ -6,7 +6,31 @@ import { loadQmlLibrary } from "../lib/qml-library.mjs";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/services");
 const V = loadQmlLibrary(path.join(dir, "VpnProviders.js"), ["resolveProvider", "parseTailscaleStatus",
-    "parseNetBirdStatus", "parseWarpStatus", "parseInterfaceStatus", "parseWarpServer", "extractAuthUrl"]);
+    "parseNetBirdStatus", "parseWarpStatus", "parseInterfaceStatus", "parseWarpServer", "extractAuthUrl",
+    "planProviderSwitch", "normalizeStatus", "statusToast"]);
+
+test("planProviderSwitch disconnects the old provider before switching", () => {
+    const providers = [{ id: "a", displayName: "A" }, { id: "b", displayName: "B" }];
+    const active = V.planProviderSwitch(providers, "a", "b", true);
+    assert.equal(active.changed, true);
+    assert.equal(active.disconnectEndpoint.id, "a");
+    assert.equal(active.nextId, "b");
+    const idle = V.planProviderSwitch(providers, "a", "b", false);
+    assert.equal(idle.disconnectEndpoint, null);
+    assert.equal(V.planProviderSwitch(providers, "a", "a", true).changed, false);
+});
+
+test("normalizeStatus and statusToast describe transitions", () => {
+    assert.deepEqual(V.normalizeStatus({ connected: true }), { connected: true, state: "connected", reason: "", authUrl: "", server: "" });
+    assert.deepEqual(V.normalizeStatus(null), { connected: false, state: "disconnected", reason: "", authUrl: "", server: "" });
+    assert.deepEqual(V.statusToast({ connected: true, state: "connected" }, false, "Tailscale"),
+        { title: "VPN connected", message: "Connected to Tailscale", icon: "vpn_key" });
+    assert.equal(V.statusToast({ connected: false, state: "disconnected" }, false, "X"), null);
+    assert.deepEqual(V.statusToast({ connected: false, state: "disconnected" }, true, "X"),
+        { title: "VPN disconnected", message: "Disconnected from X", icon: "vpn_key_off" });
+    assert.equal(V.statusToast({ connected: false, state: "needs-auth", reason: "Login" }, false, "X").title, "VPN authentication required");
+    assert.equal(V.statusToast({ connected: false, state: "error", reason: "Boom" }, false, "X").title, "VPN error");
+});
 
 test("resolveProvider merges adapter defaults and custom overrides", () => {
     const ts = V.resolveProvider({ id: "a", name: "tailscale" });

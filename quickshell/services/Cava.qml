@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 import "CavaParse.js" as CavaParse
+import "ToolCheck.js" as Tools
 
 // Audio-reactive cava bars for the visualiser. Runs the cava CLI in raw
 // output mode only while at least one consumer has acquired it.
@@ -22,6 +23,7 @@ Singleton {
 
     property bool _dirReady: false
     property bool _stopping: false
+    property bool _cavaFound: false
 
     readonly property string configText: [
         "[general]",
@@ -57,9 +59,12 @@ Singleton {
         if (root.owners.indexOf(owner) === -1)
             return;
         root.owners = root.owners.filter(entry => entry !== owner);
-        if (root.owners.length === 0 && proc.running) {
-            root._stopping = true;
-            proc.running = false;
+        if (root.owners.length === 0) {
+            root._cavaFound = false;
+            if (proc.running) {
+                root._stopping = true;
+                proc.running = false;
+            }
         }
     }
 
@@ -70,6 +75,11 @@ Singleton {
         if (!root._dirReady) {
             if (!dirProc.running)
                 dirProc.running = true;
+            return;
+        }
+        if (!root._cavaFound) {
+            if (!cavaProbe.running)
+                cavaProbe.running = true;
             return;
         }
         root.startCava();
@@ -101,6 +111,20 @@ Singleton {
         interval: 150
         repeat: false
         onTriggered: root.ensureRunning()
+    }
+
+    CommandProcess {
+        id: cavaProbe
+        command: ["sh", "-c", "command -v cava >/dev/null 2>&1 && printf 'cava\\n'"]
+        onCompleted: (exitCode, out, err) => {
+            root._cavaFound = Tools.hasTool(out, "cava");
+            if (root._cavaFound) {
+                if (root._dirReady)
+                    root.startCava();
+            } else {
+                root.available = false;
+            }
+        }
     }
 
     Process {

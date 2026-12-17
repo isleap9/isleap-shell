@@ -30,6 +30,10 @@ function luaValue(value) {
     return luaString(value);
 }
 
+function luaKey(part) {
+    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(part) ? part : "[" + luaString(part) + "]";
+}
+
 function buildBatch(options) {
     if (!options)
         return "";
@@ -41,10 +45,11 @@ function buildBatch(options) {
         const parts = String(key).split(":");
         let expr = luaValue(options[key]);
         for (let i = parts.length - 1; i >= 0; i--) {
+            const part = luaKey(parts[i]);
             if (i === parts.length - 1)
-                expr = parts[i] + " = " + expr;
+                expr = part + " = " + expr;
             else
-                expr = parts[i] + " = { " + expr + " }";
+                expr = part + " = { " + expr + " }";
         }
         requests.push("eval hl.config({ " + expr + " })");
     }

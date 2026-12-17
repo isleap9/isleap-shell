@@ -212,3 +212,39 @@ function extractAuthUrl(text) {
         return "";
     return match[0].replace(/[.,;:]+$/, "");
 }
+
+function normalizeStatus(next) {
+    const incoming = next || {};
+    return {
+        connected: !!incoming.connected,
+        state: String(incoming.state || (incoming.connected ? "connected" : "disconnected")),
+        reason: String(incoming.reason || ""),
+        authUrl: String(incoming.authUrl || ""),
+        server: String(incoming.server || "")
+    };
+}
+
+function statusToast(value, wasConnected, displayName) {
+    const status = normalizeStatus(value);
+    const name = String(displayName || "VPN");
+    if (status.connected)
+        return { title: "VPN connected", message: "Connected to " + name, icon: "vpn_key" };
+    if (wasConnected)
+        return { title: "VPN disconnected", message: "Disconnected from " + name, icon: "vpn_key_off" };
+    if (status.state === "needs-auth")
+        return { title: "VPN authentication required", message: name + ": " + (status.reason || "Login required"), icon: "vpn_lock" };
+    if (status.state === "error")
+        return { title: "VPN error", message: name + ": " + (status.reason || "Unknown error"), icon: "error" };
+    return null;
+}
+
+function planProviderSwitch(providers, selectedId, nextId, active) {
+    if (nextId === selectedId)
+        return { changed: false, disconnectEndpoint: null, nextId: nextId };
+    const current = Array.from(providers || []).find(provider => provider && provider.id === selectedId) ?? null;
+    return {
+        changed: true,
+        disconnectEndpoint: active && current ? current : null,
+        nextId: nextId
+    };
+}
