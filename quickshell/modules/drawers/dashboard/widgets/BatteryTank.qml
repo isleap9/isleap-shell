@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -13,12 +14,17 @@ import "../common/Units.js" as Units
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     readonly property bool charging: Battery.charging
     property real animPerc: Math.max(0, Math.min(1, Battery.percentage))
-    readonly property bool otherWidgets: Config.dashboard.performance.showCpu
-        || Config.dashboard.performance.showGpu
-        || Config.dashboard.performance.showStorage
-        || Config.dashboard.performance.showMemory
+    readonly property bool otherWidgets: screenCfg.dashboard.performance.showCpu
+        || screenCfg.dashboard.performance.showGpu
+        || screenCfg.dashboard.performance.showStorage
+        || screenCfg.dashboard.performance.showMemory
 
     implicitWidth: root.otherWidgets ? 150 : 400
     implicitHeight: 160

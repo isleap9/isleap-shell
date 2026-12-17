@@ -9,6 +9,8 @@ import "../../services/DrawerRules.js" as DrawerRules
 Item {
     id: root
 
+    readonly property string windowScreenName: root.screenName
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property string screenName: ""
     property bool isTarget: false
     property real cutoutX: 0
@@ -30,11 +32,11 @@ Item {
     property bool dashboardAreaHovered: false
 
     readonly property bool dashboardHoverEnabled: DrawerRules.dashboardHoverEnabled(
-        Config.dashboard.enabled, Config.dashboard.openOnHover, Config.dashboard.showOnHover
-    ) && Config.bar.edge !== "top"
+        screenCfg.dashboard.enabled, screenCfg.dashboard.openOnHover, screenCfg.dashboard.showOnHover
+    ) && screenCfg.bar.edge !== "top"
     readonly property real cutoutWidth: Math.max(0, root.cutoutRight - root.cutoutX)
     readonly property real cutoutHeight: Math.max(0, root.cutoutBottom - root.cutoutY)
-    readonly property bool osdSensorEnabled: Config.osd.enabled && Config.osd.showOnHover
+    readonly property bool osdSensorEnabled: screenCfg.osd.enabled && screenCfg.osd.showOnHover
         && Drawers.current === "" && root.osdBandSize > 0
     readonly property bool osdVertical: root.osdEdge === "left" || root.osdEdge === "right"
     readonly property real osdBandThickness: {
@@ -50,7 +52,7 @@ Item {
     function hoverBlockedByOsd(edge: string, localX: real): bool {
         const sharedEdge = Drawers.current === "" && root.osdEdge === edge;
         return DrawerRules.drawerHoverBlockedByOsdBand(
-            Config.osd.enabled, Config.osd.showOnHover, sharedEdge,
+            screenCfg.osd.enabled, screenCfg.osd.showOnHover, sharedEdge,
             localX, root.cutoutWidth / 2, root.osdBandSize
         );
     }
@@ -80,8 +82,8 @@ Item {
     function updateLauncherHover(): void {
         const hovered = launcherEdgeHover.hovered;
         const blocked = hovered && root.hoverBlockedByOsd("bottom", launcherEdgeHover.point.position.x);
-        if (hovered && !blocked && Config.launcher.enabled && Config.launcher.showOnHover
-            && Config.bar.edge !== "bottom" && Drawers.current === "")
+        if (hovered && !blocked && screenCfg.launcher.enabled && screenCfg.launcher.showOnHover
+            && screenCfg.bar.edge !== "bottom" && Drawers.current === "")
             launcherEdgeHoverTimer.restart();
         else
             launcherEdgeHoverTimer.stop();
@@ -99,24 +101,17 @@ Item {
         function onDashboardHoverActiveChanged(): void { root.updateDashboardLeave(); }
     }
 
-    Connections {
-        target: Config.osd
-        function onEnabledChanged(): void {
-            root.updateDashboardHover();
-            root.updateLauncherHover();
-        }
-        function onShowOnHoverChanged(): void {
-            root.updateDashboardHover();
-            root.updateLauncherHover();
-        }
-    }
+    readonly property bool osdEnabledHere: screenCfg.osd.enabled
+    readonly property bool osdShowOnHoverHere: screenCfg.osd.showOnHover
+    onOsdEnabledHereChanged: { root.updateDashboardHover(); root.updateLauncherHover(); }
+    onOsdShowOnHoverHereChanged: { root.updateDashboardHover(); root.updateLauncherHover(); }
 
     // ---- Dashboard: top edge hover + drag + pointer-leave auto-close ------
     Item {
         id: dashboardHoverSensor
 
         visible: enabled
-        enabled: Config.dashboard.enabled && Config.bar.edge !== "top"
+        enabled: screenCfg.dashboard.enabled && screenCfg.bar.edge !== "top"
         x: root.cutoutX
         y: 0
         width: root.cutoutWidth
@@ -132,7 +127,7 @@ Item {
         MouseArea {
             id: dashboardEdgeDrag
             anchors.fill: parent
-            enabled: Config.dashboard.enabled && Config.bar.edge !== "top"
+            enabled: screenCfg.dashboard.enabled && screenCfg.bar.edge !== "top"
             acceptedButtons: Qt.LeftButton
             preventStealing: true
             property real pressY: 0
@@ -145,7 +140,7 @@ Item {
                     return;
                 const action = DrawerRules.dashboardDrag(
                     mouse.y - pressY,
-                    Math.max(1, Config.dashboard.dragThreshold || 50),
+                    Math.max(1, screenCfg.dashboard.dragThreshold || 50),
                     Drawers.current === "dashboard"
                 );
                 if (action === "open" && Drawers.current === "")
@@ -158,7 +153,7 @@ Item {
 
     Timer {
         id: dashboardHoverTimer
-        interval: Math.max(0, Config.drawers.hoverDelayMs)
+        interval: Math.max(0, screenCfg.drawers.hoverDelayMs)
         repeat: false
         onTriggered: {
             if (root.dashboardHoverEnabled && Drawers.current === "")
@@ -207,8 +202,8 @@ Item {
     Item {
         id: launcherHoverSensor
 
-        readonly property bool sensorEnabled: Config.launcher.enabled
-            && Config.bar.edge !== "bottom"
+        readonly property bool sensorEnabled: screenCfg.launcher.enabled
+            && screenCfg.bar.edge !== "bottom"
 
         visible: enabled
         enabled: sensorEnabled
@@ -219,8 +214,8 @@ Item {
 
         HoverHandler {
             id: launcherEdgeHover
-            enabled: Config.launcher.enabled && Config.launcher.showOnHover
-                && Config.bar.edge !== "bottom"
+            enabled: screenCfg.launcher.enabled && screenCfg.launcher.showOnHover
+                && screenCfg.bar.edge !== "bottom"
             onHoveredChanged: root.updateLauncherHover()
             onPointChanged: root.updateLauncherHover()
         }
@@ -228,8 +223,8 @@ Item {
         MouseArea {
             id: launcherEdgeDrag
             anchors.fill: parent
-            enabled: Config.launcher.enabled && !Config.launcher.showOnHover
-                && Config.bar.edge !== "bottom"
+            enabled: screenCfg.launcher.enabled && !screenCfg.launcher.showOnHover
+                && screenCfg.bar.edge !== "bottom"
             acceptedButtons: Qt.LeftButton
             preventStealing: true
             property real pressY: 0
@@ -240,7 +235,7 @@ Item {
             onPositionChanged: mouse => {
                 if (!pressed)
                     return;
-                const threshold = Math.max(1, Config.launcher.dragThreshold || 50);
+                const threshold = Math.max(1, screenCfg.launcher.dragThreshold || 50);
                 const delta = pressY - mouse.y;
                 if (delta >= threshold && Drawers.current === "")
                     Drawers.openOn("launcher", root.screenName);
@@ -252,11 +247,11 @@ Item {
 
     Timer {
         id: launcherEdgeHoverTimer
-        interval: Math.max(0, Config.drawers.hoverDelayMs)
+        interval: Math.max(0, screenCfg.drawers.hoverDelayMs)
         repeat: false
         onTriggered: {
-            if (launcherHoverSensor.enabled && Config.launcher.enabled && Config.launcher.showOnHover
-                && Config.bar.edge !== "bottom" && Drawers.current === "")
+            if (launcherHoverSensor.enabled && screenCfg.launcher.enabled && screenCfg.launcher.showOnHover
+                && screenCfg.bar.edge !== "bottom" && Drawers.current === "")
                 Drawers.openOn("launcher", root.screenName);
         }
     }

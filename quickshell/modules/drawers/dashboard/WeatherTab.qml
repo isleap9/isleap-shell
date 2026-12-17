@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -12,6 +13,11 @@ import "common"
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool paneActive: true
 
     readonly property bool hasData: Weather.enabled && Weather.current !== null
@@ -65,7 +71,7 @@ Item {
         if (!Weather.hasLocation) {
             if (Weather.geocoding)
                 return "Looking up location…";
-            const city = String(Config.dashboard.weather.city || "").trim();
+            const city = String(screenCfg.dashboard.weather.city || "").trim();
             return city.length > 0 ? "Resolving " + city + "…" : "Set a city in Settings → Dashboard";
         }
         if (Weather.loading)

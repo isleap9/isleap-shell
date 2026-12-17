@@ -13,12 +13,12 @@ import qs.modules.drawers
 // the drawer surface), so there is no seam at any point of the animation.
 Item {
     id: root
-
+    readonly property string windowScreenName: root.screenName
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     anchors.fill: parent
 
     property string screenName: ""
     property point statusAnchor: Qt.point(-1, -1)
-
     signal settingsRequested
 
     readonly property bool isTarget: Drawers.targetScreen === "" || Drawers.targetScreen === screenName
@@ -27,10 +27,10 @@ Item {
         return !monitor || monitor.name === root.screenName;
     }
 
-    readonly property int frameThickness: Config.appearance.frameThickness
-    readonly property int barThickness: Config.bar.thickness
-    readonly property string barEdge: Config.bar.edge
-    readonly property bool barHiddenHere: (Config.monitors.barHidden ?? []).includes(screenName)
+    readonly property int frameThickness: screenCfg.appearance.frameThickness
+    readonly property int barThickness: screenCfg.bar.thickness
+    readonly property string barEdge: screenCfg.bar.edge
+    readonly property bool barHiddenHere: (screenCfg.monitors.barHidden ?? []).includes(screenName)
     readonly property int barEdgeThickness: root.barHiddenHere ? frameThickness : barThickness
 
     readonly property int edgeLeft: barEdge === "left" ? barEdgeThickness : frameThickness
@@ -48,7 +48,7 @@ Item {
     readonly property real osdBandSize: (root.osdEdge === "top" || root.osdEdge === "bottom")
         ? overlays.osdWidth : overlays.osdHeight
 
-    readonly property real controlCenterWidth: Config.drawers.controlCenterWidth
+    readonly property real controlCenterWidth: screenCfg.drawers.controlCenterWidth
     readonly property real controlCenterProgress: root.isTarget ? Drawers.controlCenterProgress : 0
     readonly property real controlCenterInset: controlCenterWidth * controlCenterProgress
 

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -11,6 +12,11 @@ import "../common"
 ColumnLayout {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool paneActive: true
 
     readonly property real lengthValue: Player.length || 0
@@ -30,7 +36,7 @@ ColumnLayout {
     spacing: 4
 
     Timer {
-        interval: Math.max(100, Config.dashboard.mediaUpdateInterval || 500)
+        interval: Math.max(100, screenCfg.dashboard.mediaUpdateInterval || 500)
         repeat: true
         running: root.paneActive && Player.playing
         onTriggered: Player.refreshPosition()

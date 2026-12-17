@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -11,6 +12,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var rowData: ({})
     property bool selected: false
     property bool check: false
@@ -29,7 +31,7 @@ Item {
 
     StyledRect {
         anchors.fill: parent
-        radius: Appearance.radii.card
+        radius: screenTokens.radii.card
         color: Colors.secondary_container
         opacity: root.selected ? 1 : 0
 
@@ -99,7 +101,7 @@ Item {
             width: parent.width
             text: root.rowData.name
             color: root.selected ? Colors.on_secondary_container : Colors.on_surface
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 16
             font.weight: Font.Medium
             elide: Text.ElideRight
@@ -116,7 +118,7 @@ Item {
             text: root.rowData.description
             color: root.selected ? Colors.on_secondary_container : Colors.on_surface_variant
             opacity: root.selected ? 0.8 : 1
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 13
             elide: Text.ElideRight
 
@@ -137,7 +139,7 @@ Item {
     }
 
     StateLayer {
-        radius: Appearance.radii.card
+        radius: screenTokens.radii.card
         hovered: rowMouse.containsMouse
         pressed: rowMouse.pressed
     }

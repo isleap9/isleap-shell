@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -12,7 +13,8 @@ import "launcher"
 // Intrinsic height drives the DrawerHost launcher drawer height.
 Item {
     id: root
-
+    readonly property string windowScreenName: QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : ""
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool active: false
     property string category: "All"
     property int selectedIndex: 0
@@ -21,7 +23,7 @@ Item {
     readonly property int searchHeight: 64
     readonly property int chipsHeight: 36
     readonly property int groupGap: 8
-    readonly property int maxVisibleRows: Math.max(1, Config.launcher.maxResults || 4)
+    readonly property int maxVisibleRows: Math.max(1, screenCfg.launcher.maxResults || 4)
     readonly property var categories: ["All", "Apps", "Actions", "Clipboard", "Wallpapers"]
     readonly property string searchText: searchField.text
     readonly property var parsedQuery: Search.parseQuery(searchField.text, Config)
@@ -30,7 +32,7 @@ Item {
     readonly property string wallpaperQuery: root.parsedQuery.mode === "wallpaper"
         ? root.parsedQuery.query
         : (root.category === "Wallpapers" && root.parsedQuery.mode === "auto" ? root.searchText : "")
-    readonly property bool wallpaperFuzzy: Config.launcher.useFuzzy.wallpapers
+    readonly property bool wallpaperFuzzy: screenCfg.launcher.useFuzzy.wallpapers
     readonly property int expandedWidth: 1040
 
     readonly property var results: {
@@ -44,7 +46,7 @@ Item {
         if (parsed.mode === "apps")
             return Apps.search(parsed.query, parsed.field, parsed.terminalOnly, 1000);
         if (parsed.mode === "actions")
-            return LauncherActions.search(parsed.query, Config.launcher.useFuzzy.actions, 1000);
+            return LauncherActions.search(parsed.query, screenCfg.launcher.useFuzzy.actions, 1000);
         if (parsed.mode === "calc") {
             const trimmed = parsed.query.trim();
             const calcText = QalcParse.displayText({
@@ -63,12 +65,12 @@ Item {
         if (parsed.mode === "emoji")
             return Apps.emojiResults(parsed.query, 1000);
         if (parsed.mode === "scheme")
-            return Schemes.searchSchemes(parsed.query, Config.launcher.useFuzzy.schemes, 1000);
+            return Schemes.searchSchemes(parsed.query, screenCfg.launcher.useFuzzy.schemes, 1000);
         if (parsed.mode === "variant")
-            return Schemes.searchVariants(parsed.query, Config.launcher.useFuzzy.variants, 1000);
+            return Schemes.searchVariants(parsed.query, screenCfg.launcher.useFuzzy.variants, 1000);
         switch (root.category) {
         case "Actions":
-            return LauncherActions.search(root.searchText, Config.launcher.useFuzzy.actions, 1000);
+            return LauncherActions.search(root.searchText, screenCfg.launcher.useFuzzy.actions, 1000);
         case "Clipboard":
             return Clipboard.search(root.searchText, 1000);
         default:
@@ -106,9 +108,9 @@ Item {
         : root.parsedQuery.mode === "actions" ? "Search actions…"
         : "Search apps, or type \">\" for commands, = calculator, :w wallpapers..."
 
-    readonly property int chipsBlock: Config.launcher.showChips ? root.groupGap + root.chipsHeight : 0
+    readonly property int chipsBlock: screenCfg.launcher.showChips ? root.groupGap + root.chipsHeight : 0
 
-    implicitWidth: (root.wallpaperMode ? root.expandedWidth : Config.drawers.launcherWidth) - 24
+    implicitWidth: (root.wallpaperMode ? root.expandedWidth : screenCfg.drawers.launcherWidth) - 24
     implicitHeight: root.contentHeight + chipsBlock + groupGap + searchHeight
 
     onResultsChanged: {
@@ -257,7 +259,7 @@ Item {
 
     // ---- Filter chips ------------------------------------------------------
     LauncherChips {
-        visible: Config.launcher.showChips
+        visible: screenCfg.launcher.showChips
         y: root.contentHeight + root.groupGap
         categories: root.categories
         current: root.category
@@ -289,7 +291,7 @@ Item {
                 root.moveSelection(dy);
         }
         onTabPressed: function(shift) {
-            if (Config.launcher.vimKeybinds && !root.wallpaperMode)
+            if (screenCfg.launcher.vimKeybinds && !root.wallpaperMode)
                 root.moveSelection(shift ? -1 : 1);
             else
                 root.cycleCategory(shift ? -1 : 1);

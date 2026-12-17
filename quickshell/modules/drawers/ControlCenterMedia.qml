@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -8,8 +9,9 @@ import qs.services
 StyledRect {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     implicitHeight: 132
-    radius: Appearance.radii.card
+    radius: screenTokens.radii.card
     color: Colors.surface_container_high
 
     RowLayout {
@@ -55,7 +57,7 @@ StyledRect {
                 Layout.fillWidth: true
                 text: Player.available ? Player.title : "Nothing playing"
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 15
                 font.weight: Font.Medium
                 elide: Text.ElideRight
@@ -66,8 +68,8 @@ StyledRect {
                 Layout.fillWidth: true
                 text: Player.available ? (Player.artist || Player.identity) : "No media player"
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.secondary
                 elide: Text.ElideRight
                 maximumLineCount: 1
             }
@@ -120,7 +122,7 @@ StyledRect {
                         ? Player.positionText + " / " + Player.lengthText
                         : ""
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 11
                 }
             }

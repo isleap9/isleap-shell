@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -8,6 +9,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     anchors.fill: parent
 
     property real progress: 0
@@ -36,7 +38,7 @@ Item {
             y: 0
             width: Math.max(0, root.controlCenterWidth - 24)
             height: root.cutoutHeight - 24
-            radius: Appearance.radii.card
+            radius: screenTokens.radii.card
             color: Colors.surface_container
 
             ControlCenter {

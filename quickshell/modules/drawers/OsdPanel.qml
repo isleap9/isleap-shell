@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,11 @@ import qs.services
 ColumnLayout {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     spacing: 10
 
     M3Slider {
@@ -17,9 +23,9 @@ ColumnLayout {
         icon: Audio.icon
         showValue: true
         interactive: Audio.available
-        stepSize: Math.max(0.01, Config.services.audioIncrement / Math.max(0.01, Config.services.maxVolume || 1))
-        value: Math.max(0, Math.min(1, OsdState.volume / Math.max(0.01, Config.services.maxVolume || 1)))
-        onMoved: value => Audio.setVolume(value * (Config.services.maxVolume || 1))
+        stepSize: Math.max(0.01, screenCfg.services.audioIncrement / Math.max(0.01, screenCfg.services.maxVolume || 1))
+        value: Math.max(0, Math.min(1, OsdState.volume / Math.max(0.01, screenCfg.services.maxVolume || 1)))
+        onMoved: value => Audio.setVolume(value * (screenCfg.services.maxVolume || 1))
     }
 
     Item {
@@ -51,7 +57,7 @@ ColumnLayout {
             icon: Audio.micIcon
             showValue: true
             interactive: Audio.sourceAvailable
-            stepSize: Math.max(0.01, Config.services.audioIncrement)
+            stepSize: Math.max(0.01, screenCfg.services.audioIncrement)
             value: Math.max(0, Math.min(1, OsdState.sourceVolume))
             onMoved: value => Audio.setSourceVolume(value)
         }
@@ -86,7 +92,7 @@ ColumnLayout {
             icon: "brightness_" + Math.max(1, Math.min(7, Math.round(OsdState.brightness * 6) + 1))
             showValue: true
             interactive: Brightness.available
-            stepSize: Math.max(0.01, Config.services.brightnessIncrement)
+            stepSize: Math.max(0.01, screenCfg.services.brightnessIncrement)
             value: Math.max(0, Math.min(1, OsdState.brightness))
             onMoved: value => Brightness.setPercent(Math.round(value * 100))
         }

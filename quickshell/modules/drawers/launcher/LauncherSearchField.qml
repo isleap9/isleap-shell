@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -10,6 +11,12 @@ import qs.services
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property alias text: input.text
     property string placeholder: ""
     property bool wallpaperMode: false
@@ -55,7 +62,7 @@ StyledRect {
         opacity: input.text.length === 0 ? 1 : 0
         text: root.placeholder
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
+        font.family: screenTokens.fonts.ui
         font.pixelSize: 16
 
         Behavior on opacity {
@@ -75,7 +82,7 @@ StyledRect {
         color: Colors.on_surface
         selectionColor: Colors.primary
         selectedTextColor: Colors.on_primary
-        font.family: Appearance.fonts.ui
+        font.family: screenTokens.fonts.ui
         font.pixelSize: 16
 
         onTextChanged: root.textEdited()
@@ -86,7 +93,7 @@ StyledRect {
         }
 
         Keys.onPressed: event => {
-            if (!Config.launcher.vimKeybinds)
+            if (!screenCfg.launcher.vimKeybinds)
                 return;
             if ((event.modifiers & Qt.ControlModifier) === 0)
                 return;

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -12,6 +13,11 @@ import "../../services/NotifRules.js" as NotifRules
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     required property var notification
     property int edgeSign: 1
     property bool removing: false
@@ -27,8 +33,8 @@ Item {
     height: implicitHeight
 
     readonly property real slideDistance: Math.max(1, root.width + 14)
-    readonly property real clearThreshold: NotifRules.clampClearThreshold(Config.notifications.clearThreshold)
-    readonly property real expandThreshold: NotifRules.clampExpandThreshold(Config.notifications.expandThreshold)
+    readonly property real clearThreshold: NotifRules.clampClearThreshold(screenCfg.notifications.clearThreshold)
+    readonly property real expandThreshold: NotifRules.clampExpandThreshold(screenCfg.notifications.expandThreshold)
 
     ToastContent {
         id: content

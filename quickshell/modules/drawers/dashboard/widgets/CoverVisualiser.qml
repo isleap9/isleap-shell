@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -10,12 +11,17 @@ import "../common"
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool paneActive: true
     property real phase: 0
     property bool _cavaHeld: false
 
     readonly property real coverSize: 200
-    readonly property int barCount: Math.max(8, Config.services.visualiserBars || 60)
+    readonly property int barCount: Math.max(8, screenCfg.services.visualiserBars || 60)
     readonly property real spacing: 12
     readonly property real maxMagnitude: (width - root.coverSize) / 2 - root.spacing
     readonly property bool playing: Player.playing && root.paneActive

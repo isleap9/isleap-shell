@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -9,6 +10,7 @@ import "../../services/NotifRules.js" as NotifRules
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string body: ""
     property bool expanded: false
 
@@ -30,8 +32,8 @@ Item {
         enabled: !root.expanded
         text: root.body
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
         elide: Text.ElideRight
         maximumLineCount: 1
         textFormat: root.bodyTextFormat
@@ -51,8 +53,8 @@ Item {
         enabled: root.expanded
         text: root.body
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         textFormat: root.bodyTextFormat
         opacity: root.expanded ? 1 : 0

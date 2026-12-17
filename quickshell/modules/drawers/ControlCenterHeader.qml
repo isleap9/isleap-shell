@@ -9,6 +9,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     signal settingsRequested
     signal powerRequested
 
@@ -72,7 +73,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.userName
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 16
                 font.weight: Font.Medium
                 elide: Text.ElideRight
@@ -82,8 +83,8 @@ Item {
                 Layout.fillWidth: true
                 text: root.dateText
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 elide: Text.ElideRight
             }
         }

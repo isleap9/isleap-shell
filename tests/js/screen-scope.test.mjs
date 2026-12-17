@@ -58,3 +58,39 @@ test("frame and bar resolve per-screen config and tokens", () => {
         "quickshell/modules/frame/Bar.qml", "quickshell/modules/frame/bar/Workspaces.qml"])
         assert.ok(read(rel).includes("Config.forScreen"), rel);
 });
+
+const CORE_DRAWER_CONFIG_FILES = [
+    "quickshell/modules/drawers/DrawerEdgeSensors.qml", "quickshell/modules/drawers/DrawerHost.qml",
+    "quickshell/modules/drawers/Dashboard.qml", "quickshell/modules/drawers/dashboard/PerformanceTab.qml",
+    "quickshell/modules/drawers/dashboard/WeatherTab.qml", "quickshell/modules/drawers/dashboard/widgets/BatteryTank.qml",
+    "quickshell/modules/drawers/dashboard/widgets/ClockCard.qml", "quickshell/modules/drawers/dashboard/widgets/CoverVisualiser.qml",
+    "quickshell/modules/drawers/dashboard/widgets/MediaDetails.qml", "quickshell/modules/drawers/dashboard/widgets/MediaMiniCard.qml",
+    "quickshell/modules/drawers/dashboard/widgets/NetworkCard.qml", "quickshell/modules/drawers/dashboard/widgets/ResourceRingsCard.qml",
+    "quickshell/modules/drawers/dashboard/widgets/SmallWeatherCard.qml", "quickshell/modules/drawers/Launcher.qml",
+    "quickshell/modules/drawers/launcher/LauncherCalcRow.qml", "quickshell/modules/drawers/launcher/LauncherSearchField.qml",
+    "quickshell/modules/drawers/Osd.qml", "quickshell/modules/drawers/OsdPanel.qml", "quickshell/modules/drawers/PowerMenu.qml",
+    "quickshell/modules/drawers/ToastCard.qml", "quickshell/modules/drawers/ToastContent.qml", "quickshell/modules/drawers/Toasts.qml",
+    "quickshell/modules/drawers/WallpaperGrid.qml"
+];
+const CORE_DRAWER_TOKEN_FILES = [
+    "quickshell/modules/drawers/BottomDrawerBackground.qml", "quickshell/modules/drawers/TopDrawerBackground.qml",
+    "quickshell/modules/drawers/Flare.qml", "quickshell/modules/drawers/ControlCenterDrawer.qml",
+    "quickshell/modules/drawers/ControlCenterHeader.qml", "quickshell/modules/drawers/ControlCenterMedia.qml",
+    "quickshell/modules/drawers/ControlCenterNotification.qml", "quickshell/modules/drawers/ControlCenterNotifs.qml",
+    "quickshell/modules/drawers/NotifBody.qml", "quickshell/modules/drawers/Osd.qml",
+    "quickshell/modules/drawers/PowerActionCard.qml", "quickshell/modules/drawers/ToastContent.qml",
+    "quickshell/modules/drawers/Toasts.qml", "quickshell/modules/drawers/WallpaperGrid.qml",
+    "quickshell/modules/drawers/launcher/LauncherCalcRow.qml", "quickshell/modules/drawers/launcher/LauncherClipboardRow.qml",
+    "quickshell/modules/drawers/launcher/LauncherResultRow.qml", "quickshell/modules/drawers/launcher/LauncherResults.qml",
+    "quickshell/modules/drawers/launcher/LauncherSchemeRow.qml", "quickshell/modules/drawers/launcher/LauncherSearchField.qml"
+];
+
+test("core drawers resolve per-screen config and tokens", () => {
+    for (const file of CORE_DRAWER_CONFIG_FILES) {
+        assert.doesNotMatch(codeOnly(read(file)), /\bConfig\.(?!forScreen\b)/, `${file} reads global Config directly`);
+        assert.ok(read(file).includes("Config.forScreen"), `${file} missing Config.forScreen`);
+    }
+    for (const file of CORE_DRAWER_TOKEN_FILES) {
+        assert.doesNotMatch(codeOnly(read(file)), /Appearance\.(?:fonts|radii|spacing)\./, `${file} uses global tokens`);
+    }
+});

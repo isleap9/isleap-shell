@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -8,6 +9,7 @@ import qs.services
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     spacing: 10
 
     RowLayout {
@@ -17,8 +19,8 @@ ColumnLayout {
         Text {
             text: "Notifications"
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.sectionTitle
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.sectionTitle
             font.weight: Font.Medium
         }
 
@@ -26,8 +28,8 @@ ColumnLayout {
             visible: Notifs.doNotDisturb
             text: "Do not disturb"
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
             elide: Text.ElideRight
             Layout.fillWidth: true
         }
@@ -56,8 +58,8 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: "Clear all"
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 font.weight: Font.Medium
             }
 
@@ -165,8 +167,8 @@ ColumnLayout {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "No notifications"
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
                 }
             }
         }

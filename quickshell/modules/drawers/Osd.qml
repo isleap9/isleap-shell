@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import QtQuick.Shapes
 import qs.components
 import qs.config
@@ -12,6 +13,12 @@ import qs.services
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     anchors.fill: parent
 
     property real cutoutX: 0
@@ -21,7 +28,7 @@ Item {
     property bool screenFocused: true
 
     readonly property string edge: {
-        switch (Config.bar.edge) {
+        switch (screenCfg.bar.edge) {
         case "left":
             return "right";
         case "right":
@@ -33,7 +40,7 @@ Item {
         }
     }
     readonly property real progress: OsdState.progress
-    readonly property bool shown: screenFocused && Config.osd.enabled && progress > 0.0001
+    readonly property bool shown: screenFocused && screenCfg.osd.enabled && progress > 0.0001
     readonly property real fullWidth: 300
     readonly property int rowCount: Math.max(1, OsdState.visibleRowCount)
     property real fullHeight: 24 + rowCount * 52 + Math.max(0, rowCount - 1) * 10
@@ -71,8 +78,8 @@ Item {
         const w = areaWidth;
         const h = areaHeight;
         const r = edge === "left" || edge === "right"
-            ? Math.min(Appearance.radii.cardLarge, w, fullHeight / 2)
-            : Math.min(Appearance.radii.cardLarge, h, fullWidth / 2);
+            ? Math.min(screenTokens.radii.cardLarge, w, fullHeight / 2)
+            : Math.min(screenTokens.radii.cardLarge, h, fullWidth / 2);
         const sx = x.toFixed(2);
         const sy = y.toFixed(2);
         const sw = w.toFixed(2);

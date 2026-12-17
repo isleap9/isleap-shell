@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Shapes
 import qs.config
 import qs.services
@@ -9,6 +10,7 @@ import qs.components
 Shape {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property real drawerX: 0
     property real drawerWidth: 0
     property real drawerTop: 0
@@ -21,7 +23,7 @@ Shape {
     ShapePath {
         id: path
 
-        readonly property real r: Math.min(Appearance.radii.drawer, root.drawerHeight, root.drawerWidth / 2)
+        readonly property real r: Math.min(screenTokens.radii.drawer, root.drawerHeight, root.drawerWidth / 2)
         readonly property real left: root.drawerX
         readonly property real right: root.drawerX + root.drawerWidth
         readonly property real top: root.topY

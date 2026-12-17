@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -11,11 +12,16 @@ import "../common"
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool paneActive: true
 
     readonly property var metricOrder: ["cpu", "ram", "storage"]
     readonly property var enabledMetrics: {
-        const show = Config.dashboard.resources.show ?? [];
+        const show = screenCfg.dashboard.resources.show ?? [];
         return root.metricOrder.filter(metric => show.includes(metric));
     }
 

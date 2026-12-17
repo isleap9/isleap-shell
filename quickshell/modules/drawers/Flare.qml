@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Shapes
 import qs.config
 import qs.services
@@ -12,7 +13,8 @@ import qs.components
 Item {
     id: root
 
-    property real radius: Appearance.radii.flare
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
+    property real radius: screenTokens.radii.flare
     property string fillCorner: "bottomRight"
     property color color: Colors.surface
 

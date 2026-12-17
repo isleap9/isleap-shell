@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import "../../services/NotifRules.js" as NotifRules
 StyledRect {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var notification: null
 
     readonly property var actions: notification
@@ -52,7 +54,7 @@ StyledRect {
                     visible: root.appName.length > 0
                     text: root.appName
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 11
                     elide: Text.ElideRight
                     maximumLineCount: 1
@@ -101,8 +103,8 @@ StyledRect {
                 Layout.fillWidth: true
                 text: root.summary
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
                 font.weight: Font.Medium
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
@@ -115,8 +117,8 @@ StyledRect {
                 visible: root.body.length > 0
                 text: root.body
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -146,7 +148,7 @@ StyledRect {
                             anchors.centerIn: parent
                             text: actionChip.modelData ? (actionChip.modelData.text || "") : ""
                             color: Colors.on_surface
-                            font.family: Appearance.fonts.ui
+                            font.family: screenTokens.fonts.ui
                             font.pixelSize: 12
                             font.weight: Font.Medium
                         }

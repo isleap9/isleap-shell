@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -13,9 +14,14 @@ import "widgets"
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool paneActive: true
 
-    readonly property var perf: Config.dashboard.performance
+    readonly property var perf: screenCfg.dashboard.performance
     readonly property bool showCpu: root.perf.showCpu !== false
     readonly property bool showGpu: root.perf.showGpu !== false && SysMon.gpuAvailable
     readonly property bool showMemory: root.perf.showMemory !== false

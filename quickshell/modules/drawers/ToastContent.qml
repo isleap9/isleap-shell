@@ -15,8 +15,14 @@ import "../../services/NotifRules.js" as NotifRules
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     required property var notification
-    property bool expanded: Config.notifications.openExpanded
+    property bool expanded: screenCfg.notifications.openExpanded
 
     readonly property var actions: root.notification
         ? Array.from(root.notification.actions ?? []).filter(action => action.identifier !== "default")
@@ -32,13 +38,13 @@ StyledRect {
     readonly property bool critical: root.urgency === NotificationUrgency.Critical
     readonly property bool hasBody: root.body.length > 0
 
-    readonly property int padding: Appearance.spacing.md
+    readonly property int padding: screenTokens.spacing.md
     readonly property int iconSize: 42
-    readonly property int textX: root.iconSize + Appearance.spacing.md
+    readonly property int textX: root.iconSize + screenTokens.spacing.md
     readonly property int chevronSize: 24
-    readonly property int bodyTopMargin: Appearance.spacing.xs
+    readonly property int bodyTopMargin: screenTokens.spacing.xs
     readonly property int actionsHeight: 32
-    readonly property int actionsGap: Appearance.spacing.sm
+    readonly property int actionsGap: screenTokens.spacing.sm
 
     property date createdAt: new Date()
     property int ageMins: 0
@@ -57,7 +63,7 @@ StyledRect {
     readonly property real collapsedHeight: summaryRow.implicitHeight
         + (root.hasBody ? bodyItem.implicitHeight : 0)
     readonly property real expandedHeight: appRow.implicitHeight
-        + Appearance.spacing.xs
+        + screenTokens.spacing.xs
         + summaryRow.implicitHeight
         + root.bodyTopMargin
         + bodyItem.implicitHeight
@@ -69,7 +75,7 @@ StyledRect {
     implicitHeight: Math.max(root.iconSize, root.expanded ? root.expandedHeight : root.collapsedHeight)
         + root.padding * 2
     height: implicitHeight
-    radius: Appearance.radii.medium
+    radius: screenTokens.radii.medium
     color: root.critical ? Colors.secondary_container : Colors.surface_container
     antialiasing: true
 
@@ -98,7 +104,7 @@ StyledRect {
                 root.closeRequested(true);
                 return;
             }
-            const action = NotifRules.actionClickAction(root.actions, Config.notifications.actionOnClick, "left");
+            const action = NotifRules.actionClickAction(root.actions, screenCfg.notifications.actionOnClick, "left");
             if (action && typeof action.invoke === "function")
                 action.invoke();
         }
@@ -127,8 +133,8 @@ StyledRect {
             id: appRow
             x: root.textX
             y: 0
-            width: Math.max(0, inner.chevronX - root.textX - Appearance.spacing.sm)
-            spacing: Appearance.spacing.sm
+            width: Math.max(0, inner.chevronX - root.textX - screenTokens.spacing.sm)
+            spacing: screenTokens.spacing.sm
             opacity: root.expanded ? 1 : 0
             visible: opacity > 0.001
 
@@ -143,8 +149,8 @@ StyledRect {
                 width: Math.min(implicitWidth, Math.max(0, appRow.width - appTimeRow.width - appRow.spacing * 2))
                 text: root.appName
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 font.weight: Font.Medium
                 elide: Text.ElideRight
                 maximumLineCount: 1
@@ -153,20 +159,20 @@ StyledRect {
 
             Row {
                 id: appTimeRow
-                spacing: Appearance.spacing.sm
+                spacing: screenTokens.spacing.sm
 
                 Text {
                     text: "•"
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
 
                 Text {
                     text: root.timeStr
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
             }
         }
@@ -175,9 +181,9 @@ StyledRect {
         Row {
             id: summaryRow
             x: root.textX
-            y: root.expanded ? appRow.height + Appearance.spacing.xs : 0
-            width: Math.max(0, inner.chevronX - root.textX - Appearance.spacing.sm)
-            spacing: Appearance.spacing.sm
+            y: root.expanded ? appRow.height + screenTokens.spacing.xs : 0
+            width: Math.max(0, inner.chevronX - root.textX - screenTokens.spacing.sm)
+            spacing: screenTokens.spacing.sm
 
             Behavior on y {
                 Anim {
@@ -193,8 +199,8 @@ StyledRect {
                 }
                 text: root.summary
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body + 1
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body + 1
                 font.weight: Font.Medium
                 elide: Text.ElideRight
                 maximumLineCount: 1
@@ -204,20 +210,20 @@ StyledRect {
             Row {
                 id: summaryTimeBlock
                 visible: !root.expanded
-                spacing: Appearance.spacing.sm
+                spacing: screenTokens.spacing.sm
 
                 Text {
                     text: "•"
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
 
                 Text {
                     text: root.timeStr
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
             }
         }
@@ -228,7 +234,7 @@ StyledRect {
 
             x: root.textX
             y: summaryRow.y + summaryRow.height + (root.expanded ? root.bodyTopMargin : 0)
-            width: Math.max(0, inner.textWidth - root.chevronSize - Appearance.spacing.sm)
+            width: Math.max(0, inner.textWidth - root.chevronSize - screenTokens.spacing.sm)
             body: root.body
             expanded: root.expanded
 
@@ -256,7 +262,7 @@ StyledRect {
         Item {
             id: expandButton
             x: inner.chevronX
-            y: -Appearance.spacing.xs
+            y: -screenTokens.spacing.xs
             width: root.chevronSize
             height: root.chevronSize
 

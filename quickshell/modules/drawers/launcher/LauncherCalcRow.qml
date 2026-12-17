@@ -12,6 +12,12 @@ import "../../../services/LauncherSearch.js" as Search
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property var rowData: ({})
     property bool selected: false
     property string openLabel: "Open in calculator"
@@ -30,7 +36,7 @@ Item {
     function openInCalculator(): void {
         if (!hasExpression)
             return;
-        const terminal = Array.from(Config.general.apps.terminal ?? ["foot"]).map(value => String(value));
+        const terminal = Array.from(screenCfg.general.apps.terminal ?? ["foot"]).map(value => String(value));
         const script = "exec qalc -i " + Search.shellQuote(expression);
         Quickshell.execDetached(terminal.concat(["-e", "fish", "-C", script]));
         Drawers.close();
@@ -38,7 +44,7 @@ Item {
 
     StyledRect {
         anchors.fill: parent
-        radius: Appearance.radii.card
+        radius: screenTokens.radii.card
         color: Colors.secondary_container
         opacity: root.selected ? 1 : 0
 
@@ -73,7 +79,7 @@ Item {
         color: root.empty
             ? Colors.on_surface_variant
             : (root.calcError ? Colors.error : Colors.on_surface)
-        font.family: Appearance.fonts.ui
+        font.family: screenTokens.fonts.ui
         font.pixelSize: 16
         font.weight: Font.Medium
         elide: Text.ElideLeft
@@ -112,7 +118,7 @@ Item {
             text: root.openLabel
             color: Colors.on_tertiary
             opacity: root.pillHovered ? 1 : 0
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 13
             font.weight: Font.Medium
 
@@ -144,7 +150,7 @@ Item {
     }
 
     StateLayer {
-        radius: Appearance.radii.card
+        radius: screenTokens.radii.card
         hovered: rowMouse.containsMouse
         pressed: rowMouse.pressed
     }

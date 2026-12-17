@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -11,11 +12,16 @@ import "../common"
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool paneActive: true
     property date now: new Date()
 
-    readonly property bool twelveHour: Config.bar.clockFormat === "12h"
-    readonly property bool showSeconds: Config.dashboard.showClockSeconds
+    readonly property bool twelveHour: screenCfg.bar.clockFormat === "12h"
+    readonly property bool showSeconds: screenCfg.dashboard.showClockSeconds
     readonly property string hourStr: {
         const h = root.now.getHours();
         if (!root.twelveHour)

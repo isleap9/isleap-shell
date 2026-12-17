@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -10,18 +11,24 @@ import "../../services/LauncherSearch.js" as Search
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property bool active: false
     property string query: ""
     property int selectedIndex: 0
-    property bool fuzzy: Config.launcher.useFuzzy.wallpapers
+    property bool fuzzy: screenCfg.launcher.useFuzzy.wallpapers
     property bool _initialSelectPending: false
 
     signal activated
 
-    readonly property int columns: Math.max(1, Config.launcher.wallpapers.columns || 4)
-    readonly property int visibleRows: Math.max(1, Config.launcher.wallpapers.rows || 2)
+    readonly property int columns: Math.max(1, screenCfg.launcher.wallpapers.columns || 4)
+    readonly property int visibleRows: Math.max(1, screenCfg.launcher.wallpapers.rows || 2)
     readonly property real gap: 12
-    readonly property real aspectRatio: root.parseAspect(Config.launcher.wallpapers.aspect)
+    readonly property real aspectRatio: root.parseAspect(screenCfg.launcher.wallpapers.aspect)
     readonly property real cardWidth: Math.max(1, (width - root.gap * (root.columns - 1)) / root.columns)
     readonly property real cardHeight: Math.max(1, root.cardWidth / root.aspectRatio)
     readonly property real itemHeight: root.cardHeight + 6 + 20
@@ -112,7 +119,7 @@ Item {
     }
 
     function currentIndex(): int {
-        const raw = String(Config.appearance.wallpaper || "");
+        const raw = String(screenCfg.appearance.wallpaper || "");
         if (raw === "")
             return 0;
         const local = Wallpapers.toLocalPath(raw);
@@ -163,7 +170,7 @@ Item {
             return;
         }
         const item = root.items[root.selectedIndex];
-        if (!item || item.kind !== "image" || !Config.launcher.wallpapers.showPalettePreview) {
+        if (!item || item.kind !== "image" || !screenCfg.launcher.wallpapers.showPalettePreview) {
             Wallpapers.requestPalette("");
             return;
         }
@@ -233,7 +240,7 @@ Item {
             readonly property bool selected: root.selectedIndex === index
             readonly property bool isRandom: modelData.kind === "random"
             readonly property bool showPalette: selected && !isRandom
-                && Config.launcher.wallpapers.showPalettePreview
+                && screenCfg.launcher.wallpapers.showPalettePreview
                 && Wallpapers.previewPath === modelData.path
                 && Wallpapers.previewColors.length === 4
 
@@ -395,9 +402,9 @@ Item {
                 height: 20
                 text: cell.isRandom ? "Random" : cell.modelData.name
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 13
-                font.weight: cell.selected ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                font.weight: cell.selected ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
                 elide: Text.ElideMiddle
                 verticalAlignment: Text.AlignVCenter
             }
@@ -414,7 +421,7 @@ Item {
             ? "Scanning wallpaper folder…"
             : "No wallpapers in\n" + Wallpapers.folder
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.body
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.body
     }
 }

@@ -14,13 +14,18 @@ import "../common"
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool paneActive: true
     readonly property bool hasPlayer: Player.available
     readonly property string titleText: root.hasPlayer ? (Player.title || "Unknown title") : "No media"
     readonly property string albumText: root.hasPlayer ? (Player.album || "Unknown album") : "No media"
     readonly property string artistText: root.hasPlayer ? (Player.artist || "Unknown artist") : "No media"
-    readonly property string mediaGifPath: AssetPaths.resolvePath(Config.paths.mediaGif, Quickshell.env("HOME"))
-    readonly property string mediaGifUrl: root.mediaGifPath !== "" ? AssetPaths.assetUrl(Config.paths.mediaGif, Quickshell.env("HOME")) : ""
+    readonly property string mediaGifPath: AssetPaths.resolvePath(screenCfg.paths.mediaGif, Quickshell.env("HOME"))
+    readonly property string mediaGifUrl: root.mediaGifPath !== "" ? AssetPaths.assetUrl(screenCfg.paths.mediaGif, Quickshell.env("HOME")) : ""
     readonly property bool hasMediaGif: root.mediaGifUrl !== "" && mediaGifFile.exists && root.paneActive
 
     signal mediaClicked
@@ -159,7 +164,7 @@ StyledRect {
             visible: root.hasMediaGif
             playing: Player.playing && root.paneActive
             source: root.hasMediaGif ? root.mediaGifUrl : ""
-            speed: Audio.beatTracker.bpm / Math.max(1, Config.general.mediaGifSpeedAdjustment)
+            speed: Audio.beatTracker.bpm / Math.max(1, screenCfg.general.mediaGifSpeedAdjustment)
             asynchronous: true
             fillMode: Image.PreserveAspectFit
         }

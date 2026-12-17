@@ -15,6 +15,12 @@ import qs.components
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     anchors.fill: parent
 
     property real cutoutLeft: 0
@@ -24,13 +30,13 @@ Item {
     property bool screenFocused: true
 
     readonly property real panelWidth: 430
-    readonly property real panelPadding: Appearance.spacing.lg
+    readonly property real panelPadding: screenTokens.spacing.lg
     readonly property real edgePadding: 6
-    readonly property real flareSize: Appearance.radii.flare
+    readonly property real flareSize: screenTokens.radii.flare
     readonly property int toastCount: Notifs.toasts.length
     readonly property bool showing: screenFocused && toastCount > 0
 
-    readonly property string position: Config.notifications.position || "top-right"
+    readonly property string position: screenCfg.notifications.position || "top-right"
     readonly property bool alignRight: position.indexOf("right") !== -1
     readonly property bool alignTop: position.indexOf("top") !== -1
 
@@ -68,7 +74,7 @@ Item {
     readonly property real drawerBottom: alignTop ? cutoutTop + panelHeight : cutoutBottom
     readonly property real cornerRadius: Math.max(
         0,
-        Math.min(Appearance.radii.cardLarge, panelHeight, drawerWidth / 2)
+        Math.min(screenTokens.radii.cardLarge, panelHeight, drawerWidth / 2)
     )
 
     visible: screenFocused
@@ -212,7 +218,7 @@ Item {
             verticalLayoutDirection: root.alignTop ? ListView.TopToBottom : ListView.BottomToTop
             interactive: false
             clip: false
-            spacing: Appearance.spacing.md
+            spacing: screenTokens.spacing.md
             cacheBuffer: 2000
 
             model: ScriptModel {

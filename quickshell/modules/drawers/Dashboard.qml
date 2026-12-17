@@ -17,13 +17,18 @@ import "dashboard"
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool active: false
 
     readonly property var allTabs: [
-        { id: "dashboard", icon: "dashboard", label: "Dashboard", enabled: Config.dashboard.showDashboard, component: mainTabComponent },
-        { id: "media", icon: "queue_music", label: "Media", enabled: Config.dashboard.showMedia, component: mediaTabComponent },
-        { id: "performance", icon: "speed", label: "Performance", enabled: Config.dashboard.showPerformance, component: performanceTabComponent },
-        { id: "weather", icon: "cloud", label: "Weather", enabled: Config.dashboard.showWeather, component: weatherTabComponent }
+        { id: "dashboard", icon: "dashboard", label: "Dashboard", enabled: screenCfg.dashboard.showDashboard, component: mainTabComponent },
+        { id: "media", icon: "queue_music", label: "Media", enabled: screenCfg.dashboard.showMedia, component: mediaTabComponent },
+        { id: "performance", icon: "speed", label: "Performance", enabled: screenCfg.dashboard.showPerformance, component: performanceTabComponent },
+        { id: "weather", icon: "cloud", label: "Weather", enabled: screenCfg.dashboard.showWeather, component: weatherTabComponent }
     ]
     readonly property var tabs: root.allTabs.filter(tab => tab.enabled)
     readonly property int tabCount: root.tabs.length
@@ -35,7 +40,7 @@ Item {
         const tab = root.tabs[Math.min(root.currentTab, root.tabCount - 1)];
         return tab ? tab.id : "";
     }
-    readonly property string mediaGifPath: AssetPaths.resolvePath(Config.paths.mediaGif, Quickshell.env("HOME"))
+    readonly property string mediaGifPath: AssetPaths.resolvePath(screenCfg.paths.mediaGif, Quickshell.env("HOME"))
     readonly property bool mediaGifConfigured: root.active && root.activeTabId === "dashboard"
         && root.mediaGifPath !== "" && mediaGifFile.exists
 
@@ -131,7 +136,7 @@ Item {
         onTranslationChanged: {
             if (!active || fired)
                 return;
-            const threshold = Math.max(1, Config.dashboard.dragThreshold || 50);
+            const threshold = Math.max(1, screenCfg.dashboard.dragThreshold || 50);
             if (DrawerRules.dashboardDrag(translation.y, threshold, true) === "close") { fired = true; Drawers.close(); }
         }
     }

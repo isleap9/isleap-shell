@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -8,6 +9,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var action: ({})
     property int actionIndex: 0
     property bool focused: false
@@ -68,8 +70,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.confirming ? "Confirm" : (root.action.label || "")
             color: root.foreground
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             font.weight: Font.Medium
 
             Behavior on color {

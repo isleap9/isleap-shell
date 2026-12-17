@@ -16,24 +16,29 @@ import "../../services/DrawerRules.js" as DrawerRules
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property bool active: false
     property int confirmIndex: -1
     property int focusedIndex: 0
 
     readonly property int rowHeight: 96
-    readonly property string sessionGifPath: AssetPaths.resolvePath(Config.paths.sessionGif, Quickshell.env("HOME"))
-    readonly property string sessionGifUrl: root.sessionGifPath !== "" ? AssetPaths.assetUrl(Config.paths.sessionGif, Quickshell.env("HOME")) : ""
+    readonly property string sessionGifPath: AssetPaths.resolvePath(screenCfg.paths.sessionGif, Quickshell.env("HOME"))
+    readonly property string sessionGifUrl: root.sessionGifPath !== "" ? AssetPaths.assetUrl(screenCfg.paths.sessionGif, Quickshell.env("HOME")) : ""
     readonly property bool hasSessionGif: root.sessionGifUrl !== "" && sessionGifFile.exists
     readonly property var actions: [
         { id: "lock", icon: "lock", label: "Lock", confirm: false, lock: true, command: [] },
-        { id: "hibernate", icon: Config.session.icons.hibernate || "downloading", label: "Hibernate", confirm: true,
-          command: Config.session.commands.hibernate ?? ["hibernate"] },
-        { id: "logout", icon: Config.session.icons.logout || "logout", label: "Log out", confirm: true,
-          command: Config.session.commands.logout ?? ["logout"] },
-        { id: "reboot", icon: Config.session.icons.reboot || "cached", label: "Reboot", confirm: true,
-          command: Config.session.commands.reboot ?? ["reboot"] },
-        { id: "shutdown", icon: Config.session.icons.shutdown || "power_settings_new", label: "Shut down", confirm: true,
-          command: Config.session.commands.shutdown ?? ["poweroff"] }
+        { id: "hibernate", icon: screenCfg.session.icons.hibernate || "downloading", label: "Hibernate", confirm: true,
+          command: screenCfg.session.commands.hibernate ?? ["hibernate"] },
+        { id: "logout", icon: screenCfg.session.icons.logout || "logout", label: "Log out", confirm: true,
+          command: screenCfg.session.commands.logout ?? ["logout"] },
+        { id: "reboot", icon: screenCfg.session.icons.reboot || "cached", label: "Reboot", confirm: true,
+          command: screenCfg.session.commands.reboot ?? ["reboot"] },
+        { id: "shutdown", icon: screenCfg.session.icons.shutdown || "power_settings_new", label: "Shut down", confirm: true,
+          command: screenCfg.session.commands.shutdown ?? ["poweroff"] }
     ]
 
     implicitWidth: 616 + (root.hasSessionGif ? 78 : 0)
@@ -127,7 +132,7 @@ Item {
             event.accepted = true;
             return;
         }
-        if (!Config.session.vimKeybinds || (event.modifiers & Qt.ControlModifier) === 0)
+        if (!screenCfg.session.vimKeybinds || (event.modifiers & Qt.ControlModifier) === 0)
             return;
         if (event.key === Qt.Key_J || event.key === Qt.Key_N) {
             root.moveFocus(1);
@@ -158,7 +163,7 @@ Item {
                 lastY = 0;
             } else if (wasActive) {
                 wasActive = false;
-                if (DrawerRules.sessionCloseDrag(lastY, Math.max(1, Config.session.dragThreshold || 30)))
+                if (DrawerRules.sessionCloseDrag(lastY, Math.max(1, screenCfg.session.dragThreshold || 30)))
                     Drawers.close();
             }
         }
@@ -200,7 +205,7 @@ Item {
                 visible: root.hasSessionGif
                 source: root.hasSessionGif ? root.sessionGifUrl : ""
                 playing: root.active
-                speed: Config.general.sessionGifSpeed
+                speed: screenCfg.general.sessionGifSpeed
                 asynchronous: true
                 fillMode: Image.PreserveAspectFit
             }

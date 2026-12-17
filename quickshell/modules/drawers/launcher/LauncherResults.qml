@@ -10,6 +10,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var results: []
     property int selectedIndex: 0
     property int maxVisibleRows: 4
@@ -253,7 +254,7 @@ Item {
                 width: parent.width
                 text: root.emptyTitle
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 16
                 font.weight: Font.Medium
                 elide: Text.ElideRight
@@ -265,7 +266,7 @@ Item {
                 width: parent.width
                 text: root.emptySubtitle
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 13
                 elide: Text.ElideRight
             }

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -12,6 +13,11 @@ import "../common/Units.js" as Units
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     radius: 28
     color: Colors.surface_container
     implicitWidth: 390
@@ -236,7 +242,7 @@ StyledRect {
         property: "slideProgress"
         from: 0
         to: 1
-        duration: Math.max(250, Config.dashboard.resources.intervalMs || 2000)
+        duration: Math.max(250, screenCfg.dashboard.resources.intervalMs || 2000)
         easing.type: Easing.Linear
     }
 
