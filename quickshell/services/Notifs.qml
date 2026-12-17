@@ -91,12 +91,32 @@ Singleton {
         return entry;
     }
 
+    function shouldShowPopup(): bool {
+        return NotifRules.shouldShowPopup(root.doNotDisturb, Config.notifications.fullscreen, root.fullscreenActive);
+    }
+
+    function expireDelayMs(notification): real {
+        return NotifRules.expireDelayMs({
+            appTimeoutMs: notification ? notification.expireTimeout : -1,
+            expire: Config.notifications.expire,
+            fullscreenActive: root.fullscreenActive,
+            timeoutMs: Config.notifications.timeoutMs,
+            fullscreenExpireTimeout: Config.notifications.fullscreenExpireTimeout
+        });
+    }
+
+    function popupAllowed(): bool {
+        return !root.doNotDisturb
+            && Drawers.current !== "sidebar"
+            && NotifRules.shouldShowPopup(false, Config.notifications.fullscreen, root.fullscreenActive);
+    }
+
     function createEntry(notification, live): var {
         if (live && notification)
             notification.tracked = true;
         const entry = root.makeEntry({
             notification: live ? notification : null,
-            popup: live && !root.doNotDisturb && Drawers.current !== "sidebar",
+            popup: live && root.popupAllowed(),
             closed: false,
             time: Date.now()
         });
