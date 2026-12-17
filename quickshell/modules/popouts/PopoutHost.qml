@@ -64,6 +64,10 @@ Item {
             return audioComp;
         case "activewindow":
             return activewindowComp;
+        case "network":
+            return networkComp;
+        case "wirelesspassword":
+            return wirelesspasswordComp;
         default:
             return null;
         }
@@ -73,6 +77,14 @@ Item {
         if (!root.activeHere || Popouts.detachedMode === "winfo")
             return;
         root.displayedName = Popouts.currentName;
+    }
+
+    function focusKeyboard(): void {
+        if (!root.activeHere || !Popouts.needsKeyboard)
+            return;
+        if (root.displayedName === "wirelesspassword")
+            return;
+        Qt.callLater(() => popoutFocus.forceActiveFocus());
     }
 
     function handleEscape(): void {
@@ -105,8 +117,7 @@ Item {
     onActiveHereChanged: {
         if (root.activeHere) {
             root.syncDisplayed();
-            if (Popouts.needsKeyboard)
-                Qt.callLater(() => popoutFocus.forceActiveFocus());
+            root.focusKeyboard();
         }
     }
 
@@ -115,19 +126,16 @@ Item {
 
         function onCurrentNameChanged() {
             root.syncDisplayed();
-            if (root.activeHere && Popouts.needsKeyboard)
-                Qt.callLater(() => popoutFocus.forceActiveFocus());
+            root.focusKeyboard();
         }
 
         function onDetachedModeChanged() {
             root.syncDisplayed();
-            if (root.activeHere && Popouts.needsKeyboard)
-                Qt.callLater(() => popoutFocus.forceActiveFocus());
+            root.focusKeyboard();
         }
 
         function onNeedsKeyboardChanged() {
-            if (root.activeHere && Popouts.needsKeyboard)
-                Qt.callLater(() => popoutFocus.forceActiveFocus());
+            root.focusKeyboard();
         }
     }
 
@@ -253,6 +261,16 @@ Item {
     Component {
         id: activewindowComp
         ActiveWindowPopout {}
+    }
+
+    Component {
+        id: networkComp
+        NetworkPopout {}
+    }
+
+    Component {
+        id: wirelesspasswordComp
+        WirelessPasswordPopout {}
     }
 
     Component {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 exec "$(dirname "$0")/run-shell.sh" <<'EOF'
-for name in lockstatus audio activewindow; do
+for name in lockstatus audio activewindow network wirelesspassword; do
     ipc popouts open "$name"
     sleep 0.3
     current="$(ipc popouts current)"

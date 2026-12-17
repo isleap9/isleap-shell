@@ -37,3 +37,22 @@ test("active window popout and window info are implemented and registered", () =
     assert.match(host, /case "activewindow"/);
     assert.match(host, /WindowInfo/);
 });
+
+test("network and wireless password popouts are implemented and registered", () => {
+    const popout = read("quickshell/modules/popouts/NetworkPopout.qml");
+    const wireless = read("quickshell/modules/popouts/NetworkWirelessList.qml");
+    const ethernet = read("quickshell/modules/popouts/NetworkEthernetList.qml");
+    const password = read("quickshell/modules/popouts/WirelessPasswordPopout.qml");
+    const host = read("quickshell/modules/popouts/PopoutHost.qml");
+    assert.match(popout, /PasswordRequired/);
+    assert.match(wireless, /rescanWifi/);
+    assert.match(wireless, /openPassword/);
+    assert.match(ethernet, /connectEthernet/);
+    assert.match(password, /editPassword/);
+    assert.match(password, /Popouts\.backToNetwork/);
+    assert.match(password, /Nmcli\.connect/);
+    assert.match(host, /NetworkPopout/);
+    assert.match(host, /WirelessPasswordPopout/);
+    assert.match(host, /case "network"/);
+    assert.match(host, /case "wirelesspassword"/);
+});
