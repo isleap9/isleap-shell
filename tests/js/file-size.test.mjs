@@ -18,7 +18,6 @@ const files = [
     "quickshell/services/Vpn.qml",
     "quickshell/services/Apps.qml",
     "quickshell/services/LauncherState.qml",
-    "quickshell/services/LauncherLegacy.qml",
     "quickshell/services/LauncherActions.qml",
     "quickshell/services/Qalculate.qml",
     "quickshell/services/Schemes.qml",
@@ -66,7 +65,11 @@ test("popout module files stay within the ~300-line guideline", () => {
 
 test("launcher module files stay within the ~300-line guideline", () => {
     const launcherDir = path.join(root, "quickshell/modules/drawers/launcher");
-    for (const file of walkQml(launcherDir)) {
+    const launcherFiles = [
+        path.join(root, "quickshell/modules/drawers/Launcher.qml"),
+        ...walkQml(launcherDir)
+    ];
+    for (const file of launcherFiles) {
         const lines = lineCount(file);
         assert.ok(lines <= 300, `${path.relative(root, file)}: ${lines} lines`);
     }

@@ -23,8 +23,9 @@ Install with pacman/yay (names can vary; verify with `yay -Ss`):
   `fuzzel`, `swappy`, `gpu-screen-recorder`, `ffmpeg`, `networkmanager`
   (`nmcli`, network/VPN management)
 - Fonts: `ttf-rubik-vf`, `ttf-jetbrains-mono-nerd`, `ttf-material-symbols-variable`
-- Optional: `ddcutil` or `asdbctl` (external monitor brightness; asdbctl for
-  Apple Studio Display), `kitty` (monitor editor
+- Optional: `qalc` (Qalculate CLI for the launcher calculator; falls back to
+  the built-in parser), `ddcutil` or `asdbctl` (external monitor brightness;
+  asdbctl for Apple Studio Display), `kitty` (monitor editor
   and "Open in terminal" from the file manager), `trash-cli` (Trash fallback
   for files on mounts where `gio trash` refuses), `nvidia-utils` (GPU card on
   the Performance tab; hidden if `nvidia-smi` is absent)
@@ -59,6 +60,8 @@ State and user settings:
   (name, flavour, mode, variant, colours).
 - `~/.local/state/isleap-shell/weather-cache.json` — last Open-Meteo response
   used when offline.
+- `~/.local/state/isleap-shell/launcher.json` — application launch
+  frequencies used for launcher result ordering.
 
 The settings window is opened from the control center header or with
 `qs ipc call settings toggle`. Its sidebar groups pages under Appearance
@@ -184,11 +187,57 @@ The shell never edits your main Hyprland config.
   it (password Esc returns to the network list). Toggle the feature areas with
   `bar.popouts.statusIcons`, `bar.popouts.activeWindow` and
   `bar.popouts.tray`; "Open settings" opens the Settings Services page.
-- **Launcher** (bottom): apps, `>` actions, `=` calculator, `:` emoji,
-  clipboard chip and a wallpaper picker. The Wallpapers chip or `:w` / `wall`
-  prefix expands the drawer from 720 to 1040 px and shows a scrollable 4×2
-  thumbnail grid (configurable columns/rows/aspect) with 2D arrow navigation,
-  Enter to apply, Random card and a cached 4-color Matugen preview strip.
+- **Launcher** (bottom; bar button, `isleap shell drawers toggle launcher` or
+  `qs ipc call drawers open launcher`): frame-attached drawer with 64 px rows,
+  filter chips (All, Apps, Actions, Clipboard, Wallpapers), search pill and
+  mode fade/scale transitions.
+  - **Query grammar**: `>` actions (`>calc <expr>`, `>wallpaper <query>`,
+    `>scheme <query>`, `>variant <query>`); `@i`/`@c`/`@d`/`@e`/`@w`/`@g`/`@k`
+    app-field filters plus `@t` for terminal-only apps; legacy `=` calculator,
+    `:` emoji and `:w` / `wall` wallpapers. Clicking a chip clears any active
+    prefix first, while plain text carries over between chips.
+  - **Apps**: `launcher.hiddenApps` and `launcher.favouriteApps` regex lists
+    (`^...$` is used verbatim, anything else is escaped and anchored), launch
+    frequency ordering from `~/.local/state/isleap-shell/launcher.json`,
+    favourite star, per-category `launcher.useFuzzy.*` toggles, and
+    `runInTerminal` apps launched through `general.apps.terminal` in the
+    entry's working directory.
+  - **Actions**: `launcher.actions` empty uses built-in defaults (Calculator,
+    Scheme, Wallpaper, Variant, Random, Light, Dark, Shutdown, Reboot, Logout,
+    Lock, Sleep, Settings, Control Center, Files, Reload Hyprland); a non-empty
+    list replaces them with `{ name, icon, description, command, enabled,
+    dangerous }` entries. Dangerous actions (shutdown/reboot/logout) are hidden
+    unless `launcher.enableDangerousActions` is on. Commands support
+    `["autocomplete", "calc|scheme|variant|wallpaper"]`,
+    `["setMode", "light|dark"]`, and session commands (`poweroff`, `reboot`,
+    `logout`, `suspendThenHibernate`) through `SessionManager`, with detached
+    execution as fallback.
+  - **Calculator**: `qalc` async with 150 ms debounce and stale-result
+    discard, falling back to the built-in recursive parser when `qalc` is
+    missing. Enter/click copies the raw result; the hover-expanding "Open in
+    calculator" pill launches interactive `qalc` in `general.apps.terminal`.
+  - **Schemes/variants**: `>scheme` lists `isleap scheme list` entries with a
+    surface/primary swatch and check on the active one; `>variant` lists the
+    nine Material 3 variants. Applying runs `isleap scheme set -n <name> -f
+    <flavour>` or `-v <variant>`.
+  - **Clipboard**: the Clipboard chip loads `cliphist list`, filters previews,
+    copies with `cliphist decode | wl-copy`, and deletes a row without closing.
+    Without `cliphist`/`wl-copy` it shows "Clipboard history unavailable".
+  - **Wallpapers**: `>wallpaper <query>`, `:w`, `wall` and the Wallpapers chip
+    all open the same expanded drawer (1040 px) with the scrollable thumbnail
+    grid (configurable columns/rows/aspect, default 4×2), 2D arrow navigation,
+    Enter to apply, Random card and cached 4-color Matugen preview strip.
+    Opening with an empty query selects the current wallpaper; `>wallpaper`
+    requires the trailing space; filtering follows `launcher.useFuzzy.wallpapers`.
+  - **Keys/opening**: Up/Down, Enter, Esc and Tab/Shift+Tab (chips by default).
+    `launcher.vimKeybinds` maps Ctrl+J/N down, Ctrl+K/P up and Tab/Shift+Tab
+    to result movement. `launcher.enabled` gates bar and IPC opening;
+    `launcher.showOnHover` opens from the bottom frame edge after
+    `drawers.hoverDelayMs` when the bar is not on the bottom. With hover off,
+    dragging up/down on that bottom strip opens/closes the launcher using
+    `launcher.dragThreshold`. Both the hover and drag sensors are disabled when
+    the bar itself is on the bottom edge. All options remain under `launcher.*`
+    in `config.json`.
 - **Dashboard** (top edge; click the bar clock, hover the top frame edge when
   the bar is not on top, or run `qs ipc call drawers toggle dashboard`):
   a swipeable, four-tab Material 3 dashboard drawer (fresh QML and shared

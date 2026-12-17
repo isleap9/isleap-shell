@@ -61,7 +61,7 @@ Item {
             }];
         }
         if (parsed.mode === "emoji")
-            return LauncherLegacy.emojiResults(parsed.query, 1000);
+            return Apps.emojiResults(parsed.query, 1000);
         if (parsed.mode === "scheme")
             return Schemes.searchSchemes(parsed.query, Config.launcher.useFuzzy.schemes, 1000);
         if (parsed.mode === "variant")

@@ -8,8 +8,7 @@ import "LauncherEmoji.js" as EmojiData
 
 // Launcher data: installed applications with Caelestia-style search rules
 // (hidden/favourite regexes, field prefixes, fuzzy toggle, frequency ordering,
-// run-in-terminal launches). Legacy non-app result helpers delegate to
-// LauncherLegacy until their dedicated services take over.
+// run-in-terminal launches) plus the small built-in emoji extension.
 Singleton {
     id: root
 
@@ -103,28 +102,27 @@ Singleton {
     }
 
     function emojiResults(query: string, limit: int): var {
-        return LauncherLegacy.emojiResults(query, limit);
-    }
-
-    function resultsFor(query: string, category: string, limit: int): var {
-        const max = Math.max(1, limit || 4);
-        const parsed = Search.parseQuery(query, Config);
-        if (parsed.mode === "actions")
-            return LauncherActions.search(parsed.query, Config.launcher.useFuzzy.actions, max);
-        if (parsed.mode === "calc" || parsed.mode === "wallpaper")
-            return [];
-        if (parsed.mode === "emoji")
-            return LauncherLegacy.emojiResults(parsed.query, max);
-
-        switch (category) {
-        case "Actions":
-            return LauncherActions.search(query, Config.launcher.useFuzzy.actions, max);
-        case "Wallpapers":
-        case "Clipboard":
-            return [];
-        default:
-            return root.search(query, "", false, max);
+        const needle = query.trim();
+        const scored = [];
+        for (const emoji of root.emojis) {
+            const score = Search.scoreText(`${emoji.label} ${emoji.keywords}`, needle, true);
+            if (score >= 0)
+                scored.push({ emoji: emoji, score: score });
         }
+        if (needle)
+            scored.sort((a, b) => b.score - a.score || a.emoji.label.localeCompare(b.emoji.label));
+        return scored.slice(0, limit).map(item => ({
+            kind: "emoji",
+            id: "emoji:" + item.emoji.char,
+            appId: "",
+            name: item.emoji.label,
+            description: "Copy " + item.emoji.char,
+            icon: "",
+            iconImage: "",
+            emoji: item.emoji.char,
+            copyText: item.emoji.char,
+            payload: null
+        }));
     }
 
     function activate(result): bool {
@@ -150,18 +148,6 @@ Singleton {
             }
             return true;
         }
-        case "action":
-            if (result.payload?.command?.length) {
-                Quickshell.execDetached(result.payload.command);
-                return true;
-            }
-            return false;
-        case "wallpaper":
-            if (result.payload) {
-                Wallpaper.setWallpaper(result.payload);
-                return true;
-            }
-            return false;
         case "calc":
         case "emoji":
             if (result.copyText !== undefined && result.copyText !== "") {
