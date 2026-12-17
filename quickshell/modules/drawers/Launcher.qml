@@ -35,6 +35,7 @@ Item {
         const revision = Apps.applications.length; // re-evaluate once desktop entries load
         const schemeRevision = Schemes.schemes.length + Schemes.currentName.length
             + Schemes.currentFlavour.length + Schemes.currentVariant.length;
+        const clipboardRevision = Clipboard.entries.length + (Clipboard.available ? 1 : 0) + (Clipboard.loading ? 2 : 0);
         if (root.wallpaperMode)
             return [];
         const parsed = root.parsedQuery;
@@ -68,7 +69,7 @@ Item {
         case "Actions":
             return LauncherActions.search(root.searchText, Config.launcher.useFuzzy.actions, 1000);
         case "Clipboard":
-            return [];
+            return Clipboard.search(root.searchText, 1000);
         default:
             return Apps.search(root.searchText, "", false, 1000);
         }
@@ -78,7 +79,12 @@ Item {
     readonly property int contentHeight: root.wallpaperMode ? wallpaperGrid.implicitHeight : root.listHeight
     readonly property bool overflow: results.length > root.maxVisibleRows
     readonly property string emptyText: root.parsedQuery.mode === "calc"
-        ? "Type an expression, e.g. 12 * (3 + 4)" : "No results"
+        ? "Type an expression, e.g. 12 * (3 + 4)"
+        : ((root.category === "Clipboard" && root.parsedQuery.mode === "auto")
+            ? (Clipboard.available
+                ? (Clipboard.loading ? "Loading clipboard…" : "No clipboard history")
+                : "Clipboard history unavailable")
+            : "No results")
 
     readonly property int chipsBlock: Config.launcher.showChips ? root.groupGap + root.chipsHeight : 0
 
@@ -86,12 +92,7 @@ Item {
     implicitHeight: root.contentHeight + chipsBlock + groupGap + searchHeight
 
     onResultsChanged: {
-        if (results.length === 0)
-            selectedIndex = 0;
-        else if (selectedIndex >= results.length)
-            selectedIndex = results.length - 1;
-        else if (selectedIndex < 0)
-            selectedIndex = 0;
+        selectedIndex = Math.max(0, Math.min(selectedIndex, Math.max(0, results.length - 1)));
         Qt.callLater(() => resultsView.ensureSelected());
     }
 
@@ -107,10 +108,7 @@ Item {
     }
 
     onActiveChanged: {
-        if (active) {
-            reset();
-            searchField.focusInput();
-        }
+        if (active) { reset(); searchField.focusInput(); Clipboard.refresh(); }
     }
 
     onWallpaperModeChanged: {
@@ -124,10 +122,7 @@ Item {
     }
 
     function reset(): void {
-        searchField.clear();
-        category = "All";
-        selectedIndex = 0;
-        wallpaperGrid.reset();
+        searchField.clear(); category = "All"; selectedIndex = 0; wallpaperGrid.reset();
     }
 
     function setCategory(name: string): void {
@@ -135,15 +130,9 @@ Item {
             searchField.clear();
         category = name;
         selectedIndex = 0;
-        if (name === "Wallpapers") {
-            Wallpapers.refresh();
-            wallpaperGrid.reset();
-        }
+        if (name === "Wallpapers") { Wallpapers.refresh(); wallpaperGrid.reset(); }
+        else if (name === "Clipboard") Clipboard.refresh();
         searchField.focusInput();
-    }
-
-    function wallpaperPrefixActive(): bool {
-        return root.parsedQuery.mode === "wallpaper";
     }
 
     function moveGrid(dx: int, dy: int): void {
@@ -174,18 +163,10 @@ Item {
         if (index < 0 || index >= results.length)
             return;
         const result = results[index];
-        if (result.kind === "action") {
-            LauncherActions.execute(result.payload);
-            return;
-        }
-        if (result.kind === "scheme") {
-            Schemes.applyScheme(result);
-            return;
-        }
-        if (result.kind === "variant") {
-            Schemes.applyVariant(result);
-            return;
-        }
+        if (result.kind === "action") { LauncherActions.execute(result.payload); return; }
+        if (result.kind === "scheme") { Schemes.applyScheme(result); return; }
+        if (result.kind === "variant") { Schemes.applyVariant(result); return; }
+        if (result.kind === "clipboard") { Clipboard.copy(result.payload); return; }
         if (Apps.activate(result))
             Drawers.close();
     }
@@ -193,22 +174,18 @@ Item {
     // Handles LauncherActions.autocompleteRequested and closeRequested.
     Connections {
         target: LauncherActions
-
-        function onAutocompleteRequested(text: string): void {
-            searchField.setText(text);
-            searchField.focusInput();
-            root.selectedIndex = 0;
-        }
-        function onCloseRequested(): void {
-            Drawers.close();
-        }
+        function onAutocompleteRequested(text: string): void { searchField.setText(text); searchField.focusInput(); root.selectedIndex = 0; }
+        function onCloseRequested(): void { Drawers.close(); }
     }
 
     Connections {
         target: Schemes
-        function onCloseRequested(): void {
-            Drawers.close();
-        }
+        function onCloseRequested(): void { Drawers.close(); }
+    }
+
+    Connections {
+        target: Clipboard
+        function onCloseRequested(): void { Drawers.close(); }
     }
 
     // ---- Result list -------------------------------------------------------

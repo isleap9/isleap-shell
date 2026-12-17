@@ -67,6 +67,20 @@ test("scheme and variant pickers are wired", () => {
     assert.match(results, /currentCheck|check/);
 });
 
+test("clipboard service and chip wiring", () => {
+    const clip = read("quickshell/services/Clipboard.qml");
+    const launcher = read("quickshell/modules/drawers/Launcher.qml");
+    const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");
+    assert.match(clip, /ClipboardParse\.parseList/);
+    assert.match(clip, /ClipboardParse\.copyCommand/);
+    assert.match(clip, /ClipboardParse\.deleteCommand/);
+    assert.match(clip, /cliphist/);
+    assert.match(launcher, /Clipboard\.refresh/);
+    assert.match(launcher, /Clipboard\.search/);
+    assert.match(results, /kind === "clipboard"|case "clipboard"/);
+    assert.match(results, /Clipboard\.remove/);
+});
+
 test("launcher is split into focused components", () => {
     const main = read("quickshell/modules/drawers/Launcher.qml");
     const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");

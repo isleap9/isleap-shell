@@ -115,6 +115,7 @@ Item {
                 visible: row.modelData.kind !== "calc"
                     && row.modelData.kind !== "scheme"
                     && row.modelData.kind !== "variant"
+                    && row.modelData.kind !== "clipboard"
                 modelData: row.modelData
                 selected: row.selected
                 onHovered: root.indexHovered(row.index)
@@ -139,6 +140,16 @@ Item {
                 check: !!row.modelData.current
                 onHovered: root.indexHovered(row.index)
                 onActivated: root.activated(row.index)
+            }
+
+            LauncherClipboardRow {
+                anchors.fill: parent
+                visible: row.modelData.kind === "clipboard"
+                rowData: row.modelData
+                selected: row.selected
+                onHovered: root.indexHovered(row.index)
+                onActivated: root.activated(row.index)
+                onRemoveRequested: Clipboard.remove(row.modelData.payload)
             }
         }
     }
