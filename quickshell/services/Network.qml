@@ -2,112 +2,108 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Networking
+import "NmcliParse.js" as Parse
 
-// Wi-Fi / wired connection state via Quickshell's NetworkManager backend.
+// Backwards-compatible network facade over Nmcli used by the bar capsule and
+// network popup. New UI should read Nmcli directly.
 Singleton {
     id: root
 
-    readonly property bool wifiEnabled: Networking.wifiEnabled
-    readonly property bool wifiHardwareEnabled: Networking.wifiHardwareEnabled
+    readonly property bool wifiEnabled: Nmcli.wifiEnabled
+    readonly property bool wifiHardwareEnabled: Nmcli.wifiEnabled
 
     readonly property var wifiDevice: {
-        for (const device of Networking.devices.values) {
-            if (device.type === DeviceType.Wifi)
-                return device;
-        }
-        return null;
+        const iface = Nmcli.wirelessInterfaces.length > 0 ? Nmcli.wirelessInterfaces[0] : "";
+        if (iface.length === 0)
+            return null;
+        const row = (Nmcli.deviceStatus ?? []).find(entry => entry.device === iface) ?? null;
+        return { name: row ? row.connection : "", connected: row ? root._isConnectedState(row.state) : false };
     }
 
     readonly property var wiredDevice: {
-        for (const device of Networking.devices.values) {
-            if (device.type === DeviceType.Wired)
-                return device;
-        }
-        return null;
+        const iface = Nmcli.ethernetInterfaces.length > 0 ? Nmcli.ethernetInterfaces[0] : "";
+        if (iface.length === 0)
+            return null;
+        const row = (Nmcli.deviceStatus ?? []).find(entry => entry.device === iface) ?? null;
+        return { name: row ? row.connection : "", connected: row ? root._isConnectedState(row.state) : false };
     }
 
-    readonly property bool wiredConnected: !!wiredDevice && wiredDevice.hasLink
+    readonly property bool wiredConnected: (Nmcli.ethernetDevices ?? []).some(device => device.connected)
 
     readonly property var wifiNetworks: {
-        const device = root.wifiDevice;
-        if (!device)
-            return [];
-        const networks = device.networks?.values ?? [];
-        const list = [];
-        for (const network of networks) {
-            if (network && network.name)
-                list.push(network);
-        }
+        const savedList = (Nmcli.savedConnectionSsids ?? []).map(ssid => String(ssid).toLowerCase());
+        const list = (Nmcli.networks ?? []).map(net => {
+            const key = String(net.ssid).toLowerCase();
+            return {
+                name: net.ssid,
+                connected: net.active,
+                known: savedList.indexOf(key) !== -1,
+                security: net.security,
+                signalStrength: net.signal,
+                needsPassword: Parse.securityRequiresPassword(net.security)
+            };
+        });
         list.sort((a, b) => {
             if (a.connected !== b.connected)
                 return a.connected ? -1 : 1;
             if (a.known !== b.known)
                 return a.known ? -1 : 1;
-            return (b.signalStrength ?? 0) - (a.signalStrength ?? 0);
+            return b.signalStrength - a.signalStrength;
         });
         return list;
     }
 
-    readonly property bool wifiConnected: {
-        if (!wifiEnabled || !wifiDevice)
-            return false;
-        if (wifiDevice.connected)
-            return true;
-        const networks = wifiDevice.networks?.values ?? [];
-        return networks.some(network => network.connected);
-    }
+    readonly property bool wifiConnected: (Nmcli.networks ?? []).some(net => net.active)
 
-    readonly property bool connected: wiredConnected || wifiConnected
+    readonly property bool connected: root.wiredConnected || root.wifiConnected
 
     readonly property string activeName: {
-        if (wifiConnected) {
-            const networks = wifiDevice?.networks?.values ?? [];
-            const active = networks.find(network => network.connected);
+        if (root.wifiConnected) {
+            const active = (Nmcli.networks ?? []).find(net => net.active);
             if (active)
-                return active.name;
+                return active.ssid;
         }
-        if (wiredConnected)
-            return wiredDevice?.network?.name ?? "";
+        if (root.wiredConnected)
+            return Nmcli.activeEthernet?.connection || Nmcli.activeConnection || "";
         return "";
     }
 
     readonly property string icon: {
-        if (wiredConnected)
+        if (root.wiredConnected)
             return "lan";
-        if (!wifiEnabled)
+        if (!root.wifiEnabled)
             return "wifi_off";
-        return wifiConnected ? "wifi" : "wifi_off";
+        return root.wifiConnected ? "wifi" : "wifi_off";
+    }
+
+    function _isConnectedState(state): bool {
+        return /^connected(\s|$)/.test(String(state ?? ""));
     }
 
     function toggleWifi(): void {
-        Networking.wifiEnabled = !Networking.wifiEnabled;
+        Nmcli.toggleWifi();
     }
 
     function needsPassword(network): bool {
-        if (!network)
-            return false;
-        const security = network.security;
-        return security !== WifiSecurityType.Open && security !== WifiSecurityType.Owe;
+        return !!network && !!network.needsPassword;
     }
 
     function connectNetwork(network): void {
         if (!network)
             return;
         if (network.connected)
-            network.disconnect();
+            Nmcli.disconnect();
         else if (network.known || !root.needsPassword(network))
-            network.connect();
+            Nmcli.connect(network.name, "");
     }
 
     function connectWithPassword(network, password: string): void {
         if (!network)
             return;
-        network.connectWithPsk(password);
+        Nmcli.connect(network.name, password);
     }
 
     function requestScan(): void {
-        if (root.wifiDevice && !root.wifiDevice.scannerEnabled)
-            root.wifiDevice.scannerEnabled = true;
+        Nmcli.scan();
     }
 }
