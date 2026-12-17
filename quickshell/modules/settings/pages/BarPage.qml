@@ -14,10 +14,11 @@ ColumnLayout {
     spacing: 16
 
     readonly property var knownModules: [
-        "launcher", "workspaces", "activeWindow", "spacer", "tray", "status", "clock", "power"
+        "logo", "launcher", "workspaces", "activeWindow", "spacer", "tray", "status", "clock", "power"
     ]
 
     readonly property var moduleMeta: ({
+        logo: { label: "Logo", icon: "auto_awesome", description: "Distro or configured logo toggling the launcher." },
         launcher: { label: "Launcher", icon: "apps", description: "Open the launcher drawer." },
         workspaces: { label: "Workspaces", icon: "workspaces", description: "Workspace switcher capsule." },
         activeWindow: { label: "Active window", icon: "web_asset", description: "Focused app icon and title." },
@@ -68,7 +69,11 @@ ColumnLayout {
     }
 
     function isModuleEnabled(name: string): bool {
-        return !(Config.bar.disabled ?? []).includes(name);
+        if ((Config.bar.disabled ?? []).includes(name))
+            return false;
+        if ((Config.bar.modules ?? []).includes(name))
+            return true;
+        return name === "tray";
     }
 
     function setModuleEnabled(name: string, enabled: bool): void {
@@ -79,9 +84,25 @@ ColumnLayout {
         else if (enabled && index !== -1)
             disabled.splice(index, 1);
         Config.bar.disabled = disabled;
+        if (enabled) {
+            const current = (Config.bar.modules ?? []).slice();
+            if (!current.includes(name)) {
+                const order = root.knownModules;
+                const orderIndex = order.indexOf(name);
+                if (orderIndex !== -1) {
+                    const insertAt = current.findIndex(existing => order.indexOf(existing) > orderIndex && order.indexOf(existing) !== -1);
+                    if (insertAt === -1)
+                        current.push(name);
+                    else
+                        current.splice(insertAt, 0, name);
+                    Config.bar.modules = current;
+                }
+            }
+        }
     }
 
     function moveModule(index: int, delta: int): void {
+        const old = Config.bar.modules ?? [];
         const order = root.buildModuleOrder();
         const target = index + delta;
         if (target < 0 || target >= order.length)
@@ -89,7 +110,7 @@ ColumnLayout {
         const next = order.slice();
         const item = next.splice(index, 1)[0];
         next.splice(target, 0, item);
-        Config.bar.modules = next;
+        Config.bar.modules = next.filter(name => old.includes(name) || root.isModuleEnabled(name));
     }
 
     function buildStatusOrder(): var {

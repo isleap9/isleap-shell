@@ -37,7 +37,7 @@ Item {
     readonly property int trayItemCount: SystemTray.items ? SystemTray.items.values.length : 0
 
     readonly property var enabledModules: {
-        const known = ["launcher", "workspaces", "activeWindow", "spacer", "tray", "resources", "status", "clock", "power"];
+        const known = ["logo", "launcher", "workspaces", "activeWindow", "spacer", "tray", "resources", "status", "clock", "power"];
         const disabled = Config.bar.disabled ?? [];
         const configured = Config.bar.modules ?? [];
         const list = configured.filter(name => known.includes(name) && !disabled.includes(name));
@@ -163,6 +163,8 @@ Item {
                             onItemChanged: moduleHolder.syncStatusAnchor()
                             sourceComponent: {
                                 switch (moduleHolder.modelData) {
+                                case "logo":
+                                    return logoComp;
                                 case "launcher":
                                     return launcherComp;
                                 case "workspaces":
@@ -276,6 +278,13 @@ Item {
     }
 
     Component {
+        id: logoComp
+        OsIcon {
+            onClicked: root.launcherRequested()
+        }
+    }
+
+    Component {
         id: launcherComp
         LauncherButton {
             active: root.launcherOpen
@@ -310,6 +319,14 @@ Item {
             screen: root.screen
             vertical: root.vertical
             edge: root.edge
+            anchorRoot: root
+            onTrayPopoutHovered: (item, x, y, entered) => {
+                if (entered)
+                    Popouts.hoverTrayEnter(root.screen.name, x, y, item);
+                else
+                    Popouts.hoverLeave();
+            }
+            onTrayPopoutRequested: (item, x, y) => Popouts.togglePinnedTray(root.screen.name, x, y, item)
         }
     }
 

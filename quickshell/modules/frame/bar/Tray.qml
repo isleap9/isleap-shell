@@ -8,17 +8,23 @@ import Quickshell.Widgets
 import qs.components
 import qs.config
 import qs.services
+import "../../../services/PopoutHelpers.js" as Helpers
 
 // System tray capsule for StatusNotifierItem apps. Hidden while the tray is
 // empty so it does not leave a gap in the bar. Supports optional background,
-// icon recolouring and a compact mode that expands on hover.
+// icon recolouring, icon substitutions/hidden icons and a compact mode that
+// expands on hover. Hover/right-click open the tray-menu popout.
 StyledRect {
     id: root
 
     property var screen: null
+    property Item anchorRoot: null
     property bool vertical: true
     property string edge: "top"
     property bool expanded: false
+
+    signal trayPopoutHovered(var item, real x, real y, bool entered)
+    signal trayPopoutRequested(var item, real x, real y)
 
     readonly property bool hasBackground: Config.bar.tray.background
     readonly property bool recolour: Config.bar.tray.recolour
@@ -26,13 +32,41 @@ StyledRect {
     readonly property int cellSize: 32
     readonly property int padding: root.hasBackground ? 6 : 0
     readonly property int capsuleThickness: 44
-    readonly property int count: SystemTray.items ? SystemTray.items.values.length : 0
+
+    readonly property var entries: {
+        const raw = SystemTray.items ? SystemTray.items.values : [];
+        const mapped = [];
+        for (const item of raw) {
+            if (!item)
+                continue;
+            mapped.push({
+                item: item,
+                id: item.id,
+                passive: item.status === Status.Passive,
+                hasMenu: !!item.hasMenu
+            });
+        }
+        return Helpers.filterTrayEntries(mapped, Config.bar.tray.hiddenIcons ?? []);
+    }
+    readonly property int count: root.entries.length
     readonly property bool hasItems: root.count > 0
     readonly property bool showItems: root.hasItems && (!root.compactMode || root.expanded)
     readonly property bool compactCollapsed: root.hasItems && root.compactMode && !root.expanded
 
-    property var menuItem: null
-    property rect menuAnchor: Qt.rect(0, 0, 0, 0)
+    function resolveIcon(id, icon): string {
+        const desc = Helpers.resolveTrayIcon(id, icon ?? "", Config.bar.tray.iconSubs ?? []);
+        if (desc.source === "image")
+            return Qt.resolvedUrl(desc.value);
+        if (desc.source === "icon") {
+            const themed = Quickshell.iconPath(desc.value, true);
+            return themed ? themed : "";
+        }
+        if (desc.source === "themed") {
+            const themed = Quickshell.iconPath(desc.themed, true);
+            return themed ? themed : Qt.resolvedUrl("file://" + desc.fallback);
+        }
+        return "";
+    }
 
     visible: root.hasItems
     implicitWidth: !root.hasItems
@@ -60,6 +94,10 @@ StyledRect {
     }
 
     onCompactModeChanged: root.expanded = root.compactMode && trayHover.hovered
+    onHasItemsChanged: {
+        if (!root.hasItems && Popouts.currentName === "traymenu")
+            Popouts.close();
+    }
 
     HoverHandler {
         id: trayHover
@@ -70,49 +108,6 @@ StyledRect {
             }
             root.expanded = hovered;
         }
-    }
-
-    function closeMenu(): void {
-        root.menuItem = null;
-    }
-
-    function openMenu(cell, item): void {
-        if (!item || !item.hasMenu)
-            return;
-        if (root.menuItem === item) {
-            if (menuLoader.item && typeof menuLoader.item.close === "function")
-                menuLoader.item.close();
-            else
-                root.closeMenu();
-            return;
-        }
-        const origin = cell.mapToItem(null, 0, 0);
-        root.menuAnchor = Qt.rect(origin.x, origin.y, cell.width, cell.height);
-        root.menuItem = item;
-        Drawers.close();
-    }
-
-    function handleClick(cell, item, button): void {
-        if (!item)
-            return;
-        if (button === Qt.MiddleButton) {
-            item.secondaryActivate();
-            return;
-        }
-        if (button === Qt.RightButton || item.onlyMenu) {
-            if (item.hasMenu)
-                root.openMenu(cell, item);
-            else if (!item.onlyMenu)
-                item.activate();
-            return;
-        }
-        if (button === Qt.LeftButton)
-            item.activate();
-    }
-
-    onCountChanged: {
-        if (root.count === 0)
-            root.closeMenu();
     }
 
     Item {
@@ -132,13 +127,18 @@ StyledRect {
 
         Repeater {
             id: trayRepeater
-            model: SystemTray.items
+            model: root.entries
 
             delegate: Item {
                 id: trayCell
 
-                required property SystemTrayItem modelData
+                required property var modelData
                 required property int index
+
+                readonly property var trayItem: modelData ? modelData.item : null
+                readonly property string iconSource: trayCell.trayItem
+                    ? root.resolveIcon(trayCell.modelData.id, trayCell.trayItem.icon)
+                    : ""
 
                 x: root.vertical ? 0 : index * root.cellSize
                 y: root.vertical ? index * root.cellSize : 0
@@ -150,7 +150,7 @@ StyledRect {
                     anchors.centerIn: parent
                     implicitSize: 20
                     mipmap: true
-                    source: trayCell.modelData.icon ?? ""
+                    source: trayCell.iconSource
                     visible: status === Image.Ready && source !== ""
                     layer.enabled: root.recolour && visible
                     layer.effect: MultiEffect {
@@ -179,9 +179,47 @@ StyledRect {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: mouse => root.handleClick(trayCell, trayCell.modelData, mouse.button)
+
+                    onContainsMouseChanged: {
+                        const item = trayCell.trayItem;
+                        if (!item || !item.hasMenu || !Config.bar.popouts.tray)
+                            return;
+                        const p = trayCell.mapToItem(root.anchorRoot || root, trayCell.width / 2, trayCell.height / 2);
+                        root.trayPopoutHovered(item, p.x, p.y, containsMouse);
+                    }
+
+                    onClicked: mouse => {
+                        const item = trayCell.trayItem;
+                        if (!item)
+                            return;
+                        const p = trayCell.mapToItem(root.anchorRoot || root, trayCell.width / 2, trayCell.height / 2);
+                        const popoutEnabled = !!Config.bar.popouts.tray;
+                        if (mouse.button === Qt.MiddleButton) {
+                            item.secondaryActivate();
+                            return;
+                        }
+                        if (mouse.button === Qt.RightButton) {
+                            if (item.hasMenu && popoutEnabled)
+                                root.trayPopoutRequested(item, p.x, p.y);
+                            else
+                                item.secondaryActivate();
+                            return;
+                        }
+                        if (mouse.button === Qt.LeftButton) {
+                            if (item.onlyMenu && item.hasMenu) {
+                                if (popoutEnabled)
+                                    root.trayPopoutRequested(item, p.x, p.y);
+                                else
+                                    item.activate();
+                            } else {
+                                item.activate();
+                            }
+                        }
+                    }
+
                     onWheel: wheel => {
-                        trayCell.modelData.scroll(wheel.angleDelta.y, false);
+                        if (trayCell.trayItem)
+                            trayCell.trayItem.scroll(wheel.angleDelta.y, false);
                         wheel.accepted = true;
                     }
                 }
@@ -199,18 +237,6 @@ StyledRect {
 
         Behavior on rotation {
             Anim {}
-        }
-    }
-
-    Loader {
-        id: menuLoader
-        active: root.menuItem !== null
-        sourceComponent: TrayMenu {
-            shellScreen: root.screen
-            edge: root.edge
-            item: root.menuItem
-            anchorRect: root.menuAnchor
-            onDismissed: root.closeMenu()
         }
     }
 }
