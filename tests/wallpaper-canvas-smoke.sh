@@ -29,7 +29,7 @@ mkdir -p "$HOME/.config/isleap-shell" "$HOME/.local/state/isleap-shell" \
     "$HOME/Documents/GitHub" "$HOME/Pictures/Wallpapers" \
     "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" "$TMP/probe"
 ln -s "$REPO" "$HOME/Documents/GitHub/isleap-shell"
-for name in config services components; do
+for name in config services components daemons; do
     ln -s "$REPO/quickshell/$name" "$TMP/probe/$name"
 done
 ln -s "$REPO/quickshell/modules" "$TMP/probe/modules"
