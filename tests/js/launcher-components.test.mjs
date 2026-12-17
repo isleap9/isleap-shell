@@ -36,6 +36,7 @@ test("launcher actions service and wiring", () => {
     assert.match(actions, /enableDangerousActions/);
     assert.match(launcher, /LauncherActions/);
     assert.match(launcher, /autocompleteRequested/);
+    assert.match(launcher, /function onAutocompleteRequested\s*\(/);
 });
 
 test("calculator service and row behaviour", () => {
@@ -46,7 +47,10 @@ test("calculator service and row behaviour", () => {
     assert.match(calc, /requestId|_requestId/);
     assert.match(calc, /Calc\.evaluate/);
     assert.match(calc, /pending/);
+    assert.match(calc, /startEvaluation/);
+    assert.match(calc, /applyOutput/);
     assert.match(launcher, /Qalculate\.evaluate/);
+    assert.match(launcher, /displayText/);
     assert.match(results, /Open in calculator/);
     assert.match(results, /clipboardText/);
 });
@@ -60,9 +64,11 @@ test("scheme and variant pickers are wired", () => {
     assert.match(schemes, /SchemeParse\.variantsList/);
     assert.match(schemes, /"scheme", "set"/);
     assert.match(schemes, /"variant"/);
+    assert.match(schemes, /test -x/);
     assert.match(launcher, /Schemes\.refresh/);
     assert.match(launcher, /Schemes\.searchSchemes/);
     assert.match(launcher, /Schemes\.searchVariants/);
+    assert.match(launcher, /Schemes\.error/);
     assert.match(results, /kind === "scheme"|case "scheme"/);
     assert.match(results, /currentCheck|check/);
 });

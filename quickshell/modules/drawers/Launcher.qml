@@ -5,6 +5,7 @@ import qs.components
 import qs.config
 import qs.services
 import "../../services/LauncherSearch.js" as Search
+import "../../services/QalcParse.js" as QalcParse
 import "launcher"
 
 // Launcher content: result list on top, filter chips, search field at bottom.
@@ -46,17 +47,16 @@ Item {
             return LauncherActions.search(parsed.query, Config.launcher.useFuzzy.actions, 1000);
         if (parsed.mode === "calc") {
             const trimmed = parsed.query.trim();
-            const empty = trimmed === "";
-            const errorText = Qalculate.error ? (Qalculate.errorText || Qalculate.result || "Invalid expression") : "";
-            const resultText = empty ? "Type an expression to calculate"
-                : (Qalculate.error ? errorText
-                    : (Qalculate.result !== "" ? Qalculate.result
-                        : (Qalculate.pending ? "Calculating..." : "")));
+            const calcText = QalcParse.displayText({
+                expression: trimmed, pending: Qalculate.pending,
+                error: Qalculate.error, errorText: Qalculate.errorText, result: Qalculate.result
+            });
+            const raw = Qalculate.pending ? "" : Qalculate.rawResult;
             return [{
-                kind: "calc", id: "calc:" + trimmed, appId: "", name: resultText,
+                kind: "calc", id: "calc:" + trimmed, appId: "", name: calcText,
                 description: trimmed, icon: "function", iconImage: "", emoji: "",
-                copyText: Qalculate.rawResult, payload: null, rawResult: Qalculate.rawResult,
-                expression: trimmed, calcError: Qalculate.error, calcEmpty: empty,
+                copyText: raw, payload: null, rawResult: raw,
+                expression: trimmed, calcError: Qalculate.error, calcEmpty: trimmed === "",
                 calcPending: Qalculate.pending
             }];
         }
@@ -92,7 +92,8 @@ Item {
         if (parsed.mode === "emoji")
             return { icon: "mood", title: "No emoji found", subtitle: "Try searching for something else" };
         if (parsed.mode === "scheme" || parsed.mode === "variant")
-            return { icon: "palette", title: Schemes.loading ? "Loading…" : "No results", subtitle: "Try searching for something else" };
+            return { icon: "palette", title: Schemes.loading ? "Loading…" : (Schemes.error !== "" ? Schemes.error : "No results"),
+                subtitle: Schemes.error !== "" ? "Check that the isleap CLI is installed" : "Try searching for something else" };
         if (parsed.mode === "actions" || (root.category === "Actions" && parsed.mode === "auto"))
             return { icon: "bolt", title: "No actions found", subtitle: "Try searching for something else" };
         return { icon: "manage_search", title: "No results", subtitle: "Try searching for something else" };

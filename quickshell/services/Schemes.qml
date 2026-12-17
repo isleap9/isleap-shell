@@ -7,7 +7,8 @@ import "LauncherSearch.js" as Search
 import "SchemeParse.js" as SchemeParse
 
 // Colour-scheme and Material 3 variant data for the launcher pickers. Reads
-// the available schemes and current selection through the isleap CLI.
+// the available schemes and current selection through the isleap CLI after
+// probing its executable so a missing checkout/CLI degrades without warnings.
 Singleton {
     id: root
 
@@ -18,6 +19,10 @@ Singleton {
     property string error: ""
     property bool loading: false
     property int _pending: 0
+    property int _activeRequest: 0
+    property int _probeRequest: 0
+    property int _listRequest: 0
+    property int _currentRequest: 0
 
     signal closeRequested()
 
@@ -26,12 +31,12 @@ Singleton {
             return;
         root.loading = true;
         root.error = "";
-        root._pending = 2;
+        root._pending = 0;
+        root._activeRequest += 1;
         guard.restart();
-        listProc.command = [Cli.runner, "scheme", "list"];
-        currentProc.command = [Cli.runner, "scheme", "get", "-n", "-f", "-v"];
-        listProc.running = true;
-        currentProc.running = true;
+        root._probeRequest = root._activeRequest;
+        probeProc.command = ["sh", "-c", "test -x \"$1\"", "sh", Cli.runner];
+        probeProc.running = true;
     }
 
     function finishOne(): void {
@@ -138,16 +143,50 @@ Singleton {
         interval: 5000
         repeat: false
         onTriggered: {
+            if (!root.loading)
+                return;
+            root._activeRequest += 1;
             root._pending = 0;
             root.loading = false;
+            if (probeProc.running)
+                probeProc.running = false;
+            if (listProc.running)
+                listProc.running = false;
+            if (currentProc.running)
+                currentProc.running = false;
             if (root.error === "")
                 root.error = "Scheme request timed out";
         }
     }
 
     CommandProcess {
+        id: probeProc
+        onCompleted: (exitCode, stdout, stderr) => {
+            if (root._probeRequest !== root._activeRequest || !root.loading)
+                return;
+            const failure = SchemeParse.probeFailure(exitCode);
+            if (failure !== "") {
+                root._pending = 0;
+                root.loading = false;
+                guard.stop();
+                root.error = failure;
+                return;
+            }
+            root._pending = 2;
+            root._listRequest = root._activeRequest;
+            root._currentRequest = root._activeRequest;
+            listProc.command = [Cli.runner, "scheme", "list"];
+            currentProc.command = [Cli.runner, "scheme", "get", "-n", "-f", "-v"];
+            listProc.running = true;
+            currentProc.running = true;
+        }
+    }
+
+    CommandProcess {
         id: listProc
         onCompleted: (exitCode, stdout, stderr) => {
+            if (root._listRequest !== root._activeRequest || !root.loading)
+                return;
             if (exitCode === 0) {
                 const parsed = SchemeParse.parseList(stdout);
                 if (parsed.length > 0)
@@ -155,7 +194,7 @@ Singleton {
                 else if (root.error === "")
                     root.error = "No schemes found";
             } else if (root.error === "") {
-                root.error = String(stderr || stdout || "Scheme list failed").trim();
+                root.error = SchemeParse.failureMessage(exitCode, stdout, stderr, "Scheme list failed");
             }
             root.finishOne();
         }
@@ -164,13 +203,15 @@ Singleton {
     CommandProcess {
         id: currentProc
         onCompleted: (exitCode, stdout, stderr) => {
+            if (root._currentRequest !== root._activeRequest || !root.loading)
+                return;
             if (exitCode === 0) {
                 const current = SchemeParse.parseCurrent(stdout);
                 root.currentName = current.name;
                 root.currentFlavour = current.flavour;
                 root.currentVariant = current.variant;
             } else if (root.error === "") {
-                root.error = String(stderr || stdout || "Scheme info failed").trim();
+                root.error = SchemeParse.failureMessage(exitCode, stdout, stderr, "Scheme info failed");
             }
             root.finishOne();
         }

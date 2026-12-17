@@ -64,3 +64,14 @@ function variantsList() {
           description: "All colours are greyscale, no chroma." }
     ];
 }
+
+function probeFailure(exitCode) {
+    return Number(exitCode) === 0 ? "" : "isleap CLI not available";
+}
+
+function failureMessage(exitCode, stdout, stderr, fallback) {
+    if (Number(exitCode) === 0)
+        return "";
+    const message = String(stderr || stdout || "").trim();
+    return message !== "" ? message : String(fallback || "Request failed");
+}

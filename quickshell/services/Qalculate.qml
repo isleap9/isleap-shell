@@ -6,7 +6,8 @@ import "QalcParse.js" as QalcParse
 
 // Async Qalculate wrapper for the launcher calculator. Uses qalc when
 // available and falls back to the bundled recursive parser otherwise.
-// Stale async results are discarded through requestId.
+// Stale async results are discarded through requestId, and a new expression
+// clears the previous result until its own evaluation completes.
 Singleton {
     id: root
 
@@ -22,26 +23,41 @@ Singleton {
     property int _runId: 0
     property string _runExpression: ""
 
-    function evaluate(expr: string): void {
-        const trimmed = String(expr === undefined || expr === null ? "" : expr).trim();
-        root.requestId += 1;
-        root.expression = trimmed;
-        root.error = false;
-        root.errorText = "";
-        debounce.stop();
+    function snapshot(): var {
+        return {
+            expression: root.expression,
+            requestId: root.requestId,
+            result: root.result,
+            rawResult: root.rawResult,
+            error: root.error,
+            errorText: root.errorText,
+            pending: root.pending
+        };
+    }
 
-        if (trimmed === "") {
+    function applyState(next): void {
+        if (!next)
+            return;
+        root.requestId = next.requestId;
+        root.expression = next.expression;
+        root.result = next.result;
+        root.rawResult = next.rawResult;
+        root.error = next.error;
+        root.errorText = next.errorText;
+        root.pending = next.pending;
+    }
+
+    function evaluate(expr: string): void {
+        debounce.stop();
+        root.applyState(QalcParse.startEvaluation(root.snapshot(), expr));
+
+        if (root.expression === "") {
             if (proc.running)
                 proc.running = false;
-            root.result = "";
-            root.rawResult = "";
-            root.pending = false;
             return;
         }
-
-        root.pending = true;
         if (!root.available) {
-            root.evaluateLocal(trimmed);
+            root.evaluateLocal(root.expression);
             return;
         }
         if (proc.running)
@@ -51,19 +67,8 @@ Singleton {
 
     function evaluateLocal(expr: string): void {
         const value = Calc.evaluate(expr);
-        root.pending = false;
-        if (value === null) {
-            root.result = "";
-            root.rawResult = "";
-            root.error = true;
-            root.errorText = "Invalid expression";
-            return;
-        }
-        const formatted = Calc.format(value);
-        root.result = formatted;
-        root.rawResult = formatted;
-        root.error = false;
-        root.errorText = "";
+        const formatted = value === null ? "" : Calc.format(value);
+        root.applyState(QalcParse.applyLocal(root.snapshot(), formatted, value !== null));
     }
 
     function startRun(): void {
@@ -88,21 +93,13 @@ Singleton {
     CommandProcess {
         id: proc
         onCompleted: (exitCode, stdout, stderr) => {
-            const finishedId = root._runId;
-            const finishedExpr = root._runExpression;
-            if (finishedId !== root.requestId || finishedExpr !== root.expression) {
+            const next = QalcParse.applyOutput(root.snapshot(), root._runId, root._runExpression, exitCode, stdout, stderr);
+            if (!next) {
                 if (root.available && root.expression !== "")
                     debounce.restart();
                 return;
             }
-            const parsed = QalcParse.parseOutput(stdout, stderr, exitCode);
-            root.result = parsed.result;
-            root.rawResult = parsed.raw;
-            root.error = parsed.error;
-            root.errorText = parsed.error
-                ? (String(stderr || "").trim() || parsed.result)
-                : "";
-            root.pending = false;
+            root.applyState(next);
         }
     }
 

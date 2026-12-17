@@ -6,8 +6,10 @@ import { loadQmlLibrary } from "../lib/qml-library.mjs";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/services");
 const C = loadQmlLibrary(path.join(dir, "ClipboardParse.js"), ["parseList", "copyCommand", "deleteCommand", "filterEntries"]);
-const S = loadQmlLibrary(path.join(dir, "SchemeParse.js"), ["parseList", "parseCurrent", "variantsList"]);
-const Q = loadQmlLibrary(path.join(dir, "QalcParse.js"), ["qalcCommand", "parseOutput"]);
+const S = loadQmlLibrary(path.join(dir, "SchemeParse.js"), ["parseList", "parseCurrent", "variantsList", "probeFailure", "failureMessage"]);
+const Q = loadQmlLibrary(path.join(dir, "QalcParse.js"), [
+    "qalcCommand", "parseOutput", "startEvaluation", "applyLocal", "applyOutput", "displayText", "isCopyable"
+]);
 
 test("clipboard list parsing, commands and filtering", () => {
     const entries = C.parseList("12\tfirst line\n34\tsecond\\twith tab\nbad\n  \n56\t quoted 'text' \n");
@@ -54,4 +56,55 @@ test("qalc command and output parsing", () => {
     assert.equal(Q.parseOutput("", "error: unknown expression\n", 1).error, true);
     assert.equal(Q.parseOutput("warning: something odd\n7\n", "", 0).error, true);
     assert.equal(Q.parseOutput("", "", 1).error, true);
+});
+
+test("scheme probe and failure helpers surface clear errors", () => {
+    assert.equal(S.probeFailure(0), "");
+    assert.ok(S.probeFailure(1).length > 0);
+    assert.equal(S.failureMessage(0, "", "", "fallback"), "");
+    assert.equal(S.failureMessage(2, "", "  boom  ", "fallback"), "boom");
+    assert.equal(S.failureMessage(2, "stdout msg", "", "fallback"), "stdout msg");
+    assert.equal(S.failureMessage(2, "", "", "fallback"), "fallback");
+});
+
+test("qalc evaluation clears stale results while pending and discards stale output", () => {
+    const first = Q.startEvaluation({ requestId: 0 }, "2+2");
+    assert.equal(first.pending, true);
+    assert.equal(first.expression, "2+2");
+    assert.equal(first.result, "");
+    assert.equal(first.rawResult, "");
+    assert.equal(Q.displayText(first), "Calculating...");
+    assert.equal(Q.isCopyable(first), false);
+
+    const done = Q.applyOutput(first, first.requestId, "2+2", 0, "4\n", "");
+    assert.equal(done.pending, false);
+    assert.equal(done.result, "4");
+    assert.equal(done.rawResult, "4");
+    assert.equal(Q.displayText(done), "4");
+    assert.equal(Q.isCopyable(done), true);
+
+    const second = Q.startEvaluation(done, "3*3");
+    assert.equal(second.pending, true);
+    assert.equal(second.result, "");
+    assert.equal(second.rawResult, "");
+    assert.equal(Q.displayText(second), "Calculating...");
+    assert.equal(Q.isCopyable(second), false);
+    assert.equal(Q.applyOutput(second, done.requestId, "2+2", 0, "4\n", ""), null);
+
+    const applied = Q.applyOutput(second, second.requestId, "3*3", 0, "9\n", "");
+    assert.equal(applied.result, "9");
+    assert.equal(Q.isCopyable(applied), true);
+
+    const empty = Q.startEvaluation(applied, "  ");
+    assert.equal(empty.expression, "");
+    assert.equal(empty.pending, false);
+    assert.equal(empty.result, "");
+    assert.equal(empty.rawResult, "");
+    assert.equal(Q.displayText(empty), "Type an expression to calculate");
+
+    const localError = Q.applyLocal(Q.startEvaluation({ requestId: 0 }, "nope"), "", false);
+    assert.equal(localError.pending, false);
+    assert.equal(localError.error, true);
+    assert.equal(Q.displayText(localError), "Invalid expression");
+    assert.equal(Q.isCopyable(localError), false);
 });
