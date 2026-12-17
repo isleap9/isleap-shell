@@ -1,0 +1,70 @@
+import QtQuick
+import qs.modules.settings.pages
+
+// Maps the page id currently shown to its settings page component. Unknown
+// ids fall back to PlaceholderPage so IPC/CLI showPage stays safe.
+Loader {
+    id: root
+
+    property string pageShown: ""
+    property var currentPage: null
+
+    sourceComponent: {
+        switch (root.pageShown) {
+        case "appearance":
+            return appearanceComp;
+        case "bar":
+            return barComp;
+        case "monitors":
+            return monitorsComp;
+        case "drawers":
+            return drawersComp;
+        case "dashboard":
+            return dashboardComp;
+        case "launcher":
+            return launcherComp;
+        case "files":
+            return filesComp;
+        case "notifications":
+            return notificationsComp;
+        case "wallpaper":
+            return wallpaperComp;
+        case "animations":
+            return animationsComp;
+        case "keybinds":
+            return keybindsComp;
+        case "cli":
+            return cliComp;
+        case "services":
+            return servicesComp;
+        case "about":
+            return aboutComp;
+        default:
+            return placeholderComp;
+        }
+    }
+
+    onLoaded: item.width = Qt.binding(() => root.width)
+
+    Component { id: appearanceComp; AppearancePage {} }
+    Component { id: barComp; BarPage {} }
+    Component { id: monitorsComp; MonitorsPage {} }
+    Component { id: drawersComp; DrawersPage {} }
+    Component { id: dashboardComp; DashboardPage {} }
+    Component { id: launcherComp; LauncherPage {} }
+    Component { id: filesComp; FileManagerPage {} }
+    Component { id: notificationsComp; NotificationsPage {} }
+    Component { id: wallpaperComp; WallpaperPage {} }
+    Component { id: animationsComp; AnimationsPage {} }
+    Component { id: keybindsComp; KeybindsPage {} }
+    Component { id: cliComp; CliPage {} }
+    Component { id: servicesComp; ServicesPage {} }
+    Component { id: aboutComp; AboutPage {} }
+    Component {
+        id: placeholderComp
+        PlaceholderPage {
+            pageTitle: root.currentPage ? root.currentPage.title : ""
+            pageIcon: root.currentPage ? root.currentPage.icon : "construction"
+        }
+    }
+}

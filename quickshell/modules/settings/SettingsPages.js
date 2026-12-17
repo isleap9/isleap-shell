@@ -5,6 +5,7 @@
 var pages = [
     {
         id: "appearance",
+        perScreen: false,
         section: "Appearance",
         title: "Appearance",
         subtitle: "User icon, CLI colour scheme, palette and per-app theming",
@@ -14,6 +15,7 @@ var pages = [
     },
     {
         id: "wallpaper",
+        perScreen: false,
         section: "Appearance",
         title: "Wallpaper",
         subtitle: "Current wallpaper, library folder and picking",
@@ -23,6 +25,7 @@ var pages = [
     },
     {
         id: "animations",
+        perScreen: false,
         section: "Appearance",
         title: "Animations",
         subtitle: "Animation scale and motion curves",
@@ -32,6 +35,7 @@ var pages = [
     },
     {
         id: "bar",
+        perScreen: true,
         section: "Shell",
         title: "Bar",
         subtitle: "Bar edge, behavior, modules, workspaces, tray, status icons, clock and scroll actions",
@@ -41,6 +45,7 @@ var pages = [
     },
     {
         id: "monitors",
+        perScreen: false,
         section: "Shell",
         title: "Monitors",
         subtitle: "Arrangement, resolution, scaling and main monitor",
@@ -50,6 +55,7 @@ var pages = [
     },
     {
         id: "drawers",
+        perScreen: true,
         section: "Shell",
         title: "Drawers",
         subtitle: "Drawer widths, hover behavior and timing",
@@ -59,6 +65,7 @@ var pages = [
     },
     {
         id: "notifications",
+        perScreen: true,
         section: "Shell",
         title: "Notifications",
         subtitle: "Toast position, timeout and do not disturb",
@@ -68,6 +75,7 @@ var pages = [
     },
     {
         id: "launcher",
+        perScreen: true,
         section: "Features",
         title: "Launcher",
         subtitle: "Result count, filter chips, prefixes and wallpaper grid",
@@ -77,6 +85,7 @@ var pages = [
     },
     {
         id: "dashboard",
+        perScreen: true,
         section: "Features",
         title: "Dashboard",
         subtitle: "Weather location, units, resource rings and poll interval",
@@ -86,6 +95,7 @@ var pages = [
     },
     {
         id: "files",
+        perScreen: false,
         section: "Features",
         title: "File Manager",
         subtitle: "Start folder, view, hidden files, preview, sorting and shortcuts",
@@ -94,7 +104,18 @@ var pages = [
         implemented: true
     },
     {
+        id: "services",
+        perScreen: false,
+        section: "System",
+        title: "Services",
+        subtitle: "Weather, battery and other optional services",
+        icon: "dns",
+        keywords: "services weather battery",
+        implemented: true
+    },
+    {
         id: "keybinds",
+        perScreen: false,
         section: "System",
         title: "Keybinds",
         subtitle: "Edit shell actions and add custom Hyprland Lua keybinds",
@@ -104,6 +125,7 @@ var pages = [
     },
     {
         id: "cli",
+        perScreen: false,
         section: "System",
         title: "CLI",
         subtitle: "Post-hooks, recorder arguments and CLI configuration",
@@ -112,16 +134,8 @@ var pages = [
         implemented: true
     },
     {
-        id: "services",
-        section: "System",
-        title: "Services",
-        subtitle: "Weather, battery and other optional services",
-        icon: "dns",
-        keywords: "services weather battery",
-        implemented: true
-    },
-    {
         id: "about",
+        perScreen: false,
         section: "System",
         title: "About",
         subtitle: "Shell version, dependencies and credits",

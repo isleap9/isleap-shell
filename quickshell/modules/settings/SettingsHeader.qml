@@ -5,7 +5,8 @@ import qs.components
 import qs.config
 import qs.services
 
-// Right panel header: page title/subtitle, per-page reset and close button.
+// Right panel header: page title/subtitle, scope selector and reset actions,
+// and the close button.
 Item {
     id: root
     readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
@@ -13,8 +14,12 @@ Item {
     property string title: ""
     property string subtitle: ""
     property bool canReset: true
+    // Scope controls are only shown on pages that edit per-screen keys.
+    property bool showScopeSelector: false
+    property bool scopeShowReset: true
 
     signal resetRequested
+    signal resetMonitorRequested
     signal closeRequested
 
     implicitHeight: 64
@@ -52,10 +57,28 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
 
+        ScopeSelector {
+            id: scopeSelector
+            visible: root.showScopeSelector
+            Layout.alignment: Qt.AlignVCenter
+            onVisibleChanged: if (!scopeSelector.visible) scopeSelector.open = false
+        }
+
+        // ScopeSelector's menu item applies the monitor reset itself (and emits
+        // its own signal), so it is deliberately not wired to root here.
         PillButton {
-            visible: root.canReset
+            visible: root.showScopeSelector && root.scopeShowReset && SettingsScope.isScreen
+            text: "Reset monitor"
+            icon: "restart_alt"
+            Layout.alignment: Qt.AlignVCenter
+            onClicked: root.resetMonitorRequested()
+        }
+
+        PillButton {
+            visible: root.canReset && !SettingsScope.isScreen
             text: "Reset page"
             icon: "restart_alt"
+            Layout.alignment: Qt.AlignVCenter
             onClicked: root.resetRequested()
         }
 
