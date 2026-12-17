@@ -65,9 +65,11 @@ persistence/grouping model, and keeps isleap's frame-attached visual language
 - No changes to dashboard files owned by slice 4: `modules/drawers/Dashboard.qml`,
   `modules/drawers/dashboard/**`, `CoverVisualiser.qml`, `BeatEstimate.js`,
   `BeatTracker.qml`, `Osd*.qml`, `PowerMenu*.qml`.
-- Do not duplicate or override slice 4's notification popup rules: `NotifRules.js`
-  (popup suppression, expiry delays, action-on-click) remains the single
-  source of truth for popup policy; slice 5 layers persistence/grouping on top.
+- Do not duplicate or override slice 4's notification popup rules: if
+  `NotifRules.js` (popup suppression, expiry delays, action-on-click) exists,
+  it remains the single source of truth for popup policy; slice 5 never
+  reimplements those rules and only layers persistence/grouping on top. Slice
+  5 does not create `NotifRules.js`.
 
 ## Constraints
 
@@ -78,12 +80,16 @@ persistence/grouping model, and keeps isleap's frame-attached visual language
 - Never edit or stage `AGENTS.md` or `PROMPTS.md` (user edits) and never modify
   the user's `~/.config/isleap-shell/config.json` or state files during tests.
 - Shared working tree: slice 4 is being implemented concurrently by another
-  session. Do not revert their commits/edits; touch shared files additively.
-  Prefer landing new-file-heavy work first (background, utilities components)
-  and the notification/sidebar integration last so slice 4's `Notifs.qml`,
-  `NotifRules.js`, `Drawers.qml`, `DrawerHost.qml`/`DrawerEdgeSensors.qml`
-  changes can be built upon/merged. If a shared file changes under us, re-read
-  before editing and integrate rather than overwrite.
+  session. Slice 5 implements against the current tree without waiting for
+  slice 4 and does not create slice-4-only pieces (`NotifRules.js`,
+  `DrawerEdgeSensors.qml`, `Drawers.openHover`, `BeatTracker.qml`, OSD/power
+  changes). If those exist when a step needs them, build on them; otherwise
+  keep today's behaviour and leave slice-4 features to slice 4. Do not revert
+  their commits/edits; touch shared files additively. Work order: background
+  first (new files, only `shell.qml` shared), then utilities, then the
+  sidebar/notification integration last, so later slice-4 commits can be
+  picked up/merged before shared files are edited. If a shared file changes
+  under us, re-read before editing and integrate rather than overwrite.
 - Tests: `node --test tests/js` (0600 ESM, pure helpers via `loadQmlLibrary`),
   `tests/run-shell.sh` shell checks, `tests/qml-smoke.sh`,
   `tests/launcher-smoke.sh`, `tests/popouts-smoke.sh` stay clean. Baseline
@@ -109,25 +115,28 @@ persistence/grouping model, and keeps isleap's frame-attached visual language
   blur (deferred: large pipeline change, GPU cost on the NVIDIA daily driver,
   collides with awww/CLI wallpaper workflow). Chosen by user.
 - **Notifications model**: persistent `NotifEntry` objects + pure grouping
-  helper layered on slice-4 `NotifRules.js` (chosen) vs keep raw tracked
-  notifications only (rejected: cannot persist or restore history and leaks
-  Quickshell notification lifetimes into UI) vs a sidebar-only parallel list
-  (rejected: two sources of truth for toasts/list/sidebar).
+  helper (chosen; independent of slice 4, reusing slice-4 `NotifRules.js` only
+  if it exists at wiring time) vs keep raw tracked notifications only
+  (rejected: cannot persist or restore history and leaks Quickshell
+  notification lifetimes into UI) vs a sidebar-only parallel list (rejected:
+  two sources of truth for toasts/list/sidebar).
 
 ## Config key mapping (all keys already exist in `Config.qml`)
 
 Notifications:
 - `notifications.groupPreviewNum` — rows shown per collapsed app group.
 - `notifications.expandThreshold` — vertical drag distance (px) to toggle a
-  group/row expansion (shared with slice-4 popup expansion).
-- `notifications.clearThreshold` — fraction of width a horizontal swipe must
-  pass to clear (shared with popup swipe).
+  sidebar group/row expansion (popup usage is slice 4's).
+- `notifications.clearThreshold` — fraction of width a sidebar horizontal
+  swipe must pass to clear (popup usage is slice 4's).
 - `notifications.openExpanded` — initial expansion of notification popups
   (slice 4 owns popup rendering; sidebar groups use persisted per-app state).
 - `notifications.expire`, `fullscreen`, `fullscreenExpireTimeout`,
-  `actionOnClick` — applied to popup toasts by slice-4 `NotifRules.js`; slice
-  5 keeps the same behaviour through `NotifEntry`/popup toasts (no duplicate
-  rules). `notifications.timeoutMs`/`doNotDisturb`/`position` stay as today.
+  `actionOnClick` — popup-toast policy owned by slice 4 (`NotifRules.js`);
+  slice 5 does not implement or duplicate these rules. The entry wrapper
+  preserves whatever popup behaviour exists when it is wired and reuses
+  `NotifRules.js` if slice 4 has landed. `notifications.timeoutMs`/
+  `doNotDisturb`/`position` stay as today.
 - `paths.noNotifsPic` — optional empty-state image in the sidebar.
 
 Sidebar:
@@ -203,11 +212,15 @@ New files:
 into `NotifEntry.qml` and pure helpers into JS):
 - Creates a `NotifEntry` for every incoming notification, prepends it to the
   entry list (newest first), sets `tracked = true` on the Quickshell
-  notification, and decides `popup` using slice-4 `NotifRules.shouldShowPopup`
-  (DND, fullscreen mode) plus "sidebar drawer open" suppression. Popup entries
-  feed the existing four-corner `Toasts.qml` stack/`ToastCard`/`ToastContent`
-  (entry exposes the fields those components read; slice-4 markdown/threshold
-  changes keep working).
+  notification, and decides `popup` using the existing DND rule plus "sidebar
+  drawer open" suppression. (Popup-policy keys `expire`/`fullscreen`/
+  `fullscreenExpireTimeout`/`actionOnClick` stay slice 4's; if slice-4
+  `NotifRules.js` exists at wiring time, route through it instead of
+  reimplementing, otherwise keep today's popup behaviour.) Popup entries feed
+  the existing four-corner `Toasts.qml` stack/`ToastCard`/`ToastContent`
+  (entry exposes the fields those components read; any slice-4
+  markdown/threshold changes in those components are preserved and stay
+  compatible).
 - Persists non-closed entries (debounced ~1 s) to
   `~/.local/state/isleap-shell/notifs.json`: `time`, `id`, `summary`, `body`,
   `appIcon`, `appName`, `image`, `expireTimeout`, `urgency`, `resident`,
@@ -223,12 +236,11 @@ into `NotifEntry.qml` and pure helpers into JS):
   `NotificationIcon`), plus new `entries` (all incl. closed-awaiting-removal)
   and `activeEntries`. IPC `notifs count|list|clear|isDnd|toggleDnd` unchanged
   in contract (`list` prints summaries).
-- Expiry/fullscreen/action-on-click stay delegated to slice-4 `NotifRules.js`
-  and `ToastCard`/`ToastContent` (re-read and adapt after slice 4 lands; if
-  slice 4 is not yet present when this task starts, coordinate the order or
-  align the entry fields and port the rules without changing their tested
-  semantics). Entry `lock/unlock` lets the UI pause removal during close
-  animations.
+- Expiry/fullscreen/action-on-click popup policy belongs to slice 4; slice 5
+  does not define or add `NotifRules.js`. If slice 4 has landed by the time
+  the sidebar notification model is wired, call `NotifRules.js` from the
+  entry/coordinator; otherwise leave popup-policy behaviour as-is. Entry
+  `lock/unlock` lets the UI pause removal during close animations.
 
 ### 2. Sidebar drawer (right edge, full height, 430 px)
 
@@ -314,9 +326,15 @@ Drawer plumbing:
   (`width: min(430, cutoutWidth)`, height `edgeBottom`), enabled when
   `utilities.enabled && utilities.showOnHover && bar.edge !== "bottom"`; opens
   after `drawers.hoverDelayMs` when no drawer is open. IPC/keybind `drawers
-  toggle|open utilities`. Hover-opened panel auto-closes on pointer leave via
-  slice-4 hover-origin mechanism (or the same local grace timer if slice 4 has
-  not landed).
+  toggle|open utilities`.
+- Bottom-strip ownership: while the utilities hover sensor is active,
+  the rightmost `min(430, cutoutWidth)` of the bottom frame strip belongs to
+  utilities; the launcher's bottom-edge hover/drag sensor excludes that
+  segment (its width becomes `cutoutWidth - cornerWidth`, `cornerWidth =
+  min(430, cutoutWidth)` when the utilities sensor is active, else 0). When
+  utilities hover is off/disabled, launcher keeps the whole bottom strip.
+- Hover-opened panel auto-closes on pointer leave via slice-4 hover-origin
+  mechanism (or the same local grace timer if slice 4 has not landed).
 - Content (`quickshell/modules/drawers/utilities/`):
   - `Utilities.qml` — width 430, padding 12, card stack `ColumnLayout` on
     `surface_container` cards (radius 24) with 12 px spacing; loads each card
@@ -364,13 +382,24 @@ Drawer plumbing:
 Status toasts (`Toaster.toasts` UI):
 - `quickshell/modules/drawers/StatusToasts.qml` rendered by `DrawerHost.qml`
   inside the cutout, always available independent of drawers:
+  - Screen rule: rendered and mask-exposed only on the focused screen
+    (`DrawerHost.screenFocused`; single global stack, never duplicated on every
+    monitor). Fullscreen filtering uses the focused monitor
+    (`Hypr.hasFullscreenWindow(Hypr.focusedMonitor)`).
   - Geometry: bottom-right of the current cutout (`cutoutRight` already
     excludes full-height right drawers -> stack sits left of an open sidebar
-    or control center); bottom offset rises by the utilities drawer's visible
-    height when it is open (anchored above utilities, Caelestia style); 12 px
-    edge margins; card width `min(406, cutoutWidth - 24)`; older toasts stack
-    upward (Toaster prepends newest). Mask region exposed to `Frame.qml` so
-    cards are clickable; zero-sized when no visible toast.
+    or control center); 12 px edge margins; card width
+    `min(406, cutoutWidth - 24)`; older toasts stack upward (Toaster prepends
+    newest). Bottom-anchored stacking in the bottom-right corner, from bottom
+    up: utilities drawer, then bottom-right notification popups (when
+    `notifications.position === "bottom-right"` and that stack is visible),
+    then status toasts. Concretely status-toast bottom offset =
+    `12 + utilitiesVisibleHeight + bottomRightNotifStackHeight`, and the
+    notification `Toasts` panel itself is lifted by `utilitiesVisibleHeight`
+    when positioned bottom-right so it never overlaps the utilities drawer.
+    Top/bottom-left notification positions need no offset. Mask region tracks
+    the actual stack bounding box and is exposed to `Frame.qml` so cards are
+    clickable; zero-sized when no visible toast.
   - Filtering/limits: honour `utilities.maxToasts` for non-closed entries
     (older preview cards hidden/faded), and while a fullscreen window is
     focused apply `NotifGrouping.shouldShowToasterToast` with
@@ -506,18 +535,18 @@ New files:
   `expandedNotifs` harmless; invalid clock position falls back to
   bottom-right; nonnumeric/missing monitor workspace → autoHide treats as
   visible; missing `paths.noNotifsPic`/unreadable image falls back to icon.
-- **Fullscreen / DND**: popups suppressed per slice-4 rules and while sidebar
-  open; status toasts filtered by `utilities.toasts.fullscreen`; DND does not
-  hide shell status toasts.
+- **Fullscreen / DND**: popups suppressed by DND, by any slice-4 fullscreen
+  rules when present, and while the sidebar is open; status toasts filtered by
+  `utilities.toasts.fullscreen` using the focused monitor; DND does not hide
+  shell status toasts.
 - **Hover/mask safety**: every drawer/toast mask region returns 0 when hidden;
   closing/resizing animates mask in sync; background window has empty mask;
   disabling a drawer while open closes it and updates masks; external config
   changes apply live.
-- **Concurrency with slice 4**: never overwrite their files; if
-  `NotifRules.js`/`NotifRules.test` changes conflict with entry wrapping,
-  adapt entry as a facade so their pure rules/tests remain intact; if
-  `DrawerHost` was split, add sensors to `DrawerEdgeSensors.qml` and keep
-  their hover-origin semantics.
+- **Concurrency with slice 4**: never overwrite their files; if slice 4 has
+  landed, reuse `NotifRules.js`/its tests and keep them intact behind the
+  entry facade; if `DrawerHost` was split, add sensors to
+  `DrawerEdgeSensors.qml` and keep their hover-origin semantics.
 - **Resource use**: Cava runs only while a consumer owns it; background
   `FrameAnimation` stops when bars settle or hidden; Toaster timer only runs
   while toasts exist; recorder/recordings listing polls only while utilities
@@ -542,6 +571,16 @@ New files:
 
 ## Settled calls from the conversation
 
+- Scope baseline: build against today's tree without waiting for slice 4;
+  slice-4-only pieces (`NotifRules.js`, `DrawerEdgeSensors.qml`,
+  `openHover`, `BeatTracker`, OSD/power changes) are not created here and are
+  reused only if present when needed. Work order is background → utilities →
+  sidebar notifications last (see Constraints).
+- Bottom-right corner hover belongs to utilities while its hover sensor is
+  active; the launcher bottom-edge sensor excludes that segment.
+- Status toasts render only on the focused screen, filter fullscreen by the
+  focused monitor, and stack above the utilities drawer and any bottom-right
+  notification popup stack (notification toasts lift above utilities too).
 - New right-edge full-height `sidebar` drawer for grouped notifications
   (control center stays isleap's own panel; its notification list continues to
   work through the same `Notifs` service). `SUPER + N` now toggles the sidebar;
