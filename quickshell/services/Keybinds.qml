@@ -31,6 +31,13 @@ Singleton {
             args: "toggle dashboard"
         },
         {
+            id: "files",
+            label: "Open file manager",
+            description: "Open a new file manager window (opens another window on each press).",
+            defaultKey: "SUPER + E",
+            args: "files launch"
+        },
+        {
             id: "sidebar",
             label: "Control center",
             description: "Toggle the control center drawer.",

@@ -264,6 +264,41 @@ cmd_settings() {
     esac
 }
 
+cmd_files() {
+    local sub=${1:-launch}
+    if (($# > 0)); then shift; fi
+    case "$sub" in
+    launch)
+        (($# == 0)) || usage_error "files launch: too many arguments"
+        require_shell
+        ipc files launch >/dev/null || exit 1
+        ;;
+    open)
+        (($# == 1)) || usage_error "usage: isleap files open <path>"
+        require_shell
+        ipc files launchPath "$1" >/dev/null || exit 1
+        ;;
+    toggle)
+        (($# == 0)) || usage_error "files toggle: too many arguments"
+        require_shell
+        ipc files toggle >/dev/null || exit 1
+        ;;
+    close)
+        (($# == 0)) || usage_error "files close: too many arguments"
+        require_shell
+        ipc files close >/dev/null || exit 1
+        ;;
+    count)
+        (($# == 0)) || usage_error "files count: too many arguments"
+        require_shell
+        ipc files count || exit 1
+        ;;
+    *)
+        usage_error "unknown files command: $sub"
+        ;;
+    esac
+}
+
 cmd_lock() {
     (($# == 0)) || usage_error "lock: too many arguments"
     command -v hyprlock >/dev/null 2>&1 || die "hyprlock is not installed"

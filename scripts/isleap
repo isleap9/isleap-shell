@@ -17,7 +17,7 @@ MATUGEN_RUN="$REPO_ROOT/scripts/matugen-run.sh"
 
 DRAWERS=(launcher dashboard controlcenter power audio network bluetooth battery)
 DASHBOARD_TABS=(dashboard media performance weather)
-SETTINGS_PAGES=(appearance bar monitors drawers dashboard launcher notifications
+SETTINGS_PAGES=(appearance bar monitors drawers dashboard launcher files notifications
     wallpaper animations keybinds services about)
 SCHEMES=(scheme-tonal-spot scheme-vibrant scheme-expressive scheme-fidelity
     scheme-content scheme-neutral scheme-monochrome scheme-rainbow
@@ -160,8 +160,14 @@ Dashboard & settings
                        dashboard|media|performance|weather
   settings [toggle|open|close]
   settings page <id>   Open settings on a page (appearance, bar, monitors, drawers,
-                       dashboard, launcher, notifications, wallpaper, animations,
-                       keybinds, services, about)
+                       dashboard, launcher, files, notifications, wallpaper,
+                       animations, keybinds, services, about)
+
+File manager
+  files [launch]       Open a new file manager window (SUPER + E opens another)
+  files open <path>    Open a new window at a folder (or select a file)
+  files toggle|close   Close every window / toggle the file manager
+  files count          Print how many file manager windows are open
 
 Notifications
   notifs [count|list|clear]
@@ -201,6 +207,7 @@ close) cmd_close "$@" ;;
 drawers) cmd_drawer_list "$@" ;;
 dashboard) cmd_dashboard "$@" ;;
 settings) cmd_settings "$@" ;;
+files) cmd_files "$@" ;;
 notifs) cmd_notifs "$@" ;;
 wallpaper) cmd_wallpaper "$@" ;;
 theme) cmd_theme "$@" ;;

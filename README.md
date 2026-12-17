@@ -18,8 +18,10 @@ Install with pacman/yay (names can vary; verify with `yay -Ss`):
 - Desktop integration: `hyprland`, `hyprlock`, `hyprsunset`, `brightnessctl`,
   `playerctl`, `cliphist`, `wl-clipboard`, `libnotify`
 - Fonts: `ttf-rubik-vf`, `ttf-jetbrains-mono-nerd`, `ttf-material-symbols-variable`
-- Optional: `ddcutil` (external monitor brightness), `kitty` (monitor editor),
-  `nvidia-utils` (GPU card on the Performance tab; hidden if `nvidia-smi` is absent)
+- Optional: `ddcutil` (external monitor brightness), `kitty` (monitor editor
+  and "Open in terminal" from the file manager), `trash-cli` (Trash fallback
+  for files on mounts where `gio trash` refuses), `nvidia-utils` (GPU card on
+  the Performance tab; hidden if `nvidia-smi` is absent)
 
 `scripts/install.sh` checks these, links `~/.config/quickshell` and
 `~/.config/matugen` into this checkout (backing up conflicting paths), links
@@ -91,6 +93,9 @@ hl.bind("SUPER + X",     hl.dsp.exec_cmd(isleap .. " toggle dashboard"))
 hl.bind("SUPER + N",     hl.dsp.exec_cmd(isleap .. " toggle controlcenter"))
 hl.bind("SUPER + K",     hl.dsp.exec_cmd(isleap .. " toggle controlcenter"))
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd(isleap .. " toggle power"))
+
+-- File manager (opens a new window every press)
+hl.bind("SUPER + E",     hl.dsp.exec_cmd(isleap .. " files launch"))
 
 -- Session / shell
 hl.bind("SUPER + P", hl.dsp.exec_cmd(isleap .. " settings toggle"))
@@ -188,6 +193,37 @@ The shell never edits your main Hyprland config.
   selected-file pill. It is a layer-shell `PanelWindow` (no external dialog
   window or `QtQuick.Dialogs`), so no Hyprland window rule is needed. The same
   picker is used for choosing wallpapers and wallpaper folders.
+- **File manager** (`SUPER + E`, `isleap files launch` or
+  `qs ipc call files launch`): native Quickshell windows — every launch opens
+  another independent window. Places sidebar (XDG folders, Trash, mounted
+  volumes), clickable breadcrumb with inline path editing (click the current
+  folder name, the edit button or press Ctrl+L to type/paste a path or copy
+  it with Ctrl+C; right-click any segment copies the current path), recursive
+  search, list view with sortable
+  Name / Size / Modified columns and grid view with async image thumbnails,
+  hidden-files toggle, details panel (image quick-look, text/code preview,
+  type, size, modified, permissions, MIME type, link target) and a status bar
+  with item and selection counts, selected size and free disk space.
+  Selection: click, Ctrl/Shift-click, Ctrl+A, Ctrl+I invert, Space and
+  rubber-band drag-selection from anywhere in the list or grid (hold Ctrl to
+  add to the existing selection); the cursor highlight follows the selection
+  and the view auto-scrolls near the edges. Scrollbars accept clicks, thumb
+  drags and wheel scrolling. Keyboard: arrows / Home / End / PageUp /
+  PageDown, Enter or double-click to open, Backspace up, Alt+Left/Right
+  history, F2 rename, Ctrl+Shift+N new folder, Ctrl+L edit path inline,
+  Ctrl+F or type-to-search, F5 refresh, Ctrl+H hidden files, Delete move to Trash
+  (permanent inside Trash), Shift+Delete permanent delete, Ctrl+C/X/V
+  copy/cut/paste, Ctrl+N new window, Ctrl+W / Esc close. Right-click items or
+  empty space for the context menu: open, open in new window / terminal /
+  containing folder, cut, copy, paste, paste or move into folder, rename, copy
+  path, move to Trash, delete permanently, restore from Trash, extract
+  archives, properties, new file / folder, select all / invert, sort, hidden
+  files, refresh and empty Trash. The copy/cut clipboard is shared across all
+  open windows. Backed by `quickshell/scripts/fm-helper.py` (Python standard
+  library only; trashing uses `gio trash` with `trash-put` from optional
+  `trash-cli` as fallback). Settings → File Manager configures start folder,
+  default view, preview panel, hidden files and sort order
+  (`fileManager` in `config.json`).
 - **Control center** (right, full height): Wi-Fi, Bluetooth, dark mode, night
   light, DND, game mode, volume/brightness sliders, MPRIS media card and
   notifications.
@@ -215,6 +251,9 @@ isleap theme scheme vibrant         # tonal-spot, vibrant, expressive, fidelity,
 isleap theme contrast 0.2           # -1 .. 1
 isleap brightness up 5
 isleap media play-pause             # play-pause | next | prev | stop
+isleap files launch                 # open a new file manager window
+isleap files open ~/Documents       # open a new window at a folder (or select a file)
+isleap files count                  # number of open file manager windows
 isleap lock
 isleap status                       # shell/IPC state, config paths, current appearance
 ```
@@ -235,9 +274,23 @@ qs ipc call drawers toggle dashboard
 qs ipc call dashboard tab weather
 qs ipc call drawers toggle controlcenter
 qs ipc call drawers toggle power
+qs ipc call files launch
+qs ipc call files launchPath ~/Pictures
+qs ipc call files count
+qs ipc call files toggle
+qs ipc call files close
 qs ipc call settings showPage dashboard
+qs ipc call settings showPage files
 qs ipc call settings toggle
 ```
+
+The file manager helper `quickshell/scripts/fm-helper.py` implements listing,
+recursive search, copy/move with automatic conflict renaming, Trash
+(trash/restore/empty), permanent delete, mkdir/new file, archive extraction
+(zip/tar via Python's standard library) and text preview reads. Files trashed
+from your home filesystem land in `~/.local/share/Trash` and can be restored
+from the Trash view; moving files to Trash on other mounts needs `trash-put`
+(`trash-cli`) because `gio trash` refuses system-internal mounts.
 
 ## Adding a bar module
 

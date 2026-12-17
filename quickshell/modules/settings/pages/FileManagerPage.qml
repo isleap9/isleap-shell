@@ -163,7 +163,10 @@ ColumnLayout {
             Repeater {
                 model: [
                     ["SUPER + E", "Open a new window"],
+                    ["Mouse drag", "Rubber-band select multiple items (Ctrl adds)"],
+                    ["Ctrl / Shift + click", "Toggle or range-select items"],
                     ["Ctrl+F", "Search the current folder"],
+                    ["Ctrl+L", "Edit / copy path inline in the top bar"],
                     ["F2", "Rename the selection"],
                     ["Ctrl+Shift+N", "New folder"],
                     ["Ctrl+C / Ctrl+X / Ctrl+V", "Copy, cut and paste"],
@@ -171,9 +174,11 @@ ColumnLayout {
                     ["Shift+Delete", "Delete permanently"],
                     ["Backspace", "Go up one folder"],
                     ["Alt+Left / Alt+Right", "Back / forward"],
+                    ["Ctrl+A / Ctrl+I", "Select all / invert selection"],
                     ["F5", "Refresh"],
                     ["Ctrl+H", "Toggle hidden files"],
-                    ["Ctrl+W / Esc", "Close the window"]
+                    ["Right click", "Context menu for items or folder"],
+                    ["Ctrl+N / Ctrl+W", "New window / close window"]
                 ]
 
                 delegate: Item {

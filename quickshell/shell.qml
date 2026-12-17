@@ -4,6 +4,7 @@ import qs.config
 import qs.services
 import qs.modules.frame
 import qs.modules.settings
+import qs.modules.filemanager
 
 ShellRoot {
     Component.onCompleted: Wallpaper.ensureStarted()
@@ -19,4 +20,9 @@ ShellRoot {
     }
 
     SettingsWindow {}
+
+    Variants {
+        model: FileManager.windows
+        FileManagerWindow {}
+    }
 }

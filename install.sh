@@ -41,7 +41,7 @@ print_dependency_list() {
     note "  shell:   quickshell qt6-multimedia qt6-multimedia-ffmpeg matugen awww jq python"
     note "  desktop: hyprland hyprlock hyprsunset brightnessctl playerctl cliphist wl-clipboard libnotify"
     note "  fonts:   ttf-rubik-vf ttf-jetbrains-mono-nerd ttf-material-symbols-variable"
-    note "  optional: ddcutil (external monitor brightness), kitty (monitor settings editor)"
+    note "  optional: ddcutil (external monitor brightness), kitty (monitor settings editor, file manager terminal), trash-cli (file manager Trash fallback)"
 }
 
 step "Checking dependencies"

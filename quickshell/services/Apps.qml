@@ -25,6 +25,13 @@ Singleton {
             command: ["qs", "ipc", "call", "drawers", "toggle", "controlcenter"]
         },
         {
+            id: "action:files",
+            name: "Open Files",
+            description: "Open a new file manager window",
+            icon: "folder",
+            command: ["qs", "ipc", "call", "files", "launch"]
+        },
+        {
             id: "action:reload-hyprland",
             name: "Reload Hyprland",
             description: "Reload the Hyprland configuration",

@@ -18,6 +18,7 @@ Singleton {
     readonly property alias monitors: adapter.monitors
     readonly property alias drawers: adapter.drawers
     readonly property alias launcher: adapter.launcher
+    readonly property alias fileManager: adapter.fileManager
     readonly property alias dashboard: adapter.dashboard
     readonly property alias notifications: adapter.notifications
     readonly property alias theming: adapter.theming
@@ -150,6 +151,15 @@ Singleton {
                     property string aspect: "16:10"
                     property bool showPalettePreview: true
                 }
+            }
+
+            property JsonObject fileManager: JsonObject {
+                property string startDir: "~"
+                property string view: "list"
+                property bool showHidden: false
+                property bool showPreview: true
+                property string sortBy: "name"
+                property bool sortDescending: false
             }
 
             property JsonObject dashboard: JsonObject {
