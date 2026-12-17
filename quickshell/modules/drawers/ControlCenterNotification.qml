@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -15,7 +14,6 @@ StyledRect {
     readonly property string appName: notification ? (notification.appName || "") : ""
     readonly property string summary: notification ? (notification.summary || "") : ""
     readonly property string body: notification ? (notification.body || "") : ""
-    readonly property string appIcon: notification ? (notification.appIcon || "") : ""
 
     implicitHeight: contentRow.implicitHeight + 24
     height: implicitHeight
@@ -29,33 +27,12 @@ StyledRect {
         width: parent.width - 24
         spacing: 10
 
-        StyledRect {
+        NotificationIcon {
             Layout.preferredWidth: 36
             Layout.preferredHeight: 36
             Layout.alignment: Qt.AlignTop
-            radius: 18
-            color: Colors.surface_container_highest
-
-            Image {
-                id: iconImage
-                anchors.centerIn: parent
-                width: 20
-                height: 20
-                source: root.appIcon ? Quickshell.iconPath(root.appIcon, true) : ""
-                sourceSize.width: 40
-                sourceSize.height: 40
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-                visible: status === Image.Ready && source != ""
-            }
-
-            MaterialIcon {
-                anchors.centerIn: parent
-                visible: !iconImage.visible
-                icon: "notifications"
-                size: 20
-                color: Colors.on_surface_variant
-            }
+            diameter: 36
+            notification: root.notification
         }
 
         ColumnLayout {

@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -65,35 +64,12 @@ StyledRect {
             }
         }
 
-        StyledRect {
+        NotificationIcon {
             anchors.centerIn: parent
-            width: 40
-            height: 40
-            radius: 20
-            color: Colors.surface_container_highest
-
-            Image {
-                id: notifIcon
-                anchors.centerIn: parent
-                width: 24
-                height: 24
-                source: root.notification && root.notification.appIcon
-                    ? Quickshell.iconPath(root.notification.appIcon, true)
-                    : ""
-                sourceSize.width: 48
-                sourceSize.height: 48
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-                visible: status === Image.Ready && source != ""
-            }
-
-            MaterialIcon {
-                anchors.centerIn: parent
-                visible: !notifIcon.visible
-                icon: "notifications"
-                size: 20
-                color: Colors.on_surface_variant
-            }
+            width: 38
+            height: 38
+            diameter: 38
+            notification: root.notification
         }
     }
 
