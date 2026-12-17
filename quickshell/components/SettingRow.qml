@@ -18,10 +18,8 @@ Item {
     opacity: enabled ? 1 : 0.45
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: Appearance.anim.hover
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultEffects
         }
     }
 

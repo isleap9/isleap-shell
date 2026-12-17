@@ -4,7 +4,7 @@ import qs.components
 import qs.config
 import qs.services
 
-// Visual preview of the current standard and emphasized motion curves.
+// Visual preview of Caelestia's default spatial and emphasized curves.
 ColumnLayout {
     id: root
 
@@ -17,20 +17,21 @@ ColumnLayout {
     }
 
     function replay(): void {
-        standardAnim.stop();
+        spatialAnim.stop();
         emphasizedAnim.stop();
-        standardPill.x = 8;
+        spatialPill.x = 8;
         emphasizedPill.x = 8;
-        standardAnim.start();
+        spatialAnim.start();
         emphasizedAnim.start();
     }
 
     Connections {
         target: Appearance.anim
-        function onStandardCurveChanged() { root.replay(); }
+        function onDefaultSpatialCurveChanged() { root.replay(); }
         function onEmphasizedCurveChanged() { root.replay(); }
-        function onStandardChanged() { root.replay(); }
-        function onEmphasizedChanged() { root.replay(); }
+        function onDefaultSpatialChanged() { root.replay(); }
+        function onNormalChanged() { root.replay(); }
+        function onCurvePresetChanged() { root.replay(); }
     }
 
     Timer {
@@ -49,7 +50,7 @@ ColumnLayout {
 
             Text {
                 Layout.fillWidth: true
-                text: "Standard · " + Appearance.anim.standard + " ms"
+                text: "Default spatial · " + Appearance.anim.defaultSpatial + " ms"
                 color: Colors.on_surface
                 font.family: Appearance.fonts.ui
                 font.pixelSize: Appearance.fonts.secondary
@@ -57,7 +58,7 @@ ColumnLayout {
             }
 
             Text {
-                text: root.curveText(Appearance.anim.standardCurve)
+                text: root.curveText(Appearance.anim.defaultSpatialCurve)
                 color: Colors.on_surface_variant
                 font.family: Appearance.fonts.mono
                 font.pixelSize: 11
@@ -65,14 +66,14 @@ ColumnLayout {
         }
 
         StyledRect {
-            id: standardTrack
+            id: spatialTrack
             Layout.fillWidth: true
             Layout.preferredHeight: 36
             radius: 18
             color: Colors.surface_container_highest
 
             StyledRect {
-                id: standardPill
+                id: spatialPill
                 x: 8
                 y: 4
                 width: 40
@@ -81,15 +82,13 @@ ColumnLayout {
                 color: Colors.primary
             }
 
-            NumberAnimation {
-                id: standardAnim
-                target: standardPill
+            Anim {
+                id: spatialAnim
+                target: spatialPill
                 property: "x"
                 from: 8
-                to: standardTrack.width - standardPill.width - 8
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+                to: spatialTrack.width - spatialPill.width - 8
+                type: Anim.DefaultSpatial
             }
         }
     }
@@ -104,7 +103,7 @@ ColumnLayout {
 
             Text {
                 Layout.fillWidth: true
-                text: "Emphasized · " + Appearance.anim.emphasized + " ms"
+                text: "Emphasized · " + Appearance.anim.normal + " ms"
                 color: Colors.on_surface
                 font.family: Appearance.fonts.ui
                 font.pixelSize: Appearance.fonts.secondary
@@ -136,15 +135,13 @@ ColumnLayout {
                 color: Colors.secondary
             }
 
-            NumberAnimation {
+            Anim {
                 id: emphasizedAnim
                 target: emphasizedPill
                 property: "x"
                 from: 8
                 to: emphasizedTrack.width - emphasizedPill.width - 8
-                duration: Appearance.anim.emphasized
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.emphasizedCurve
+                type: Anim.Emphasized
             }
         }
     }
@@ -154,7 +151,7 @@ ColumnLayout {
 
         Text {
             Layout.fillWidth: true
-            text: "Curves apply to drawer, hover, switch and color animations."
+            text: "Colors use 300 ms slow effects; surfaces use 500 ms default spatial; text and fades use 200 ms default effects."
             color: Colors.on_surface_variant
             font.family: Appearance.fonts.ui
             font.pixelSize: Appearance.fonts.caption

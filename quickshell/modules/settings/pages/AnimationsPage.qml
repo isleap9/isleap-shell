@@ -13,8 +13,8 @@ ColumnLayout {
     spacing: 16
 
     readonly property var curvePresets: [
-        { value: "material", label: "Material", detail: "Standard Material 3 curves" },
-        { value: "smooth", label: "Smooth", detail: "Gentle ease in and out" },
+        { value: "material", label: "Caelestia", detail: "Caelestia Shell 2.6 motion tokens (default)" },
+        { value: "smooth", label: "Smooth", detail: "Gentle ease in and out applied to every token" },
         { value: "snappy", label: "Snappy", detail: "Fast start, quick settle" },
         { value: "linear", label: "Linear", detail: "Constant speed" }
     ]
@@ -32,7 +32,7 @@ ColumnLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Animation scale"
-            description: "Scales standard, emphasized, hover and switch durations together."
+            description: "Scales all Caelestia duration tokens: standard, expressive spatial and effects."
 
             SettingsSlider {
                 minimum: 0
@@ -50,7 +50,7 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         title: "Curve preset"
-        subtitle: "Easing curves used for motion throughout the shell."
+        subtitle: "Caelestia defaults matched to Shell 2.6; presets override the curves centrally."
 
         Flow {
             Layout.fillWidth: true
@@ -88,7 +88,7 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         title: "Motion preview"
-        subtitle: "Watch the standard and emphasized curves with the current scale."
+        subtitle: "Watch the default spatial and emphasized curves with the current scale."
 
         CurvePreview {
             Layout.fillWidth: true

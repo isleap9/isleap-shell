@@ -7,4 +7,8 @@ Rectangle {
     color: Colors.surface_container
     radius: Appearance.radii.card
     antialiasing: true
+
+    Behavior on color {
+        CAnim {}
+    }
 }

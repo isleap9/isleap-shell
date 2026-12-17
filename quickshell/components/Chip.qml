@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.components
 
 // 36 px pill chip used for launcher filters and settings choices.
 Item {
@@ -33,11 +34,7 @@ Item {
             font.weight: root.selected ? Font.Medium : Font.Normal
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Appearance.anim.hover
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
         }
 

@@ -15,7 +15,7 @@ Item {
     property int labelSize: 20
     property string label: ""
     property bool showLabel: true
-    property real animationDuration: Appearance.anim.standard
+    property real animationDuration: Appearance.anim.defaultSpatial
     property real displayedValue: 0
 
     implicitWidth: 96
@@ -25,7 +25,7 @@ Item {
         NumberAnimation {
             duration: root.animationDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
         }
     }
 

@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.components
 
 // Circular icon button that morphs to a 14 px rounded square on hover.
 Item {
@@ -26,24 +27,16 @@ Item {
         scale: mouse.pressed ? 0.95 : 1.0
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
         Behavior on radius {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
         Behavior on scale {
-            NumberAnimation {
-                duration: Appearance.anim.hover
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.FastSpatial
             }
         }
     }
@@ -55,11 +48,7 @@ Item {
         color: root.foreground
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.hover
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 

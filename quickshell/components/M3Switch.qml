@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.components
 
 // Material 3 switch: 52x32 track, thumb grows 16 -> 24 px when on.
 Item {
@@ -15,10 +16,8 @@ Item {
     opacity: enabled ? 1 : 0.4
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: Appearance.anim.hover
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultEffects
         }
     }
 
@@ -32,17 +31,11 @@ Item {
         antialiasing: true
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
         Behavior on border.width {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
     }
@@ -58,32 +51,22 @@ Item {
         antialiasing: true
 
         Behavior on width {
-            NumberAnimation {
-                duration: Appearance.anim.switchThumb
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.FastSpatial
             }
         }
         Behavior on height {
-            NumberAnimation {
-                duration: Appearance.anim.switchThumb
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.FastSpatial
             }
         }
         Behavior on x {
-            NumberAnimation {
-                duration: Appearance.anim.switchThumb
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.FastSpatial
             }
         }
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 

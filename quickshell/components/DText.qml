@@ -21,32 +21,24 @@ Text {
     font.italic: root.italic
 
     Behavior on color {
-        ColorAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
-        }
+        CAnim {}
     }
 
     Behavior on text {
         enabled: root.animate
         SequentialAnimation {
-            NumberAnimation {
+            Anim {
                 target: root
                 property: "opacity"
                 to: 0
-                duration: Appearance.anim.hover
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+                type: Anim.FastEffects
             }
             PropertyAction {}
-            NumberAnimation {
+            Anim {
                 target: root
                 property: "opacity"
                 to: 1
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+                type: Anim.DefaultEffects
             }
         }
     }

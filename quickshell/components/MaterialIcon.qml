@@ -10,6 +10,10 @@ Text {
 
     text: root.icon
     color: Colors.on_surface
+
+    Behavior on color {
+        CAnim {}
+    }
     font.family: "Material Symbols Rounded"
     font.pixelSize: root.size
     horizontalAlignment: Text.AlignHCenter

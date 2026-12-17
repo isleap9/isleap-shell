@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.components
 
 // Thick Material 3 pill slider. `value` is normalized to 0..1; parent binds
 // it to the live service value and applies updates from `moved`. While the
@@ -33,10 +34,8 @@ Item {
     opacity: root.interactive && root.enabled ? 1 : 0.45
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: Appearance.anim.hover
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultEffects
         }
     }
 
@@ -58,11 +57,7 @@ Item {
         color: root.trackColor
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 
@@ -78,18 +73,12 @@ Item {
 
         Behavior on width {
             enabled: !root.dragging
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 
@@ -103,11 +92,7 @@ Item {
         color: root.iconColor
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 
@@ -125,6 +110,10 @@ Item {
             font.family: Appearance.fonts.ui
             font.pixelSize: Appearance.fonts.secondary
             font.weight: Font.Medium
+
+            Behavior on color {
+                CAnim {}
+            }
         }
 
         Text {
@@ -135,6 +124,10 @@ Item {
             font.family: Appearance.fonts.ui
             font.pixelSize: Appearance.fonts.caption
             font.weight: Font.Medium
+
+            Behavior on color {
+                CAnim {}
+            }
         }
     }
 

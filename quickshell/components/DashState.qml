@@ -172,7 +172,7 @@ MouseArea {
         target: root
         property: "circleRadius"
         to: root.endRadius
-        duration: 600
+        duration: Appearance.anim.slowEffects * 2
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Appearance.anim.standardCurve
     }
@@ -182,8 +182,8 @@ MouseArea {
         target: root
         property: "rippleOpacity"
         to: 0
-        duration: Math.round(Appearance.anim.standard * 1.5)
+        duration: Appearance.anim.slowEffects
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Appearance.anim.standardCurve
+        easing.bezierCurve: Appearance.anim.slowEffectsCurve
     }
 }

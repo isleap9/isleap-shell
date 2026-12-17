@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.components
 
 // 64 px pill toggle tile used in the control center's 2x3 grid.
 Item {
@@ -20,10 +21,8 @@ Item {
     opacity: root.interactive && root.enabled ? 1 : 0.45
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: Appearance.anim.hover
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultEffects
         }
     }
 
@@ -35,17 +34,11 @@ Item {
         scale: mouse.pressed ? 0.97 : 1.0
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
         Behavior on scale {
-            NumberAnimation {
-                duration: Appearance.anim.hover
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.FastSpatial
             }
         }
     }
@@ -65,11 +58,7 @@ Item {
             color: root.checked ? Colors.primary : Colors.surface_container_high
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
 
             MaterialIcon {
@@ -79,11 +68,7 @@ Item {
                 color: root.checked ? Colors.on_primary : Colors.on_surface_variant
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
-                    }
+                    CAnim {}
                 }
             }
         }
@@ -104,11 +89,7 @@ Item {
                 maximumLineCount: 1
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
-                    }
+                    CAnim {}
                 }
             }
 

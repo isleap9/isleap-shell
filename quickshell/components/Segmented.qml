@@ -33,11 +33,7 @@ Item {
         color: Colors.surface_container_highest
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 
@@ -52,25 +48,17 @@ Item {
         color: Colors.secondary_container
 
         Behavior on x {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
         Behavior on width {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 
@@ -106,11 +94,7 @@ Item {
                     font.weight: segment.active ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.standard
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
+                        CAnim {}
                     }
                 }
 

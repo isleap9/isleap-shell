@@ -87,39 +87,37 @@ Singleton {
         readonly property int weightMedium: Font.Medium
     }
 
-    // All durations are multiplied by Config.appearance.animScale (0 disables).
+    // Motion tokens matched to Caelestia Shell 2.6. All durations are
+    // multiplied by Config.appearance.animScale (0 disables transitions).
     readonly property QtObject anim: QtObject {
         readonly property real scale: Math.max(0, Config.appearance.animScale)
-        readonly property int standard: Math.round(200 * scale)
-        readonly property int emphasized: Math.round(400 * scale)
-        readonly property int hover: Math.round(150 * scale)
-        readonly property int switchThumb: Math.round(300 * scale)
 
-        // Expressive motion set used by the dashboard (matches Caelestia's
-        // token values): spatial curves overshoot slightly, effects fade.
-        readonly property int standardSmall: Math.round(200 * scale)
-        readonly property int standardNormal: Math.round(400 * scale)
-        readonly property int standardLarge: Math.round(600 * scale)
-        readonly property int standardExtraLarge: Math.round(1000 * scale)
+        // Standard and expressive duration tokens (Caelestia tokens.hpp).
+        readonly property int small: Math.round(200 * scale)
+        readonly property int normal: Math.round(400 * scale)
+        readonly property int large: Math.round(600 * scale)
+        readonly property int extraLarge: Math.round(1000 * scale)
+        readonly property int standardSmall: small
+        readonly property int standardNormal: normal
+        readonly property int standardLarge: large
+        readonly property int standardExtraLarge: extraLarge
         readonly property int fastSpatial: Math.round(350 * scale)
         readonly property int defaultSpatial: Math.round(500 * scale)
         readonly property int slowSpatial: Math.round(650 * scale)
         readonly property int fastEffects: Math.round(150 * scale)
         readonly property int defaultEffects: Math.round(200 * scale)
         readonly property int slowEffects: Math.round(300 * scale)
-        readonly property var fastSpatialCurve: [0.42, 1.67, 0.21, 0.9, 1, 1]
-        readonly property var defaultSpatialCurve: [0.38, 1.21, 0.22, 1, 1, 1]
-        readonly property var slowSpatialCurve: [0.39, 1.29, 0.35, 0.98, 1, 1]
-        readonly property var fastEffectsCurve: [0.31, 0.94, 0.34, 1, 1, 1]
-        readonly property var defaultEffectsCurve: [0.34, 0.8, 0.34, 1, 1, 1]
-        readonly property var slowEffectsCurve: [0.34, 0.88, 0.34, 1, 1, 1]
 
-        // Curves are chosen by Config.appearance.curvePreset and expressed as
-        // cubic-bezier control points for Easing.BezierSpline. Qt requires the
-        // points as [c1x, c1y, c2x, c2y, endx, endy] with the last point (1,1);
-        // a four-value CSS-style list is ignored and falls back to linear.
+        // Legacy aliases retained for older controls while they are migrated
+        // to the typed Anim/CAnim components. New code should use Anim/CAnim.
+        readonly property int standard: small
+        readonly property int emphasized: normal
+        readonly property int hover: defaultEffects
+        readonly property int switchThumb: fastSpatial
+
         readonly property string curvePreset: Config.appearance.curvePreset || "material"
-        readonly property var standardCurve: {
+
+        function applyPreset(curve): var {
             switch (curvePreset) {
             case "smooth":
                 return [0.4, 0, 0.2, 1, 1, 1];
@@ -128,20 +126,23 @@ Singleton {
             case "linear":
                 return [0, 0, 1, 1, 1, 1];
             default:
-                return [0.2, 0, 0, 1, 1, 1];
+                return curve;
             }
         }
-        readonly property var emphasizedCurve: {
-            switch (curvePreset) {
-            case "smooth":
-                return [0.4, 0, 0.2, 1, 1, 1];
-            case "snappy":
-                return [0.1, 0.9, 0.2, 1, 1, 1];
-            case "linear":
-                return [0, 0, 1, 1, 1, 1];
-            default:
-                return [0.05, 0.7, 0.1, 1, 1, 1];
-            }
-        }
+
+        // Caelestia default curve set. Multi-segment splines are six values
+        // per cubic segment (Qt 6.12 accepts any multiple of six).
+        readonly property var emphasizedCurve: applyPreset([0.05, 0, 2.0 / 15.0, 0.06, 1.0 / 6.0, 0.4, 5.0 / 24.0, 0.82, 0.25, 1, 1, 1])
+        readonly property var emphasizedAccelCurve: applyPreset([0.3, 0, 0.8, 0.15, 1, 1])
+        readonly property var emphasizedDecelCurve: applyPreset([0.05, 0.7, 0.1, 1, 1, 1])
+        readonly property var standardCurve: applyPreset([0.2, 0, 0, 1, 1, 1])
+        readonly property var standardAccelCurve: applyPreset([0.3, 0, 1, 1, 1, 1])
+        readonly property var standardDecelCurve: applyPreset([0, 0, 0, 1, 1, 1])
+        readonly property var fastSpatialCurve: applyPreset([0.42, 1.67, 0.21, 0.9, 1, 1])
+        readonly property var defaultSpatialCurve: applyPreset([0.38, 1.21, 0.22, 1, 1, 1])
+        readonly property var slowSpatialCurve: applyPreset([0.39, 1.29, 0.35, 0.98, 1, 1])
+        readonly property var fastEffectsCurve: applyPreset([0.31, 0.94, 0.34, 1, 1, 1])
+        readonly property var defaultEffectsCurve: applyPreset([0.34, 0.8, 0.34, 1, 1, 1])
+        readonly property var slowEffectsCurve: applyPreset([0.34, 0.88, 0.34, 1, 1, 1])
     }
 }

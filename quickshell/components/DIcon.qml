@@ -14,6 +14,10 @@ Text {
 
     text: root.icon
     color: Colors.on_surface
+
+    Behavior on color {
+        CAnim {}
+    }
     textFormat: Text.PlainText
     renderType: Text.NativeRendering
     horizontalAlignment: Text.AlignHCenter
