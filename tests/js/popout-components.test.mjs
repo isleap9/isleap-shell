@@ -129,14 +129,13 @@ test("tray menu keeps its content displayed during the closing animation", () =>
     assert.match(tray, /readonly property var trayItem: root\.heldItem/);
 });
 
-test("popout host reveal-clips from the bar edge at final clamped geometry", () => {
+test("popout host grows from the bar/anchor with clamped edges fixed", () => {
     const host = read("quickshell/modules/popouts/PopoutHost.qml");
     const frame = read("quickshell/modules/popouts/PopoutFrame.qml");
-    assert.match(host, /id:\s*revealClip[\s\S]*?clip:\s*true/);
-    assert.match(host, /shapeW \* root\.reveal/);
-    assert.match(host, /shapeH \* root\.reveal/);
-    assert.match(host, /Behavior on shellX \{ enabled: root\.animateGeometry/);
-    assert.match(frame, /readonly property var bounds:/);
+    assert.match(host, /readonly property var animGeom:/);
+    assert.match(host, /const w = Math\.min\(g\.width \* p, root\.cutR - root\.cutL\)/);
+    assert.match(host, /y = root\.cutB - h/);
+    assert.match(frame, /scale: root\.presence/);
 });
 
 test("popout frame merges into every touched frame edge with mirrored flares", () => {

@@ -17,9 +17,7 @@ Item {
     property bool closing: false
     property bool closingDetached: false
     property bool detachedShown: false
-    property bool animateGeometry: false
     property real presence: root.activeHere && !root.detached ? 1 : 0
-    readonly property real reveal: Math.max(0, Math.min(1, root.presence))
     readonly property bool activeHere: Popouts.screenName === root.screenName
         && (Popouts.currentName !== "" || Popouts.detachedMode !== "")
     readonly property bool detached: root.activeHere && Popouts.detachedMode === "winfo"
@@ -31,10 +29,6 @@ Item {
     readonly property real cardH: root.contentHeight > 0 ? root.contentHeight + 32 : 0
     readonly property real shellW: root.cardW > 0 ? root.cardW + 24 : 0
     readonly property real shellH: root.cardH > 0 ? root.cardH + 24 : 0
-    property real shellX: root.placed.x
-    property real shellY: root.placed.y
-    property real shellWAnim: root.placed.width
-    property real shellHAnim: root.placed.height
     readonly property real winfoWidth: winfoLoader.item ? winfoLoader.item.implicitWidth : 0
     readonly property real winfoHeight: winfoLoader.item ? winfoLoader.item.implicitHeight : 0
     readonly property var winfoRect: Geometry.centered({
@@ -46,10 +40,44 @@ Item {
         cardWidth: root.shellW, cardHeight: root.shellH, anchorX: Popouts.anchorX, anchorY: Popouts.anchorY
     })
     readonly property string edge: Config.bar.edge
-    Behavior on shellX { enabled: root.animateGeometry; Anim { type: Anim.DefaultSpatial } }
-    Behavior on shellY { enabled: root.animateGeometry; Anim { type: Anim.DefaultSpatial } }
-    Behavior on shellWAnim { enabled: root.animateGeometry; Anim { type: Anim.DefaultSpatial } }
-    Behavior on shellHAnim { enabled: root.animateGeometry; Anim { type: Anim.DefaultSpatial } }
+    readonly property real cutL: edge === "left" ? Config.bar.thickness : Config.appearance.frameThickness
+    readonly property real cutR: root.width - (edge === "right" ? Config.bar.thickness : Config.appearance.frameThickness)
+    readonly property real cutT: edge === "top" ? Config.bar.thickness : Config.appearance.frameThickness
+    readonly property real cutB: root.height - (edge === "bottom" ? Config.bar.thickness : Config.appearance.frameThickness)
+    // Animate growth from the bar/anchor while keeping the clamped side fixed
+    // to its frame edge, so the popout stays connected for the whole animation.
+    readonly property var animGeom: {
+        const p = Math.max(0, root.presence);
+        const g = root.placed;
+        const w = Math.min(g.width * p, root.cutR - root.cutL);
+        const h = Math.min(g.height * p, root.cutB - root.cutT);
+        if (root.edge === "left" || root.edge === "right") {
+            const x = root.edge === "left" ? g.x : g.x + g.width - w;
+            let y;
+            if (Math.abs(g.y - root.cutT) < 0.75)
+                y = root.cutT;
+            else if (Math.abs(g.y + g.height - root.cutB) < 0.75)
+                y = root.cutB - h;
+            else
+                y = Popouts.anchorY - h / 2;
+            y = Math.max(root.cutT, Math.min(y, root.cutB - h));
+            return { x: x, y: y, width: w, height: h };
+        }
+        const y = root.edge === "top" ? g.y : g.y + g.height - h;
+        let x;
+        if (Math.abs(g.x - root.cutL) < 0.75)
+            x = root.cutL;
+        else if (Math.abs(g.x + g.width - root.cutR) < 0.75)
+            x = root.cutR - w;
+        else
+            x = Popouts.anchorX - w / 2;
+        x = Math.max(root.cutL, Math.min(x, root.cutR - w));
+        return { x: x, y: y, width: w, height: h };
+    }
+    readonly property real shellX: root.animGeom.x
+    readonly property real shellY: root.animGeom.y
+    readonly property real shellWAnim: root.animGeom.width
+    readonly property real shellHAnim: root.animGeom.height
     readonly property real maskX: root.activeHere ? (root.detached ? root.winfoRect.x : (root.cardW > 0 ? root.placed.x : 0)) : 0
     readonly property real maskY: root.activeHere ? (root.detached ? root.winfoRect.y : (root.cardW > 0 ? root.placed.y : 0)) : 0
     readonly property real maskWidth: root.activeHere ? (root.detached ? root.winfoRect.width : (root.cardW > 0 ? root.placed.width : 0)) : 0
@@ -118,19 +146,10 @@ Item {
             root.detachedShown = Popouts.detachedMode === "winfo";
             root.syncDisplayed();
             root.focusKeyboard();
-            // Opening snaps geometry to the final clamped position and reveals
-            // by clipping from the bar edge; only later popout switches animate.
-            Qt.callLater(() => {
-                if (root.activeHere)
-                    root.animateGeometry = true;
-            });
-        } else {
-            root.animateGeometry = false;
-            if (root.displayedName !== "" || root.detachedShown || root.closing) {
-                root.closingDetached = root.detachedShown;
-                root.closing = true;
-                closingTimer.restart();
-            }
+        } else if (root.displayedName !== "" || root.detachedShown || root.closing) {
+            root.closingDetached = root.detachedShown;
+            root.closing = true;
+            closingTimer.restart();
         }
     }
     Connections {
@@ -152,72 +171,55 @@ Item {
         }
     }
     Item {
-        id: revealClip
+        id: popoutVisual
+        anchors.fill: parent
         visible: root.showCard
-        clip: true
-        readonly property real shapeW: Math.max(0, popoutFrame.bounds.right - popoutFrame.bounds.left)
-        readonly property real shapeH: Math.max(0, popoutFrame.bounds.bottom - popoutFrame.bounds.top)
-        x: root.edge === "left" ? popoutFrame.bounds.left
-            : root.edge === "right" ? popoutFrame.bounds.right - width : 0
-        y: root.edge === "top" ? popoutFrame.bounds.top
-            : root.edge === "bottom" ? popoutFrame.bounds.bottom - height : 0
-        width: root.edge === "left" || root.edge === "right"
-            ? shapeW * root.reveal : root.width
-        height: root.edge === "top" || root.edge === "bottom"
-            ? shapeH * root.reveal : root.height
-
+        opacity: Math.min(1, root.presence)
+        PopoutFrame {
+            anchors.fill: parent
+            shellX: root.shellX
+            shellY: root.shellY
+            shellWidth: root.shellWAnim
+            shellHeight: root.shellHAnim
+            presence: Math.min(1, root.presence)
+        }
         Item {
-            id: popoutVisual
-            x: -revealClip.x
-            y: -revealClip.y
-            width: root.width
-            height: root.height
-            PopoutFrame {
-                id: popoutFrame
-                anchors.fill: parent
-                shellX: root.shellX
-                shellY: root.shellY
-                shellWidth: root.shellWAnim
-                shellHeight: root.shellHAnim
+            id: shell
+            x: root.shellX
+            y: root.shellY
+            width: root.shellWAnim
+            height: root.shellHAnim
+            StyledRect {
+                id: card
+                x: root.edge === "right" ? shell.width - width - 12 : 12
+                y: root.edge === "bottom" ? shell.height - height - 12 : 12
+                width: Math.max(0, shell.width - 24)
+                height: Math.max(0, shell.height - 24)
+                radius: Appearance.radii.cardLarge
+                color: Colors.surface_container
             }
             Item {
-                id: shell
-                x: root.shellX
-                y: root.shellY
-                width: root.shellWAnim
-                height: root.shellHAnim
-                StyledRect {
-                    id: card
-                    x: root.edge === "right" ? shell.width - width - 12 : 12
-                    y: root.edge === "bottom" ? shell.height - height - 12 : 12
-                    width: Math.max(0, shell.width - 24)
-                    height: Math.max(0, shell.height - 24)
-                    radius: Appearance.radii.cardLarge
-                    color: Colors.surface_container
-                }
-                Item {
-                    id: contentViewport
-                    x: card.x + 16
-                    y: card.y + 16
-                    width: Math.max(0, card.width - 32)
-                    height: Math.max(0, card.height - 32)
+                id: contentViewport
+                x: card.x + 16
+                y: card.y + 16
+                width: Math.max(0, card.width - 32)
+                height: Math.max(0, card.height - 32)
+                clip: true
+                Flickable {
+                    id: contentFlick
+                    anchors.fill: parent
+                    contentWidth: width
+                    contentHeight: root.contentHeight
+                    flickableDirection: Flickable.VerticalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+                    interactive: contentHeight > height
                     clip: true
-                    Flickable {
-                        id: contentFlick
-                        anchors.fill: parent
-                        contentWidth: width
-                        contentHeight: root.contentHeight
-                        flickableDirection: Flickable.VerticalFlick
-                        boundsBehavior: Flickable.StopAtBounds
-                        interactive: contentHeight > height
-                        clip: true
-                        Loader {
-                            id: contentLoader
-                            active: root.activeHere || root.closing
-                            width: root.contentWidth
-                            height: root.contentHeight
-                            sourceComponent: root.currentComp
-                        }
+                    Loader {
+                        id: contentLoader
+                        active: root.activeHere || root.closing
+                        width: root.contentWidth
+                        height: root.contentHeight
+                        sourceComponent: root.currentComp
                     }
                 }
             }
