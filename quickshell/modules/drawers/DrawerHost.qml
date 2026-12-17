@@ -83,7 +83,7 @@ Item {
     }
 
     // ---- Power menu: bottom edge, centered, partial width ------------------
-    readonly property real powerFullWidth: 640
+    readonly property real powerFullWidth: Math.min(760, Math.max(640, powerContent.implicitWidth + root.contentPadding * 2))
     property real powerFullHeight: powerContent.implicitHeight + root.contentPadding * 2
     readonly property real powerProgress: root.isTarget ? Drawers.powerProgress : 0
     readonly property real powerX: cutoutX + (cutoutWidth - powerFullWidth) / 2

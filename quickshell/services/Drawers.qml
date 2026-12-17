@@ -86,6 +86,8 @@ Singleton {
             return;
         if (name === "dashboard" && !Config.dashboard.enabled)
             return;
+        if (name === "power" && !Config.session.enabled)
+            return;
         if (root.current === name)
             root.close();
         else
@@ -103,6 +105,8 @@ Singleton {
             return;
         if (name === "dashboard" && !Config.dashboard.enabled)
             return;
+        if (name === "power" && !Config.session.enabled)
+            return;
         root.targetScreen = (screenName && screenName.length > 0)
             ? screenName
             : root.focusedScreenName();
@@ -116,6 +120,8 @@ Singleton {
         if (name === "launcher" && !Config.launcher.enabled)
             return;
         if (name === "dashboard" && !Config.dashboard.enabled)
+            return;
+        if (name === "power" && !Config.session.enabled)
             return;
         root.targetScreen = (screenName && screenName.length > 0)
             ? screenName
@@ -151,6 +157,14 @@ Singleton {
         target: Config.dashboard
         function onEnabledChanged(): void {
             if (!Config.dashboard.enabled && root.current === "dashboard")
+                root.close();
+        }
+    }
+
+    Connections {
+        target: Config.session
+        function onEnabledChanged(): void {
+            if (!Config.session.enabled && root.current === "power")
                 root.close();
         }
     }

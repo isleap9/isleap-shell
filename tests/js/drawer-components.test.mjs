@@ -96,3 +96,22 @@ test("notifications honor config, fullscreen, rich body and action click", () =>
     assert.match(row, /MarkdownText/);
     assert.match(row, /"default"/);
 });
+
+test("power menu uses session config, keys, drag guard and gif", () => {
+    const drawers = read("quickshell/services/Drawers.qml");
+    const power = read("quickshell/modules/drawers/PowerMenu.qml");
+    const card = read("quickshell/modules/drawers/PowerActionCard.qml");
+    const host = read("quickshell/modules/drawers/DrawerHost.qml");
+    assert.match(drawers, /Config\.session\.enabled/);
+    assert.match(power, /Config\.session\.icons|session\.icons/);
+    assert.match(power, /Config\.session\.commands|session\.commands/);
+    assert.match(power, /SessionManager\.exec/);
+    assert.match(power, /SessionManager\.lock/);
+    assert.match(power, /vimKeybinds/);
+    assert.match(power, /dragThreshold/);
+    assert.match(power, /sessionGif/);
+    assert.match(power, /sessionGifSpeed/);
+    assert.match(power, /PowerActionCard\s*\{/);
+    assert.match(card, /confirming/);
+    assert.match(host, /powerContent\.implicitWidth/);
+});
