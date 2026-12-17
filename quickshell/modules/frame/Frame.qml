@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.modules.drawers
+import qs.modules.popouts
 import qs.components
 
 // One full-screen frame window per screen. Draws the surface-colored frame
@@ -32,7 +33,9 @@ PanelWindow {
     readonly property bool drawerHere: Drawers.targetScreen === "" || Drawers.targetScreen === modelData.name
 
     WlrLayershell.namespace: "isleap-frame"
-    WlrLayershell.keyboardFocus: Drawers.current !== "" && drawerHere ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: ((Drawers.current !== "" && drawerHere)
+        || (Popouts.needsKeyboard && Popouts.screenName === modelData.name))
+        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     readonly property int frameThickness: Config.appearance.frameThickness
     readonly property int barThickness: Config.bar.thickness
@@ -116,6 +119,13 @@ PanelWindow {
             y: Math.round(drawerHost.sectionMaskY)
             width: Math.round(drawerHost.sectionMaskWidth)
             height: Math.round(drawerHost.sectionMaskHeight)
+        }
+
+        Region {
+            x: Math.round(popoutHost.maskX)
+            y: Math.round(popoutHost.maskY)
+            width: Math.round(popoutHost.maskWidth)
+            height: Math.round(popoutHost.maskHeight)
         }
     }
 
@@ -245,6 +255,11 @@ PanelWindow {
         }
     }
 
+    PopoutHost {
+        id: popoutHost
+        screenName: root.modelData.name
+    }
+
     // Dismiss on outside click (Hyprland focus grab) or Escape. Only the
     // target screen's window grabs; two simultaneous grabs cancel each other.
     HyprlandFocusGrab {
@@ -254,6 +269,16 @@ PanelWindow {
         onCleared: {
             if (Drawers.current !== "" && root.drawerHere)
                 Drawers.close();
+        }
+    }
+
+    HyprlandFocusGrab {
+        id: popoutFocusGrab
+        active: Popouts.needsFocusGrab && Popouts.screenName === root.modelData.name && Drawers.current === ""
+        windows: [root]
+        onCleared: {
+            if (Popouts.needsFocusGrab && Popouts.screenName === root.modelData.name && Drawers.current === "")
+                Popouts.close();
         }
     }
 
