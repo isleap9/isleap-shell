@@ -4,7 +4,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.config
 import "HyprOptions.js" as HyprOptions
+import "HyprDispatch.js" as Dispatch
+import "IconRules.js" as IconRules
+import "WorkspaceFormat.js" as WsFormat
 
 // Hyprland workspaces, monitors and the active window.
 Singleton {
@@ -20,6 +24,8 @@ Singleton {
     readonly property HyprlandMonitor focusedMonitor: Hyprland.focusedMonitor
     readonly property var workspaces: Hyprland.workspaces
     readonly property var monitors: Hyprland.monitors
+    readonly property var toplevels: Hyprland.toplevels
+    readonly property int activeWsNumber: Math.max(0, Number(focusedWorkspace?.address ?? focusedWorkspace?.id ?? 0) || 0)
 
     readonly property HyprlandToplevel activeToplevel: {
         if (activeAddress) {
@@ -53,8 +59,30 @@ Singleton {
     readonly property string activeIcon: activeEntry?.icon || ""
 
     function normalizeAddress(address): string {
-        const value = String(address ?? "").trim();
-        return value.startsWith("0x") ? value.slice(2) : value;
+        return Dispatch.normalizeAddress(address);
+    }
+
+    function isSpecialWorkspace(ws): bool {
+        return !!(ws && ws.lastIpcObject && ws.lastIpcObject.type === "special");
+    }
+
+    function trimWsName(name): string {
+        const value = String(name ?? "");
+        return value.startsWith("special:") ? value.slice("special:".length) : value;
+    }
+
+    function isToplevelIgnored(toplevel, ignoredTags): bool {
+        if (!toplevel)
+            return true;
+        return WsFormat.isIgnoredToplevel(toplevel.lastIpcObject, ignoredTags ?? []);
+    }
+
+    function toplevelsForWs(address, ignoredTags): var {
+        if (!address)
+            return [];
+        const list = Hyprland.toplevels?.values ?? [];
+        return list.filter(toplevel => toplevel && toplevel.workspace?.address === address
+            && !root.isToplevelIgnored(toplevel, ignoredTags ?? []));
     }
 
     function monitorFor(screen): HyprlandMonitor {
@@ -120,80 +148,13 @@ Singleton {
         return entry?.icon || "";
     }
 
-    // Freedesktop main categories -> Material Symbols ligatures, used for the
-    // monochrome window icons on workspaces (Caelestia-style).
-    readonly property var categoryIcons: ({
-        WebBrowser: "web",
-        Printing: "print",
-        Security: "security",
-        Network: "chat",
-        Archiving: "archive",
-        Compression: "archive",
-        Development: "code",
-        IDE: "code",
-        TextEditor: "edit_note",
-        Audio: "music_note",
-        Music: "music_note",
-        Player: "music_note",
-        Recorder: "mic",
-        Game: "sports_esports",
-        FileTools: "files",
-        FileManager: "files",
-        Filesystem: "files",
-        FileTransfer: "files",
-        Settings: "settings",
-        DesktopSettings: "settings",
-        HardwareSettings: "settings",
-        TerminalEmulator: "terminal",
-        ConsoleOnly: "terminal",
-        Utility: "build",
-        Monitor: "monitor_heart",
-        Midi: "graphic_eq",
-        Mixer: "graphic_eq",
-        AudioVideoEditing: "video_settings",
-        AudioVideo: "music_video",
-        Video: "videocam",
-        Building: "construction",
-        Graphics: "photo_library",
-        "2DGraphics": "photo_library",
-        RasterGraphics: "photo_library",
-        TV: "tv",
-        System: "host",
-        Office: "content_paste"
-    })
-
-    readonly property var appIconRules: [
-        [["steam"], "sports_esports"],
-        [["spotify", "music", "audacious", "rhythmbox", "elisa"], "music_note"],
-        [["chrom", "firefox", "brave", "vivaldi", "zen", "edge"], "web"],
-        [["code", "codium", "nvim", "neovim", "vim", "emacs", "zed", "sublime"], "code"],
-        [["kitty", "alacritty", "wezterm", "foot", "konsole", "terminal", "ghostty"], "terminal"],
-        [["nautilus", "dolphin", "thunar", "nemo", "files"], "files"],
-        [["discord", "slack", "telegram", "signal", "whatsapp", "element"], "chat"],
-        [["obs", "vlc", "mpv", "celluloid", "youtube"], "videocam"],
-        [["gimp", "krita", "inkscape", "blender", "krita", "photoshop"], "photo_library"],
-        [["libreoffice", "onlyoffice", "writer", "calc", "impress"], "content_paste"],
-        [["arch-update", "pamac", "package", "software"], "system_update_alt"],
-        [["quickshell", "settings", "control"], "settings"]
-    ]
-
     function appCategoryIcon(appId: string): string {
-        const id = String(appId ?? "").toLowerCase();
         // Touch the desktop entry model so bindings update once it loads.
         const count = DesktopEntries.applications.values.length;
         const entry = count > 0
             ? (DesktopEntries.heuristicLookup(appId) || DesktopEntries.byId(appId) || null)
             : null;
-        const categories = entry?.categories ?? [];
-        for (const key of Object.keys(root.categoryIcons)) {
-            if (categories.includes(key))
-                return root.categoryIcons[key];
-        }
-        for (const rule of root.appIconRules) {
-            if (rule[0].some(needle => id.includes(needle)))
-                return rule[1];
-        }
-        return "terminal";
+        return IconRules.categoryIcon(appId, entry?.categories ?? [], Config.bar.workspaces.windowIcons ?? [], "terminal");
     }
 
     function workspaceIdFor(screen): int {
@@ -202,7 +163,27 @@ Singleton {
     }
 
     function focusWorkspace(ws): void {
-        Hyprland.dispatch(`hl.dsp.focus({ workspace = "${String(ws)}" })`);
+        Hyprland.dispatch(Dispatch.focusWorkspace(ws));
+    }
+
+    function toggleSpecial(name): void {
+        Hyprland.dispatch(Dispatch.toggleSpecial(name));
+    }
+
+    function moveWindowToWorkspace(address, ws, follow): void {
+        Hyprland.dispatch(Dispatch.moveWindowToWorkspace(address, ws, follow === undefined ? true : follow));
+    }
+
+    function toggleWindowFloat(address): void {
+        Hyprland.dispatch(Dispatch.toggleWindowFloat(address));
+    }
+
+    function toggleWindowPin(address): void {
+        Hyprland.dispatch(Dispatch.toggleWindowPin(address));
+    }
+
+    function killWindow(address): void {
+        Hyprland.dispatch(Dispatch.killWindow(address));
     }
 
     function cycleWorkspace(delta: int, count: int, screen): void {
