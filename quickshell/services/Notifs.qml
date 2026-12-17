@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.config
+import "NotifRules.js" as NotifRules
 
 // Desktop notification server + in-memory notification history.
 // Tracked notifications stay in `items` until dismissed/expired by the app or
@@ -19,6 +20,8 @@ Singleton {
     readonly property var tracked: server.trackedNotifications
     readonly property var items: server.trackedNotifications.values
     readonly property int count: items.length
+    readonly property bool fullscreenActive: Hypr.focusedMonitor
+        ? Hypr.hasFullscreenWindow(Hypr.focusedMonitor) : false
 
     NotificationServer {
         id: server
@@ -26,13 +29,27 @@ Singleton {
         bodySupported: true
         actionsSupported: true
         imageSupported: true
-        bodyMarkupSupported: false
-        bodyHyperlinksSupported: false
-        bodyImagesSupported: false
+        bodyMarkupSupported: true
+        bodyHyperlinksSupported: true
+        bodyImagesSupported: true
         inlineReplySupported: false
         keepOnReload: true
 
         onNotification: notification => root.handleNotification(notification)
+    }
+
+    function shouldShowPopup(): bool {
+        return NotifRules.shouldShowPopup(root.doNotDisturb, Config.notifications.fullscreen, root.fullscreenActive);
+    }
+
+    function expireDelayMs(notification): real {
+        return NotifRules.expireDelayMs({
+            appTimeoutMs: notification ? notification.expireTimeout : -1,
+            expire: Config.notifications.expire,
+            fullscreenActive: root.fullscreenActive,
+            timeoutMs: Config.notifications.timeoutMs,
+            fullscreenExpireTimeout: Config.notifications.fullscreenExpireTimeout
+        });
     }
 
     function handleNotification(notification): void {
@@ -40,7 +57,7 @@ Singleton {
         notification.closed.connect(function () {
             root.removeToast(notification);
         });
-        if (!root.doNotDisturb)
+        if (root.shouldShowPopup())
             root.addToast(notification);
     }
 
@@ -74,14 +91,6 @@ Singleton {
 
     function toggleDoNotDisturb(): void {
         Config.notifications.doNotDisturb = !Config.notifications.doNotDisturb;
-    }
-
-    function timeoutSeconds(notification): real {
-        // The D-Bus Notify expire_timeout is in milliseconds (Quickshell
-        // exposes the raw value).
-        if (notification && notification.expireTimeout > 0)
-            return Math.max(1, notification.expireTimeout / 1000);
-        return Math.max(1, Config.notifications.timeoutMs / 1000);
     }
 
     function urlForPath(path): string {

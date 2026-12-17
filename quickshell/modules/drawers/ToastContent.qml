@@ -6,6 +6,7 @@ import Quickshell.Services.Notifications
 import qs.components
 import qs.config
 import qs.services
+import "../../services/NotifRules.js" as NotifRules
 
 // One notification card in the Caelestia style: compact rounded container,
 // tonal icon/avatar with badge on the left, title + inline age next to it and
@@ -15,7 +16,7 @@ StyledRect {
     id: root
 
     required property var notification
-    property bool expanded: false
+    property bool expanded: Config.notifications.openExpanded
 
     readonly property var actions: root.notification
         ? Array.from(root.notification.actions ?? []).filter(action => action.identifier !== "default")
@@ -54,12 +55,12 @@ StyledRect {
     }
 
     readonly property real collapsedHeight: summaryRow.implicitHeight
-        + (root.hasBody ? bodyPreview.implicitHeight : 0)
+        + (root.hasBody ? bodyItem.implicitHeight : 0)
     readonly property real expandedHeight: appRow.implicitHeight
         + Appearance.spacing.xs
         + summaryRow.implicitHeight
         + root.bodyTopMargin
-        + bodyText.implicitHeight
+        + bodyItem.implicitHeight
         + root.actionsGap
         + root.actionsHeight
 
@@ -91,8 +92,16 @@ StyledRect {
 
     MouseArea {
         anchors.fill: parent
-        acceptedButtons: Qt.MiddleButton
-        onClicked: root.closeRequested(true)
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.MiddleButton) {
+                root.closeRequested(true);
+                return;
+            }
+            const action = NotifRules.actionClickAction(root.actions, Config.notifications.actionOnClick, "left");
+            if (action && typeof action.invoke === "function")
+                action.invoke();
+        }
     }
 
     Item {
@@ -213,48 +222,21 @@ StyledRect {
             }
         }
 
-        // ---- collapsed one-line body preview --------------------------------
-        Text {
-            id: bodyPreview
+        // ---- body preview / expanded body ----------------------------------
+        NotifBody {
+            id: bodyItem
+
             x: root.textX
-            y: summaryRow.y + summaryRow.height
+            y: summaryRow.y + summaryRow.height + (root.expanded ? root.bodyTopMargin : 0)
             width: Math.max(0, inner.textWidth - root.chevronSize - Appearance.spacing.sm)
-            visible: root.hasBody
-            text: root.body
-            color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
-            elide: Text.ElideRight
-            maximumLineCount: 1
-            textFormat: Text.PlainText
-            opacity: root.expanded ? 0 : 1
+            body: root.body
+            expanded: root.expanded
 
-            Behavior on opacity {
-                Anim {
-                    type: Anim.DefaultEffects
-                }
-            }
-        }
-
-        // ---- expanded wrapped body ------------------------------------------
-        Text {
-            id: bodyText
-            x: root.textX
-            y: summaryRow.y + summaryRow.height + root.bodyTopMargin
-            width: Math.max(0, inner.textWidth - root.chevronSize - Appearance.spacing.sm)
-            text: root.body
-            visible: root.hasBody
-            color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
-            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-            textFormat: Text.PlainText
-            opacity: root.expanded ? 1 : 0
-
-            Behavior on opacity {
-                Anim {
-                    type: Anim.DefaultEffects
-                }
+            onLinkActivated: link => {
+                if (!root.expanded)
+                    return;
+                Qt.openUrlExternally(link);
+                root.closeRequested(false);
             }
         }
 
@@ -262,8 +244,8 @@ StyledRect {
         NotifActionRow {
             id: actionsRow
             x: root.textX
-            y: bodyText.y + bodyText.implicitHeight + root.actionsGap
-            width: bodyText.width
+            y: bodyItem.y + bodyItem.implicitHeight + root.actionsGap
+            width: bodyItem.width
             expanded: root.expanded
             actions: root.actions
             body: root.body

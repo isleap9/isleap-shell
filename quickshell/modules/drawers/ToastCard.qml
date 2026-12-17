@@ -4,6 +4,7 @@ import QtQuick
 import qs.components
 import qs.config
 import qs.services
+import "../../services/NotifRules.js" as NotifRules
 
 // One popup delegate inside the Toasts ListView. Handles the slide-in/out
 // motion, horizontal swipe dismissal, and hover-paused auto-expire timer; the
@@ -19,13 +20,15 @@ Item {
     property bool dragging: dragHandler.active
     property real dragStartX: 0
     property int exitSign: 1
-    property real remainingMs: Math.max(1000, Notifs.timeoutSeconds(root.notification) * 1000)
+    property real remainingMs: Notifs.expireDelayMs(root.notification)
 
     implicitWidth: width
     implicitHeight: content.implicitHeight
     height: implicitHeight
 
     readonly property real slideDistance: Math.max(1, root.width + 14)
+    readonly property real clearThreshold: NotifRules.clampClearThreshold(Config.notifications.clearThreshold)
+    readonly property real expandThreshold: NotifRules.clampExpandThreshold(Config.notifications.expandThreshold)
 
     ToastContent {
         id: content
@@ -85,7 +88,7 @@ Item {
             wasDragging = false;
             if (root.removing)
                 return;
-            if (Math.abs(root.x) > root.width * 0.3) {
+            if (Math.abs(root.x) > root.width * root.clearThreshold) {
                 root.requestClose(false);
             } else {
                 snapBackAnim.start();
@@ -96,7 +99,7 @@ Item {
             if (!active || root.removing)
                 return;
             root.x = root.dragStartX + translation.x;
-            if (Math.abs(translation.y) > 20)
+            if (Math.abs(translation.y) > root.expandThreshold)
                 content.expanded = translation.y > 0;
         }
     }
@@ -105,7 +108,7 @@ Item {
         id: timeoutTimer
         interval: 100
         repeat: true
-        running: !root.hovered && !root.dragging && !root.removing
+        running: !root.hovered && !root.dragging && !root.removing && root.remainingMs > 0
         onTriggered: {
             root.remainingMs = Math.max(0, root.remainingMs - interval);
             if (root.remainingMs <= 0) {
@@ -127,7 +130,7 @@ Item {
             return;
         root.removing = true;
         root.pendingDismiss = dismissNotification;
-        if (Math.abs(root.x) > root.width * 0.3)
+        if (Math.abs(root.x) > root.width * root.clearThreshold)
             root.exitSign = root.x >= 0 ? 1 : -1;
         else
             root.exitSign = root.edgeSign;

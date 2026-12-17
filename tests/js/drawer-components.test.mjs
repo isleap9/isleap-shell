@@ -71,3 +71,28 @@ test("stacked OSD, config keys and hover precedence are wired", () => {
     assert.match(sensors, /drawerHoverBlockedByOsdBand/);
     assert.match(sensors, /OsdState\.setHovered/);
 });
+
+test("notifications honor config, fullscreen, rich body and action click", () => {
+    const notifs = read("quickshell/services/Notifs.qml");
+    const card = read("quickshell/modules/drawers/ToastCard.qml");
+    const content = read("quickshell/modules/drawers/ToastContent.qml");
+    const body = read("quickshell/modules/drawers/NotifBody.qml");
+    const row = read("quickshell/modules/drawers/ControlCenterNotification.qml");
+    assert.match(notifs, /bodyMarkupSupported:\s*true/);
+    assert.match(notifs, /bodyHyperlinksSupported:\s*true/);
+    assert.match(notifs, /bodyImagesSupported:\s*true/);
+    assert.match(notifs, /NotifRules\.shouldShowPopup/);
+    assert.match(notifs, /NotifRules\.expireDelayMs/);
+    assert.match(notifs, /hasFullscreenWindow/);
+    assert.match(card, /clampClearThreshold/);
+    assert.match(card, /clampExpandThreshold/);
+    assert.match(card, /Notifs\.expireDelayMs/);
+    assert.match(content, /NotifBody\s*\{/);
+    assert.match(body, /MarkdownText/);
+    assert.match(body, /isMarkdownBody|MarkdownText/);
+    assert.match(content, /onLinkActivated/);
+    assert.match(content, /actionClickAction/);
+    assert.match(content, /openExpanded/);
+    assert.match(row, /MarkdownText/);
+    assert.match(row, /"default"/);
+});

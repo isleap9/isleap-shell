@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../../services/NotifRules.js" as NotifRules
 
 // One notification row inside the control center list.
 StyledRect {
@@ -10,10 +11,13 @@ StyledRect {
 
     property var notification: null
 
-    readonly property var actions: notification ? (notification.actions ?? []) : []
+    readonly property var actions: notification
+        ? Array.from(notification.actions ?? []).filter(action => action && action.identifier !== "default")
+        : []
     readonly property string appName: notification ? (notification.appName || "") : ""
     readonly property string summary: notification ? (notification.summary || "") : ""
     readonly property string body: notification ? (notification.body || "") : ""
+    readonly property int bodyFormat: NotifRules.isMarkdownBody(root.body) ? Text.MarkdownText : Text.PlainText
 
     implicitHeight: contentRow.implicitHeight + 24
     height: implicitHeight
@@ -103,7 +107,7 @@ StyledRect {
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                textFormat: Text.PlainText
+                textFormat: root.bodyFormat
             }
 
             Text {
@@ -116,7 +120,7 @@ StyledRect {
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                textFormat: Text.PlainText
+                textFormat: root.bodyFormat
             }
 
             Row {
