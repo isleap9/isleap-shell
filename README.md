@@ -122,8 +122,8 @@ The shell never edits your main Hyprland config.
 
 ## Features
 
-- **Frame + bar** on any edge, switchable live, with Caelestia-style
-  customization in Settings → Bar. Modules: launcher, workspaces, active
+- **Frame + bar** on any edge, switchable live, with deep customization in
+  Settings → Bar. Modules: launcher, workspaces, active
   window, spacer, system tray, optional resource rings, status capsule, clock
   and power, reorderable and toggleable. Behaviour: persistent or auto-hide
   (reveal on hover or drag past a configurable threshold). Workspaces: pills,
@@ -144,9 +144,9 @@ The shell never edits your main Hyprland config.
   Enter to apply, Random card and a cached 4-color Matugen preview strip.
 - **Dashboard** (top edge; click the bar clock, hover the top frame edge when
   the bar is not on top, or run `qs ipc call drawers toggle dashboard`):
-  a swipeable, four-tab drawer visually matched to Caelestia 2.6's dashboard
-  (fresh QML and shared components, no code copied; Material 3 shape outlines
-  derived from the Apache-2.0 qt6-m3shapes geometry). The drawer width and
+  a swipeable, four-tab Material 3 dashboard drawer (fresh QML and shared
+  components; shape outlines derived from the Apache-2.0 qt6-m3shapes
+  geometry). The drawer width and
   height follow the active tab and animate when switching:
   - **Dashboard** — Gem OS logo card with pill avatar, thought-bubble
     `Hyprland...` chip and ClamShell uptime badge; 275px weather card; 110px
@@ -178,12 +178,12 @@ The shell never edits your main Hyprland config.
   tabs with `qs ipc call dashboard tab <dashboard|media|performance|weather>`
   or `qs ipc call dashboard current`. Resource, storage, network and uptime
   polling only runs while the dashboard is open (or the compact bar module is
-  enabled for CPU/RAM). Caelestia's bundled bongocat GIF asset is not copied
-  (GPL asset); the media mini card leaves that area empty.
+  enabled for CPU/RAM). No bundled bongocat GIF asset ships with the shell;
+  the media mini card leaves that area empty.
 - **Native file picker** (`components/FilePicker.qml` + `components/filepicker/`):
   click the avatar on the dashboard user card (or in the control center, or
-  Settings → Appearance → Choose icon) to open a Caelestia-style in-shell
-  Quickshell overlay — 230px places sidebar, breadcrumb header, thumbnail grid
+  Settings → Appearance → Choose icon) to open an in-shell Quickshell
+  overlay — 230px places sidebar, breadcrumb header, thumbnail grid
   with keyboard/double-click navigation, filter/Select/Cancel footer and a
   selected-file pill. It is a layer-shell `PanelWindow` (no external dialog
   window or `QtQuick.Dialogs`), so no Hyprland window rule is needed. The same
@@ -224,7 +224,9 @@ Theme and wallpaper changes are written atomically to
 re-applies awww/Matugen live. If the shell is stopped, `wallpaper` and `theme`
 regenerate the palette directly with `matugen-run.sh` and `awww`. IPC commands
 report a clear error when no shell instance is running. Run `isleap --help`
-for the full list; the same actions can still be called over raw IPC:
+for the full list; fish tab completion is installed by `install.sh` into
+`~/.config/fish/completions/isleap.fish`. The same actions can still be called
+over raw IPC:
 
 ```bash
 qs ipc call drawers list
