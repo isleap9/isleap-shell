@@ -74,6 +74,16 @@ Item {
                     Layout.preferredWidth: 1
                     implicitHeight: content.implicitHeight
 
+                    DashState {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: content.implicitHeight + 10
+                        radius: 12
+                        color: tabColumn.current ? Colors.primary : Colors.on_surface
+                        onClicked: root.selected(tabColumn.index)
+                    }
+
                     Item {
                         id: content
 
@@ -115,15 +125,6 @@ Item {
                             Behavior on color {
                                 CAnim {}
                             }
-                        }
-
-                        DashState {
-                            anchors.fill: parent
-                            anchors.topMargin: -5
-                            anchors.bottomMargin: -5
-                            radius: 12
-                            color: tabColumn.current ? Colors.primary : Colors.on_surface
-                            onClicked: root.selected(tabColumn.index)
                         }
                     }
                 }
