@@ -105,3 +105,18 @@ test("settings and file manager render with window-screen tokens", () => {
     assertNoDirectTokens("quickshell/modules/settings");
     assertNoDirectTokens("quickshell/modules/filemanager");
 });
+
+test("all shell QML uses screen-scoped config and per-monitor tokens", () => {
+    for (const dir of ["quickshell/modules/frame", "quickshell/modules/drawers",
+        "quickshell/modules/popouts", "quickshell/modules/background"]) {
+        if (!fs.existsSync(path.join(root, dir))) continue;
+        assertNoDirectConfig(dir);
+        assertNoDirectTokens(dir);
+    }
+    for (const dir of ["quickshell/modules/settings", "quickshell/modules/filemanager"])
+        assertNoDirectTokens(dir);
+    for (const file of walk("quickshell")) {
+        if (file === "quickshell/config/Appearance.qml") continue;
+        assert.doesNotMatch(codeOnly(read(file)), /Appearance\.(?:fonts|radii|spacing)\./, file);
+    }
+});
