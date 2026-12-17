@@ -47,6 +47,8 @@ Item {
         switch (root.displayedName) {
         case "lockstatus":
             return lockstatusComp;
+        case "audio":
+            return audioComp;
         default:
             return null;
         }
@@ -201,5 +203,10 @@ Item {
     Component {
         id: lockstatusComp
         LockStatusPopout {}
+    }
+
+    Component {
+        id: audioComp
+        AudioPopout {}
     }
 }
