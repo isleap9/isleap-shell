@@ -2,6 +2,7 @@ import QtQuick
 import qs.components
 import qs.config
 import qs.services
+import "windowinfo"
 import "../../services/PopoutGeometry.js" as Geometry
 
 // Per-screen floating popout layer: one surface-container card anchored next
@@ -24,6 +25,14 @@ Item {
     readonly property real contentHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
     readonly property real cardW: root.contentWidth > 0 ? root.contentWidth + 32 : 0
     readonly property real cardH: root.contentHeight > 0 ? root.contentHeight + 32 : 0
+    readonly property real winfoWidth: winfoLoader.item ? winfoLoader.item.implicitWidth : 0
+    readonly property real winfoHeight: winfoLoader.item ? winfoLoader.item.implicitHeight : 0
+    readonly property var winfoRect: Geometry.centered({
+        width: root.width,
+        height: root.height,
+        itemWidth: root.winfoWidth,
+        itemHeight: root.winfoHeight
+    })
     readonly property var placed: Geometry.place({
         width: root.width,
         height: root.height,
@@ -38,10 +47,14 @@ Item {
     })
     readonly property real slideOffset: (1 - root.presence) * 12
 
-    readonly property real maskX: root.activeHere && !root.detached && root.cardW > 0 ? root.placed.x : 0
-    readonly property real maskY: root.activeHere && !root.detached && root.cardW > 0 ? root.placed.y : 0
-    readonly property real maskWidth: root.activeHere && !root.detached && root.cardW > 0 ? root.placed.width : 0
-    readonly property real maskHeight: root.activeHere && !root.detached && root.cardW > 0 ? root.placed.height : 0
+    readonly property real maskX: root.activeHere
+        ? (root.detached ? root.winfoRect.x : (root.cardW > 0 ? root.placed.x : 0)) : 0
+    readonly property real maskY: root.activeHere
+        ? (root.detached ? root.winfoRect.y : (root.cardW > 0 ? root.placed.y : 0)) : 0
+    readonly property real maskWidth: root.activeHere
+        ? (root.detached ? root.winfoRect.width : (root.cardW > 0 ? root.placed.width : 0)) : 0
+    readonly property real maskHeight: root.activeHere
+        ? (root.detached ? root.winfoRect.height : (root.cardW > 0 ? root.placed.height : 0)) : 0
 
     readonly property var currentComp: {
         switch (root.displayedName) {
@@ -49,6 +62,8 @@ Item {
             return lockstatusComp;
         case "audio":
             return audioComp;
+        case "activewindow":
+            return activewindowComp;
         default:
             return null;
         }
@@ -119,7 +134,7 @@ Item {
     Item {
         id: card
 
-        visible: root.displayedName !== "" && !root.detached && root.cardW > 0 && root.cardH > 0
+        visible: root.activeHere && root.displayedName !== "" && Popouts.detachedMode !== "winfo" && root.cardW > 0 && root.cardH > 0
 
         x: root.placed.x + (Config.bar.edge === "left" ? root.slideOffset
             : Config.bar.edge === "right" ? -root.slideOffset : 0)
@@ -177,8 +192,33 @@ Item {
         id: detachedScrim
 
         anchors.fill: parent
-        visible: root.detached
         color: Qt.alpha(Colors.scrim, 0.5)
+        opacity: root.detached ? 1 : 0
+        visible: opacity > 0.001
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+    }
+
+    Loader {
+        id: winfoLoader
+
+        active: Popouts.detachedMode === "winfo"
+        sourceComponent: winfoComp
+        x: root.winfoRect.x
+        y: root.winfoRect.y
+        width: root.winfoRect.width
+        height: root.winfoRect.height
+        opacity: root.detached ? 1 : 0
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
     }
 
     FocusScope {
@@ -208,5 +248,20 @@ Item {
     Component {
         id: audioComp
         AudioPopout {}
+    }
+
+    Component {
+        id: activewindowComp
+        ActiveWindowPopout {}
+    }
+
+    Component {
+        id: winfoComp
+        WindowInfo {
+            client: Hypr.activeToplevel
+            availableHeight: root.height
+            screenWidth: root.width
+            screenHeight: root.height
+        }
     }
 }

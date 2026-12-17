@@ -286,6 +286,10 @@ Singleton {
             root.close();
         }
 
+        function detach(mode: string): void {
+            root.detach(mode);
+        }
+
         function current(): string {
             return root.detachedMode === "winfo" ? "winfo" : root.currentName;
         }
