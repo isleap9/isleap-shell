@@ -50,3 +50,24 @@ test("media visuals, beat tracker, gif and position tick are wired", () => {
     assert.match(details, /Player\.refreshPosition/);
     assert.match(player, /function refreshPosition/);
 });
+
+test("stacked OSD, config keys and hover precedence are wired", () => {
+    const state = read("quickshell/services/OsdState.qml");
+    const osd = read("quickshell/modules/drawers/Osd.qml");
+    const panel = read("quickshell/modules/drawers/OsdPanel.qml");
+    const sensors = read("quickshell/modules/drawers/DrawerEdgeSensors.qml");
+    assert.match(state, /Config\.osd\.enabled/);
+    assert.match(state, /hideDelay/);
+    assert.match(state, /enableMicrophone|showSource/);
+    assert.match(state, /enableBrightness|showBrightness/);
+    assert.match(state, /showOnHover|setHovered/);
+    assert.match(state, /Drawers\.current/);
+    assert.match(panel, /M3Slider/);
+    assert.match(panel, /setSourceVolume/);
+    assert.match(panel, /setPercent|setBrightness/);
+    assert.match(osd, /OsdPanel\s*\{/);
+    assert.match(osd, /fullHeight/);
+    assert.match(sensors, /osdEdgeSensor/);
+    assert.match(sensors, /drawerHoverBlockedByOsdBand/);
+    assert.match(sensors, /OsdState\.setHovered/);
+});

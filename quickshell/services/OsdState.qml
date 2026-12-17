@@ -4,42 +4,38 @@ import QtQuick
 import Quickshell
 import qs.config
 
-// Shared state for the on-screen display. Volume (PipeWire) and brightness
-// (brightnessctl poll) changes show the OSD for a short time.
+// Shared state for the on-screen display: live volume, microphone and
+// brightness values plus show/hide/hover timing. Suppressed whenever any
+// drawer is open so the small edge OSD never overlaps drawer content.
 Singleton {
     id: root
 
-    property string kind: "volume"
-    property real value: 0
-    property bool muted: false
     property bool active: false
+    property bool hovered: false
+
+    property real volume: 0
+    property bool muted: false
+    property real sourceVolume: 0
+    property bool sourceMuted: false
+    property real brightness: 0
+
+    readonly property bool showVolume: true
+    readonly property bool showSource: !!Config.osd.enableMicrophone && !!Audio.sourceAvailable
+    readonly property bool showBrightness: !!Config.osd.enableBrightness && !!Brightness.available
+    readonly property int visibleRowCount: (root.showVolume ? 1 : 0)
+        + (root.showSource ? 1 : 0)
+        + (root.showBrightness ? 1 : 0)
 
     property real progress: active ? 1 : 0
+
+    readonly property bool blockedByDrawer: Drawers.current !== ""
 
     property bool armed: false
     property real lastVolume: -1
     property bool lastMuted: false
+    property real lastSourceVolume: -1
+    property bool lastSourceMuted: false
     property int lastBrightness: -1
-
-    // The control center and audio popup already show the volume slider, so an
-    // OSD on top would duplicate feedback / cut through the drawer. Suppress
-    // it while those drawers are open.
-    readonly property bool blockedByDrawer: Drawers.current === "controlcenter" || Drawers.current === "audio"
-
-    readonly property int percent: Math.round(Math.max(0, Math.min(1, value)) * 100)
-    readonly property string label: {
-
-        if (kind === "brightness")
-            return "Brightness";
-        return muted ? "Muted" : "Volume";
-    }
-    readonly property string icon: {
-        if (kind === "brightness")
-            return percent < 34 ? "brightness_low" : percent < 67 ? "brightness_medium" : "brightness_high";
-        if (muted || percent === 0)
-            return "volume_off";
-        return percent < 50 ? "volume_down" : "volume_up";
-    }
 
     Behavior on progress {
         NumberAnimation {
@@ -49,63 +45,51 @@ Singleton {
         }
     }
 
-    Timer {
-        id: armTimer
-        interval: 1500
-        running: true
-        onTriggered: {
-            root.lastVolume = Audio.available ? Audio.volume : -1;
-            root.lastMuted = Audio.muted;
-            root.lastBrightness = Brightness.percent;
-            root.armed = true;
-        }
+    function snapshot(): void {
+        root.volume = Audio.volume;
+        root.muted = Audio.muted;
+        root.sourceVolume = Audio.sourceVolume;
+        root.sourceMuted = Audio.sourceMuted;
+        root.brightness = Brightness.percent / 100;
     }
 
-    Timer {
-        id: hideTimer
-        interval: 1600
-        onTriggered: root.active = false
+    function seed(): void {
+        root.lastVolume = Audio.available ? Audio.volume : -1;
+        root.lastMuted = Audio.muted;
+        root.lastSourceVolume = Audio.sourceAvailable ? Audio.sourceVolume : -1;
+        root.lastSourceMuted = Audio.sourceMuted;
+        root.lastBrightness = Brightness.available ? Brightness.percent : -1;
     }
 
-    Connections {
-        target: Drawers
-        function onCurrentChanged() {
-            if (root.blockedByDrawer)
-                root.dismiss();
-        }
+    function show(): void {
+        if (!Config.osd.enabled || root.blockedByDrawer)
+            return;
+        root.snapshot();
+        root.active = true;
+        if (!root.hovered)
+            hideTimer.restart();
     }
 
-    Connections {
-        target: Audio
-        function onAvailableChanged() {
-            if (Audio.available) {
-                root.lastVolume = Audio.volume;
-                root.lastMuted = Audio.muted;
-            } else {
-                root.lastVolume = -1;
-            }
-        }
-        function onVolumeChanged() {
-            root.maybeShowVolume();
-        }
-        function onMutedChanged() {
-            root.maybeShowVolume();
-        }
+    function dismiss(): void {
+        root.active = false;
+        root.hovered = false;
+        hideTimer.stop();
     }
 
-    Connections {
-        target: Brightness
-        function onPercentChanged() {
-            if (!root.armed || !Brightness.available)
-                return;
-            if (root.lastBrightness < 0) {
-                root.lastBrightness = Brightness.percent;
-                return;
-            }
-            if (root.lastBrightness === Brightness.percent)
-                return;
-            root.lastBrightness = Brightness.percent;
-            root.showBrightness();
+    function setHovered(value: bool): void {
+        const next = !!value;
+        if (root.hovered === next)
+            return;
+        if (next && (!Config.osd.enabled || root.blockedByDrawer))
+            return;
+        root.hovered = next;
+        if (next) {
+            if (!root.active)
+                root.snapshot();
+            root.active = true;
+            hideTimer.stop();
+        } else if (root.active) {
+            hideTimer.restart();
         }
     }
 
@@ -121,31 +105,104 @@ Singleton {
             return;
         root.lastVolume = Audio.volume;
         root.lastMuted = Audio.muted;
-        root.showVolume();
+        root.show();
     }
 
-    function showVolume(): void {
-        if (root.blockedByDrawer)
+    function maybeShowSource(): void {
+        if (!root.armed || !Config.osd.enableMicrophone || !Audio.sourceAvailable)
             return;
-        kind = "volume";
-        value = Audio.volume;
-        muted = Audio.muted;
-        active = true;
-        hideTimer.restart();
-    }
-
-    function showBrightness(): void {
-        if (root.blockedByDrawer)
+        if (root.lastSourceVolume < 0) {
+            root.lastSourceVolume = Audio.sourceVolume;
+            root.lastSourceMuted = Audio.sourceMuted;
             return;
-        kind = "brightness";
-        value = Brightness.percent / 100;
-        muted = false;
-        active = true;
-        hideTimer.restart();
+        }
+        if (Math.abs(Audio.sourceVolume - root.lastSourceVolume) < 0.0005 && Audio.sourceMuted === root.lastSourceMuted)
+            return;
+        root.lastSourceVolume = Audio.sourceVolume;
+        root.lastSourceMuted = Audio.sourceMuted;
+        root.show();
     }
 
-    function dismiss(): void {
-        active = false;
-        hideTimer.stop();
+    Connections {
+        target: Config.osd
+        function onEnabledChanged(): void {
+            if (!Config.osd.enabled)
+                root.dismiss();
+        }
+    }
+
+    Connections {
+        target: Drawers
+        function onCurrentChanged(): void {
+            if (root.blockedByDrawer)
+                root.dismiss();
+        }
+    }
+
+    Connections {
+        target: Audio
+        function onAvailableChanged(): void {
+            if (Audio.available) {
+                root.lastVolume = Audio.volume;
+                root.lastMuted = Audio.muted;
+            } else {
+                root.lastVolume = -1;
+            }
+        }
+        function onVolumeChanged(): void { root.maybeShowVolume(); }
+        function onMutedChanged(): void { root.maybeShowVolume(); }
+        function onSourceAvailableChanged(): void {
+            if (Audio.sourceAvailable) {
+                root.lastSourceVolume = Audio.sourceVolume;
+                root.lastSourceMuted = Audio.sourceMuted;
+            } else {
+                root.lastSourceVolume = -1;
+            }
+        }
+        function onSourceVolumeChanged(): void { root.maybeShowSource(); }
+        function onSourceMutedChanged(): void { root.maybeShowSource(); }
+    }
+
+    Connections {
+        target: Brightness
+        function onAvailableChanged(): void {
+            if (Brightness.available) {
+                root.lastBrightness = Brightness.percent;
+            } else {
+                root.lastBrightness = -1;
+            }
+        }
+        function onPercentChanged(): void {
+            if (!root.armed || !Brightness.available || !Config.osd.enableBrightness)
+                return;
+            if (root.lastBrightness < 0) {
+                root.lastBrightness = Brightness.percent;
+                return;
+            }
+            if (root.lastBrightness === Brightness.percent)
+                return;
+            root.lastBrightness = Brightness.percent;
+            root.show();
+        }
+    }
+
+    Timer {
+        id: armTimer
+        interval: 1500
+        running: true
+        onTriggered: {
+            root.seed();
+            root.armed = true;
+        }
+    }
+
+    Timer {
+        id: hideTimer
+        interval: Math.max(100, Config.osd.hideDelay || 2000)
+        repeat: false
+        onTriggered: {
+            if (!root.hovered)
+                root.active = false;
+        }
     }
 }

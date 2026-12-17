@@ -34,6 +34,18 @@ Item {
     ) && Config.bar.edge !== "top"
     readonly property real cutoutWidth: Math.max(0, root.cutoutRight - root.cutoutX)
     readonly property real cutoutHeight: Math.max(0, root.cutoutBottom - root.cutoutY)
+    readonly property bool osdSensorEnabled: Config.osd.enabled && Config.osd.showOnHover
+        && Drawers.current === "" && root.osdBandSize > 0
+    readonly property bool osdVertical: root.osdEdge === "left" || root.osdEdge === "right"
+    readonly property real osdBandThickness: {
+        switch (root.osdEdge) {
+        case "top": return root.edgeTop;
+        case "bottom": return root.edgeBottom;
+        case "left": return root.edgeLeft;
+        case "right": return root.edgeRight;
+        default: return 0;
+        }
+    }
 
     function hoverBlockedByOsd(edge: string, localX: real): bool {
         return DrawerRules.drawerHoverBlockedByOsdBand(
@@ -76,8 +88,26 @@ Item {
 
     Connections {
         target: Drawers
-        function onCurrentChanged(): void { root.updateDashboardLeave(); }
+        function onCurrentChanged(): void {
+            root.updateDashboardHover();
+            root.updateLauncherHover();
+            if (Drawers.current !== "")
+                OsdState.setHovered(false);
+            root.updateDashboardLeave();
+        }
         function onDashboardHoverActiveChanged(): void { root.updateDashboardLeave(); }
+    }
+
+    Connections {
+        target: Config.osd
+        function onEnabledChanged(): void {
+            root.updateDashboardHover();
+            root.updateLauncherHover();
+        }
+        function onShowOnHoverChanged(): void {
+            root.updateDashboardHover();
+            root.updateLauncherHover();
+        }
     }
 
     // ---- Dashboard: top edge hover + drag + pointer-leave auto-close ------
@@ -227,6 +257,27 @@ Item {
             if (launcherHoverSensor.enabled && Config.launcher.enabled && Config.launcher.showOnHover
                 && Config.bar.edge !== "bottom" && Drawers.current === "")
                 Drawers.openOn("launcher", root.screenName);
+        }
+    }
+
+    // ---- OSD: centered hover band along the edge opposite the bar ---------
+    Item {
+        id: osdEdgeSensor
+
+        visible: enabled
+        enabled: root.osdSensorEnabled
+        x: root.osdVertical
+            ? (root.osdEdge === "left" ? 0 : root.cutoutRight)
+            : root.cutoutX + Math.max(0, (root.cutoutWidth - root.osdBandSize) / 2)
+        y: root.osdVertical
+            ? root.cutoutY + Math.max(0, (root.cutoutHeight - root.osdBandSize) / 2)
+            : (root.osdEdge === "top" ? 0 : root.cutoutBottom)
+        width: root.osdVertical ? Math.max(1, root.osdBandThickness) : Math.max(1, root.osdBandSize)
+        height: root.osdVertical ? Math.max(1, root.osdBandSize) : Math.max(1, root.osdBandThickness)
+
+        HoverHandler {
+            id: osdEdgeHover
+            onHoveredChanged: OsdState.setHovered(hovered)
         }
     }
 }

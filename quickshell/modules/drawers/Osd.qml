@@ -6,7 +6,9 @@ import qs.components
 import qs.config
 import qs.services
 
-// Small OSD drawer attached to the edge opposite the bar (volume/brightness).
+// Small OSD drawer attached to the edge opposite the bar (volume, optional
+// microphone and brightness sliders). Keeps the frame-attached surface and
+// flares; the panel content lives in OsdPanel.qml.
 Item {
     id: root
 
@@ -31,10 +33,10 @@ Item {
         }
     }
     readonly property real progress: OsdState.progress
-    readonly property bool shown: screenFocused && progress > 0.0001
+    readonly property bool shown: screenFocused && Config.osd.enabled && progress > 0.0001
     readonly property real fullWidth: 300
-    readonly property real fullHeight: 88
-    readonly property real flareSize: Appearance.radii.flare
+    readonly property int rowCount: Math.max(1, OsdState.visibleRowCount)
+    readonly property real fullHeight: 24 + rowCount * 52 + Math.max(0, rowCount - 1) * 10
 
     readonly property real fullX: edge === "right"
         ? cutoutRight - fullWidth
@@ -56,8 +58,6 @@ Item {
     readonly property real maskY: shown ? areaY : 0
     readonly property real maskWidth: shown ? areaWidth : 0
     readonly property real maskHeight: shown ? areaHeight : 0
-
-    readonly property real fillFraction: OsdState.muted ? 0 : Math.max(0, Math.min(1, OsdState.value))
 
     readonly property string backgroundPath: {
         const x = areaX;
@@ -195,96 +195,18 @@ Item {
 
             width: root.fullWidth - 24
             height: root.fullHeight - 24
-            x: root.edge === "right"
-                ? parent.width - width - 12
-                : root.edge === "left"
-                    ? 12
-                    : 12
-            y: root.edge === "bottom"
-                ? parent.height - height - 12
-                : 12
-            radius: Appearance.radii.card
+            x: root.edge === "left" ? 12 : root.edge === "right" ? parent.width - width - 12 : 12
+            y: root.edge === "bottom" ? parent.height - height - 12 : 12
+            radius: 24
             color: Colors.surface_container
 
-            Item {
-                id: iconCircle
-
-                x: 10
-                anchors.verticalCenter: parent.verticalCenter
-                width: 40
-                height: 40
-
-                StyledRect {
-                    anchors.fill: parent
-                    radius: 20
-                    color: Colors.surface_container_highest
-                }
-
-                MaterialIcon {
-                    anchors.centerIn: parent
-                    icon: OsdState.icon
-                    size: 24
-                    color: Colors.on_surface
-
-                    Behavior on color {
-                        CAnim {}
-                    }
-                }
+            HoverHandler {
+                enabled: root.shown
+                onHoveredChanged: OsdState.setHovered(hovered)
             }
 
-            Item {
-                x: 62
-                anchors.verticalCenter: parent.verticalCenter
-                width: card.width - 62 - 12
-                height: labelText.implicitHeight + valueText.implicitHeight + bar.height + 8
-
-                Text {
-                    id: labelText
-                    width: parent.width
-                    text: OsdState.label
-                    color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 12
-                }
-
-                Text {
-                    id: valueText
-                    y: labelText.implicitHeight + 1
-                    width: parent.width
-                    text: OsdState.kind === "brightness"
-                        ? OsdState.percent + "%"
-                        : (OsdState.muted ? "Muted" : OsdState.percent + "%")
-                    color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 17
-                    font.weight: Font.Medium
-                }
-
-                Item {
-                    id: bar
-                    y: labelText.implicitHeight + valueText.implicitHeight + 6
-                    width: parent.width
-                    height: 4
-
-                    StyledRect {
-                        anchors.fill: parent
-                        radius: 2
-                        color: Colors.surface_container_highest
-                    }
-
-                    StyledRect {
-                        width: parent.width * root.fillFraction
-                        height: parent.height
-                        radius: 2
-                        color: Colors.primary
-
-                        Behavior on width {
-                            Anim {
-                                type: Anim.DefaultSpatial
-                            }
-                        }
-                    }
-                }
+            OsdPanel {
+                anchors.fill: parent
             }
         }
     }

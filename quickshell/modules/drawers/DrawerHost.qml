@@ -37,6 +37,16 @@ Item {
     readonly property int edgeRight: barEdge === "right" ? barEdgeThickness : frameThickness
     readonly property int edgeTop: barEdge === "top" ? barEdgeThickness : frameThickness
     readonly property int edgeBottom: barEdge === "bottom" ? barEdgeThickness : frameThickness
+    readonly property string osdEdge: {
+        switch (barEdge) {
+        case "left": return "right";
+        case "right": return "left";
+        case "top": return "bottom";
+        default: return "top";
+        }
+    }
+    readonly property real osdBandSize: (root.osdEdge === "top" || root.osdEdge === "bottom")
+        ? osd.fullWidth : osd.fullHeight
 
     readonly property real controlCenterWidth: Config.drawers.controlCenterWidth
     readonly property real controlCenterProgress: root.isTarget ? Drawers.controlCenterProgress : 0
@@ -274,6 +284,8 @@ Item {
         dashboardTop: root.dashboardTop
         dashboardWidth: root.dashboardWidth
         dashboardHeight: root.dashboardAreaHeight
+        osdEdge: root.osdEdge
+        osdBandSize: root.osdBandSize
     }
 
     // Control center content: a fixed-size card anchored to the right side,
