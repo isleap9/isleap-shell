@@ -26,6 +26,12 @@ Item {
     implicitHeight: root.separator ? 9 : 40
     opacity: root.enabled ? 1 : 0.38
 
+    Behavior on opacity {
+        Anim {
+            type: Anim.DefaultEffects
+        }
+    }
+
     Rectangle {
         visible: root.separator
         anchors.verticalCenter: parent.verticalCenter
@@ -33,19 +39,6 @@ Item {
         width: parent.width - 24
         height: 1
         color: Colors.outline_variant
-    }
-
-    Rectangle {
-        id: highlight
-        visible: !root.separator
-        anchors.fill: parent
-        radius: 10
-        antialiasing: true
-        color: mouse.containsMouse && root.enabled ? Colors.surface_container_highest : "transparent"
-
-        Behavior on color {
-            CAnim {}
-        }
     }
 
     RowLayout {
@@ -101,6 +94,13 @@ Item {
             size: 18
             color: Colors.on_surface_variant
         }
+    }
+
+    StateLayer {
+        visible: !root.separator
+        radius: 10
+        hovered: root.enabled && mouse.containsMouse
+        pressed: root.enabled && mouse.pressed
     }
 
     MouseArea {

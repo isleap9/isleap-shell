@@ -80,7 +80,10 @@ StyledRect {
         if (!item || !item.hasMenu)
             return;
         if (root.menuItem === item) {
-            root.closeMenu();
+            if (menuLoader.item && typeof menuLoader.item.close === "function")
+                menuLoader.item.close();
+            else
+                root.closeMenu();
             return;
         }
         const origin = cell.mapToItem(null, 0, 0);

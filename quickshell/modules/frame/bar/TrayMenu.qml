@@ -22,8 +22,11 @@ PanelWindow {
     property rect anchorRect: Qt.rect(0, 0, 0, 0)
     property var stack: []
     property bool done: false
+    property bool closing: false
     property bool grabArmed: false
+    property bool switchRunning: false
     property real progress: 0
+    property var pendingStack: null
 
     signal dismissed
 
@@ -43,7 +46,13 @@ PanelWindow {
 
     readonly property int menuMargin: 12
     readonly property int menuWidth: 268
-    readonly property real menuCardHeight: Math.min(rows.implicitHeight + 16, Math.max(100, root.screenHeight - 180))
+    property real menuCardHeight: Math.min(rows.implicitHeight + 16, Math.max(100, root.screenHeight - 180))
+
+    Behavior on menuCardHeight {
+        Anim {
+            type: Anim.DefaultSpatial
+        }
+    }
     readonly property real fullWidth: root.menuWidth + root.menuMargin * 2
     readonly property real fullHeight: root.menuCardHeight + root.menuMargin * 2
     readonly property real anchorCenterX: root.anchorRect.x + root.anchorRect.width / 2
@@ -110,11 +119,34 @@ PanelWindow {
         height: Math.round(root.areaHeight)
     }
 
+    function switchMenu(newStack): void {
+        if (root.closing)
+            return;
+        if (root.switchRunning) {
+            root.pendingStack = newStack;
+            return;
+        }
+        root.pendingStack = newStack;
+        root.switchRunning = true;
+        menuSwitchAnim.restart();
+    }
+
     function close(): void {
+        if (root.closing || root.done)
+            return;
+        root.closing = true;
+        root.grabArmed = false;
+        openAnim.stop();
+        menuSwitchAnim.stop();
+        root.switchRunning = false;
+        closeAnim.from = root.progress;
+        closeAnim.restart();
+    }
+
+    function finishClose(): void {
         if (root.done)
             return;
         root.done = true;
-        root.grabArmed = false;
         root.dismissed();
     }
 
@@ -174,10 +206,76 @@ PanelWindow {
         type: Anim.DefaultSpatial
     }
 
+    Anim {
+        id: closeAnim
+        target: root
+        property: "progress"
+        to: 0
+        type: Anim.DefaultSpatial
+        onFinished: root.finishClose()
+    }
+
+    SequentialAnimation {
+        id: menuSwitchAnim
+        running: false
+
+        ParallelAnimation {
+            Anim {
+                target: rows
+                property: "opacity"
+                to: 0
+                type: Anim.FastEffects
+            }
+            Anim {
+                target: rows
+                property: "scale"
+                to: 0.9
+                type: Anim.FastEffects
+            }
+        }
+        ScriptAction {
+            script: {
+                if (root.pendingStack !== null) {
+                    root.stack = root.pendingStack;
+                    root.pendingStack = null;
+                }
+                rows.opacity = 0;
+                rows.scale = 0.92;
+            }
+        }
+        ParallelAnimation {
+            Anim {
+                target: rows
+                property: "opacity"
+                to: 1
+                type: Anim.DefaultEffects
+            }
+            Anim {
+                target: rows
+                property: "scale"
+                to: 1
+                type: Anim.DefaultSpatial
+            }
+        }
+        ScriptAction {
+            script: {
+                root.switchRunning = false;
+                if (root.pendingStack !== null) {
+                    const next = root.pendingStack;
+                    root.pendingStack = null;
+                    root.switchMenu(next);
+                }
+            }
+        }
+    }
+
     Timer {
         interval: 40
         running: true
-        onTriggered: root.grabArmed = true
+        onTriggered: {
+            if (!root.closing && !root.done)
+                root.grabArmed = true;
+        }
     }
 
     Component.onCompleted: openAnim.start()
@@ -188,10 +286,10 @@ PanelWindow {
     }
 
     HyprlandFocusGrab {
-        active: root.grabArmed
+        active: root.grabArmed && !root.closing
         windows: [root]
         onCleared: {
-            if (root.grabArmed)
+            if (root.grabArmed && !root.closing)
                 root.close();
         }
     }
@@ -200,6 +298,7 @@ PanelWindow {
         id: keyFocus
         anchors.fill: parent
         focus: true
+        enabled: !root.closing && !root.done
         Component.onCompleted: keyFocus.forceActiveFocus()
         Keys.onEscapePressed: event => {
             root.close();
@@ -262,6 +361,8 @@ PanelWindow {
     Item {
         id: contentClip
         visible: root.areaWidth > 0.01 && root.areaHeight > 0.01
+        enabled: !root.closing && !root.done
+        opacity: Math.min(1, Math.max(0, root.progress))
         x: root.areaX
         y: root.areaY
         width: root.areaWidth
@@ -293,13 +394,16 @@ PanelWindow {
                     id: rows
                     width: flick.width
                     spacing: 2
+                    transformOrigin: Item.Center
+                    opacity: 1
+                    scale: 1
 
                     TrayMenuRow {
                         visible: root.stack.length > 0
                         width: rows.width
                         label: "Back"
                         iconText: "arrow_back"
-                        onActivated: root.stack = root.stack.slice(0, -1)
+                        onActivated: root.switchMenu(root.stack.slice(0, -1))
                     }
 
                     Repeater {
@@ -333,7 +437,7 @@ PanelWindow {
                                 if (!entry || entry.isSeparator || !entry.enabled)
                                     return;
                                 if (entry.hasChildren) {
-                                    root.stack = root.stack.concat([entry]);
+                                    root.switchMenu(root.stack.concat([entry]));
                                 } else {
                                     entry.triggered();
                                     root.close();
