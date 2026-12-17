@@ -81,6 +81,8 @@ Singleton {
     function toggle(name: string): void {
         if (!isValid(name))
             return;
+        if (name === "launcher" && !Config.launcher.enabled)
+            return;
         if (root.current === name)
             root.close();
         else
@@ -93,6 +95,8 @@ Singleton {
 
     function openOn(name: string, screenName: string): void {
         if (!isValid(name))
+            return;
+        if (name === "launcher" && !Config.launcher.enabled)
             return;
         root.targetScreen = (screenName && screenName.length > 0)
             ? screenName
@@ -112,6 +116,14 @@ Singleton {
         if (root.dashboardTabs.indexOf(id) === -1)
             return;
         root.dashboardTab = id;
+    }
+
+    Connections {
+        target: Config.launcher
+        function onEnabledChanged(): void {
+            if (!Config.launcher.enabled && root.current === "launcher")
+                root.close();
+        }
     }
 
     IpcHandler {

@@ -16,7 +16,11 @@ Item {
     property real rowHeight: 64
     property bool active: false
     property bool wallpaperMode: false
-    property string emptyText: "No results"
+    property string emptyIcon: "manage_search"
+    property string emptyTitle: "No results"
+    property string emptySubtitle: "Try searching for something else"
+    property string modeKey: ""
+    property real _contentOpacity: 1
 
     signal indexHovered(int index)
     signal activated(int index)
@@ -26,10 +30,47 @@ Item {
     readonly property bool overflow: results.length > maxVisibleRows
 
     visible: opacity > 0.001
+    transformOrigin: Item.Center
 
     Behavior on opacity {
         Anim {
             type: Anim.DefaultEffects
+        }
+    }
+
+    onModeKeyChanged: {
+        if (modeKey !== "" && visible)
+            modeAnimation.restart();
+    }
+
+    SequentialAnimation {
+        id: modeAnimation
+        NumberAnimation {
+            target: root
+            property: "_contentOpacity"
+            to: 0
+            duration: Appearance.anim.fastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "_contentOpacity"
+                to: 1
+                duration: Appearance.anim.defaultEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+            }
+            NumberAnimation {
+                target: root
+                property: "scale"
+                from: 0.97
+                to: 1
+                duration: Appearance.anim.defaultEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+            }
         }
     }
 
@@ -57,6 +98,7 @@ Item {
         y: 0
         width: root.width
         height: root.listHeight
+        opacity: root._contentOpacity
         clip: true
         model: root.results
         boundsBehavior: Flickable.StopAtBounds
@@ -165,17 +207,13 @@ Item {
         z: 20
     }
 
-    Text {
+    Item {
+        id: emptyState
+        anchors.fill: parent
         visible: opacity > 0.001
-        opacity: !root.wallpaperMode && root.results.length === 0 ? 1 : 0
-        scale: opacity > 0.5 ? 1 : 0.9
-        x: 68
-        anchors.verticalCenter: parent.top
-        anchors.verticalCenterOffset: root.rowHeight / 2
-        text: root.emptyText
-        color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.body
+        opacity: (!root.wallpaperMode && root.results.length === 0 ? 1 : 0) * root._contentOpacity
+        scale: root._contentOpacity > 0.5 ? 1 : 0.9
+        transformOrigin: Item.Center
 
         Behavior on opacity {
             Anim {
@@ -185,6 +223,51 @@ Item {
         Behavior on scale {
             Anim {
                 type: Anim.DefaultSpatial
+            }
+        }
+
+        StyledRect {
+            x: 10
+            anchors.verticalCenter: parent.verticalCenter
+            width: 44
+            height: 44
+            radius: 22
+            color: Colors.surface_container_high
+
+            MaterialIcon {
+                anchors.centerIn: parent
+                icon: root.emptyIcon
+                size: 24
+                color: Colors.on_surface_variant
+            }
+        }
+
+        Item {
+            x: 68
+            width: root.width - 68 - 20
+            height: emptyTitleText.implicitHeight + emptySubtitleText.implicitHeight + 2
+            anchors.verticalCenter: parent.verticalCenter
+
+            Text {
+                id: emptyTitleText
+                width: parent.width
+                text: root.emptyTitle
+                color: Colors.on_surface
+                font.family: Appearance.fonts.ui
+                font.pixelSize: 16
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+            }
+
+            Text {
+                id: emptySubtitleText
+                y: emptyTitleText.implicitHeight + 2
+                width: parent.width
+                text: root.emptySubtitle
+                color: Colors.on_surface_variant
+                font.family: Appearance.fonts.ui
+                font.pixelSize: 13
+                elide: Text.ElideRight
             }
         }
     }

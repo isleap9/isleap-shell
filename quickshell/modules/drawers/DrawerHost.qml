@@ -295,6 +295,71 @@ Item {
         }
     }
 
+    // Bottom frame edge opens the launcher on hover (when enabled) or via a
+    // drag up/down gesture (when hover is off). Disabled when the bar occupies
+    // the bottom edge, and limited to the frame strip so it never covers the
+    // search field, result rows or bar buttons.
+    Item {
+        id: launcherHoverSensor
+
+        readonly property bool sensorEnabled: Config.launcher.enabled
+            && Config.bar.edge !== "bottom"
+
+        visible: enabled
+        enabled: sensorEnabled
+        x: root.cutoutX
+        y: root.cutoutBottom
+        width: root.cutoutWidth
+        height: Math.max(1, root.edgeBottom)
+
+        HoverHandler {
+            id: launcherEdgeHover
+            enabled: Config.launcher.enabled && Config.launcher.showOnHover
+                && Config.bar.edge !== "bottom"
+            onHoveredChanged: {
+                if (hovered && launcherHoverSensor.enabled && Config.launcher.showOnHover && Drawers.current === "")
+                    launcherEdgeHoverTimer.restart();
+                else if (!hovered)
+                    launcherEdgeHoverTimer.stop();
+            }
+        }
+
+        MouseArea {
+            id: launcherEdgeDrag
+            anchors.fill: parent
+            enabled: Config.launcher.enabled && !Config.launcher.showOnHover
+                && Config.bar.edge !== "bottom"
+            acceptedButtons: Qt.LeftButton
+            preventStealing: true
+            property real pressY: 0
+
+            onPressed: mouse => {
+                pressY = mouse.y;
+            }
+            onPositionChanged: mouse => {
+                if (!pressed)
+                    return;
+                const threshold = Math.max(1, Config.launcher.dragThreshold || 50);
+                const delta = pressY - mouse.y;
+                if (delta >= threshold && Drawers.current === "")
+                    Drawers.openOn("launcher", root.screenName);
+                else if (-delta >= threshold && Drawers.current === "launcher" && root.isTarget)
+                    Drawers.close();
+            }
+        }
+    }
+
+    Timer {
+        id: launcherEdgeHoverTimer
+        interval: Math.max(0, Config.drawers.hoverDelayMs)
+        repeat: false
+        onTriggered: {
+            if (launcherHoverSensor.enabled && Config.launcher.enabled && Config.launcher.showOnHover
+                && Config.bar.edge !== "bottom" && Drawers.current === "")
+                Drawers.openOn("launcher", root.screenName);
+        }
+    }
+
     // Control center content: a fixed-size card anchored to the right side,
     // revealed as the clipped drawer area expands leftward.
     Item {

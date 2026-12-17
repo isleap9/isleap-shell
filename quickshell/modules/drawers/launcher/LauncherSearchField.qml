@@ -68,7 +68,7 @@ StyledRect {
     TextInput {
         id: input
         x: 56
-        width: parent.width - 56 - 20
+        width: parent.width - 56 - 48
         anchors.verticalCenter: parent.verticalCenter
         clip: true
         selectByMouse: true
@@ -83,6 +83,20 @@ StyledRect {
         onActiveFocusChanged: {
             if (!activeFocus)
                 Wallpapers.requestPalette("");
+        }
+
+        Keys.onPressed: event => {
+            if (!Config.launcher.vimKeybinds)
+                return;
+            if ((event.modifiers & Qt.ControlModifier) === 0)
+                return;
+            if (event.key === Qt.Key_J || event.key === Qt.Key_N) {
+                root.move(0, 1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_K || event.key === Qt.Key_P) {
+                root.move(0, -1);
+                event.accepted = true;
+            }
         }
 
         Keys.onUpPressed: event => {
@@ -124,6 +138,41 @@ StyledRect {
         Keys.onBacktabPressed: event => {
             root.tabPressed(true);
             event.accepted = true;
+        }
+    }
+
+    Item {
+        id: clearButton
+        anchors.right: parent.right
+        anchors.rightMargin: 14
+        anchors.verticalCenter: parent.verticalCenter
+        width: 36
+        height: 36
+        visible: opacity > 0.001
+        opacity: input.text.length > 0 ? 1 : 0
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        MaterialIcon {
+            anchors.centerIn: parent
+            icon: "clear"
+            size: 20
+            color: Colors.on_surface_variant
+        }
+
+        DashState {
+            anchors.fill: parent
+            radius: 18
+            color: Colors.on_surface_variant
+            enabled: input.text.length > 0
+            onClicked: {
+                input.text = "";
+                input.forceActiveFocus();
+            }
         }
     }
 }

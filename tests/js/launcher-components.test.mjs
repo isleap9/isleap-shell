@@ -91,6 +91,22 @@ test("wallpaper modes converge on the grid", () => {
     assert.match(grid, /currentWallpaper|currentPath|Wallpaper\.wallpaper|selectedIndex/);
 });
 
+test("launcher opening guards, sensors, vim keys and chips", () => {
+    const drawers = read("quickshell/services/Drawers.qml");
+    const frame = read("quickshell/modules/frame/Frame.qml");
+    const host = read("quickshell/modules/drawers/DrawerHost.qml");
+    const launcher = read("quickshell/modules/drawers/Launcher.qml");
+    const field = read("quickshell/modules/drawers/launcher/LauncherSearchField.qml");
+    assert.match(drawers, /Config\.launcher\.enabled/);
+    assert.ok(frame.includes("launcherHoverSensor") || host.includes("launcherHoverSensor"));
+    assert.match(frame + host, /dragThreshold/);
+    assert.match(frame + host, /showOnHover/);
+    assert.match(launcher + field, /vimKeybinds/);
+    assert.match(field, /Key_J|Key_N|ControlModifier/);
+    assert.match(launcher, /parseQuery/);
+    assert.match(field, /clear/);
+});
+
 test("launcher is split into focused components", () => {
     const main = read("quickshell/modules/drawers/Launcher.qml");
     const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");

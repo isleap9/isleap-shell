@@ -79,13 +79,31 @@ Item {
     readonly property int listHeight: rowsCount * rowHeight
     readonly property int contentHeight: root.wallpaperMode ? wallpaperGrid.implicitHeight : root.listHeight
     readonly property bool overflow: results.length > root.maxVisibleRows
-    readonly property string emptyText: root.parsedQuery.mode === "calc"
-        ? "Type an expression, e.g. 12 * (3 + 4)"
-        : ((root.category === "Clipboard" && root.parsedQuery.mode === "auto")
-            ? (Clipboard.available
-                ? (Clipboard.loading ? "Loading clipboard…" : "No clipboard history")
-                : "Clipboard history unavailable")
-            : "No results")
+    readonly property var emptyState: {
+        const parsed = root.parsedQuery;
+        if (root.category === "Clipboard" && parsed.mode === "auto")
+            return {
+                icon: "content_paste_off",
+                title: Clipboard.available ? (Clipboard.loading ? "Loading clipboard…" : "No clipboard history") : "Clipboard history unavailable",
+                subtitle: Clipboard.available ? "Copy something to see it here" : "Install cliphist and wl-copy to enable clipboard history"
+            };
+        if (parsed.mode === "calc")
+            return { icon: "calculate", title: "Type an expression to calculate", subtitle: "Try 12 * (3 + 4)" };
+        if (parsed.mode === "emoji")
+            return { icon: "mood", title: "No emoji found", subtitle: "Try searching for something else" };
+        if (parsed.mode === "scheme" || parsed.mode === "variant")
+            return { icon: "palette", title: Schemes.loading ? "Loading…" : "No results", subtitle: "Try searching for something else" };
+        if (parsed.mode === "actions" || (root.category === "Actions" && parsed.mode === "auto"))
+            return { icon: "bolt", title: "No actions found", subtitle: "Try searching for something else" };
+        return { icon: "manage_search", title: "No results", subtitle: "Try searching for something else" };
+    }
+    readonly property string placeholder: root.wallpaperMode ? "Search wallpapers…"
+        : root.parsedQuery.mode === "calc" ? "Type an expression, e.g. 12 * (3 + 4)"
+        : root.parsedQuery.mode === "scheme" ? "Search colour schemes…"
+        : root.parsedQuery.mode === "variant" ? "Search Material 3 variants…"
+        : root.parsedQuery.mode === "emoji" ? "Search emoji…"
+        : root.parsedQuery.mode === "actions" ? "Search actions…"
+        : "Search apps, or type \">\" for commands, = calculator, :w wallpapers..."
 
     readonly property int chipsBlock: Config.launcher.showChips ? root.groupGap + root.chipsHeight : 0
 
@@ -201,7 +219,10 @@ Item {
         rowHeight: root.rowHeight
         active: root.active
         wallpaperMode: root.wallpaperMode
-        emptyText: root.emptyText
+        emptyIcon: root.emptyState.icon
+        emptyTitle: root.emptyState.title
+        emptySubtitle: root.emptyState.subtitle
+        modeKey: root.parsedQuery.mode + "|" + root.category
         opacity: root.wallpaperMode ? 0 : 1
 
         onIndexHovered: function(index) {
@@ -240,6 +261,7 @@ Item {
         categories: root.categories
         current: root.category
         wallpaperMode: root.wallpaperMode
+        mode: root.parsedQuery.mode
 
         onSelected: function(name) {
             root.setCategory(name);
@@ -254,9 +276,7 @@ Item {
         width: root.width
         height: root.searchHeight
         wallpaperMode: root.wallpaperMode
-        placeholder: root.wallpaperMode
-            ? "Search wallpapers…"
-            : "Search apps, actions, = calculator, :w wallpapers..."
+        placeholder: root.placeholder
 
         onTextEdited: root.selectedIndex = 0
         onAccepted: root.activateCurrent()
@@ -268,7 +288,10 @@ Item {
                 root.moveSelection(dy);
         }
         onTabPressed: function(shift) {
-            root.cycleCategory(shift ? -1 : 1);
+            if (Config.launcher.vimKeybinds && !root.wallpaperMode)
+                root.moveSelection(shift ? -1 : 1);
+            else
+                root.cycleCategory(shift ? -1 : 1);
         }
     }
 }
