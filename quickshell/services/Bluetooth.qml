@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
+import "PopoutHelpers.js" as Helpers
 
 // Bluetooth adapter and connected-device state via BlueZ.
 // Accessing Bluetooth.defaultAdapter without org.bluez logs a Quickshell
@@ -21,17 +22,7 @@ Singleton {
     readonly property var devices: {
         if (!root.available)
             return [];
-        const list = (Bluetooth.devices?.values ?? []).filter(device => !!device);
-        list.sort((a, b) => {
-            if (a.connected !== b.connected)
-                return a.connected ? -1 : 1;
-            if (a.paired !== b.paired)
-                return a.paired ? -1 : 1;
-            const nameA = a.name || a.deviceName || a.address || "";
-            const nameB = b.name || b.deviceName || b.address || "";
-            return nameA.localeCompare(nameB);
-        });
-        return list;
+        return Helpers.sortBluetoothDevices((Bluetooth.devices?.values ?? []).filter(device => !!device));
     }
 
     readonly property bool connected: {
@@ -52,9 +43,26 @@ Singleton {
             adapter.enabled = !adapter.enabled;
     }
 
+    function setEnabled(value): void {
+        if (adapter)
+            adapter.enabled = !!value;
+    }
+
+    function setDiscovering(value): void {
+        if (adapter)
+            adapter.discovering = !!value;
+    }
+
     function startScan(): void {
         if (adapter)
             adapter.discovering = true;
+    }
+
+    function isLoading(device): bool {
+        if (!device)
+            return false;
+        return device.state === BluetoothDeviceState.Connecting
+            || device.state === BluetoothDeviceState.Disconnecting;
     }
 
     Timer {

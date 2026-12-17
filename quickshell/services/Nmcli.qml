@@ -17,6 +17,7 @@ Singleton {
     property list<string> ethernetInterfaces: []
     property bool isConnected: false
     property bool connecting: false
+    readonly property string connectingSsid: root._connectingSsid
     property string activeInterface: ""
     property string activeConnection: ""
     property bool wifiEnabled: true
@@ -42,20 +43,18 @@ Singleton {
     property string _detailDevice: ""
     property var _ethernetRows: []
     property string _speedDevice: ""
-    property var _ssidNames: []
-    property int _ssidIndex: 0
-    property var _ssidResults: []
     property var _ssidToName: ({})
-    property string _currentSsidName: ""
     property string _infoName: ""
 
     signal connectionFailed(string ssid)
+    signal passwordRequired(var network)
 
     function refresh(): void { if (root._toolAvailable && !devicesProc.running) devicesProc.running = true; }
     function refreshRadio(): void { if (root._toolAvailable && !radioProc.running) radioProc.running = true; }
     function refreshNetworks(): void { if (root._toolAvailable && !wifiProc.running) wifiProc.running = true; }
-    function refreshSavedConnections(): void { if (root._toolAvailable && !savedProc.running) savedProc.running = true; }
+    function refreshSavedConnections(): void { if (root._toolAvailable) savedResolver.refresh(); }
     function scan(): void { if (root._toolAvailable && !rescanProc.running) rescanProc.running = true; }
+    function rescanWifi(): void { root.scan(); }
     function toggleWifi(): void { root.setWifiEnabled(!root.wifiEnabled); }
 
     function setWifiEnabled(value: bool): void {
@@ -96,10 +95,17 @@ Singleton {
     function handleConnectResult(exitCode, output): void {
         const item = root.pendingConnection;
         const ssid = item ? item.ssid : "";
+        const pendingPassword = item && item.password ? String(item.password) : "";
+        const found = root.networks.find(net => String(net.ssid).toLowerCase() === ssid.toLowerCase());
+        const network = found ? Object.assign({}, found) : { ssid: ssid, security: "", saved: false, active: false, signal: 0, connecting: false };
         root.pendingConnection = null;
         root._connectingSsid = "";
-        if (exitCode !== 0 && ssid.length > 0)
-            root.connectionFailed(ssid);
+        if (exitCode !== 0) {
+            if (Parse.detectPasswordRequired(output) && pendingPassword.length === 0)
+                root.passwordRequired(network);
+            else if (ssid.length > 0)
+                root.connectionFailed(ssid);
+        }
         root.refresh(); root.refreshSavedConnections(); root.refreshNetworks();
         Qt.callLater(root.processQueue);
     }
@@ -112,6 +118,16 @@ Singleton {
             return;
         disconnectProc.command = ["nmcli", "device", "disconnect", iface];
         disconnectProc.running = true;
+    }
+
+    function disconnectFromNetwork(): void { root.disconnect(); }
+
+    function connectEthernet(connection, iface, callback): void {
+        ethOps.connect(connection, iface, callback);
+    }
+
+    function disconnectEthernet(connection, callback): void {
+        ethOps.disconnect(connection, callback);
     }
 
     function forget(ssid: string): void {
@@ -199,25 +215,6 @@ Singleton {
         root.updateSavedFlags();
     }
 
-    function applySaved(text): void {
-        const rows = Parse.parseSavedConnections(text);
-        root.savedConnections = rows.map(row => row.name);
-        root._ssidNames = rows.filter(row => row.type === "802-11-wireless").map(row => row.name);
-        root._ssidIndex = 0; root._ssidResults = []; root._ssidToName = {};
-        root.nextSsid();
-    }
-
-    function nextSsid(): void {
-        if (root._ssidIndex >= root._ssidNames.length) {
-            root.savedConnectionSsids = root._ssidResults;
-            root.updateSavedFlags();
-            return;
-        }
-        root._currentSsidName = root._ssidNames[root._ssidIndex];
-        ssidProc.command = ["nmcli", "-g", "802-11-wireless.ssid", "connection", "show", root._currentSsidName];
-        ssidProc.running = true;
-    }
-
     function applyInfo(text): void {
         const next = Object.assign({}, root.connectionInfoCache);
         next[root._infoName] = Parse.parseConnectionInfo(text);
@@ -225,6 +222,21 @@ Singleton {
     }
 
     Component.onCompleted: toolProbeProc.running = true
+
+    NmcliSaved {
+        id: savedResolver
+        onSavedRows: rows => root.savedConnections = rows.map(row => row.name)
+        onResolved: (ssids, ssidToName) => {
+            root.savedConnectionSsids = ssids;
+            root._ssidToName = ssidToName;
+            root.updateSavedFlags();
+        }
+    }
+
+    NmcliEthernet {
+        id: ethOps
+        onChanged: root.refresh()
+    }
 
     Timer { interval: 5000; repeat: true; running: root._toolAvailable; onTriggered: root.refresh() }
     Timer {
@@ -261,23 +273,6 @@ Singleton {
         onCompleted: (exitCode, out, err) => { if (exitCode === 0) root.applyNetworks(out); }
     }
     CommandProcess { id: rescanProc; command: ["nmcli", "device", "wifi", "rescan"]; onCompleted: (exitCode, out, err) => root.refreshNetworks() }
-    CommandProcess {
-        id: savedProc
-        command: ["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"]
-        onCompleted: (exitCode, out, err) => { if (exitCode === 0) root.applySaved(out); }
-    }
-    CommandProcess {
-        id: ssidProc
-        onCompleted: (exitCode, out, err) => {
-            const ssid = String(out || "").trim();
-            if (ssid.length > 0 && root._currentSsidName.length > 0) {
-                root._ssidResults.push(ssid);
-                root._ssidToName[ssid.toLowerCase()] = root._currentSsidName;
-            }
-            root._ssidIndex++;
-            root.nextSsid();
-        }
-    }
     CommandProcess { id: connectProc; onCompleted: (exitCode, out, err) => root.handleConnectResult(exitCode, String(out || "") + "\n" + String(err || "")) }
     CommandProcess { id: disconnectProc; onCompleted: (exitCode, out, err) => { root.refresh(); root.refreshNetworks(); } }
     CommandProcess { id: deleteProc; onCompleted: (exitCode, out, err) => { root.refreshSavedConnections(); root.refresh(); root.refreshNetworks(); } }

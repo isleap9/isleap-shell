@@ -9,6 +9,10 @@ const files = [
     "quickshell/services/Lyrics.qml",
     "quickshell/services/Weather.qml",
     "quickshell/services/Nmcli.qml",
+    "quickshell/services/NmcliSaved.qml",
+    "quickshell/services/NmcliEthernet.qml",
+    "quickshell/services/Keyboard.qml",
+    "quickshell/services/Hypr.qml",
     "quickshell/services/Brightness.qml",
     "quickshell/services/Vpn.qml"
 ];
