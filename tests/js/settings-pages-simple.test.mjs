@@ -12,12 +12,28 @@ const loaderRel = "quickshell/modules/settings/SettingsPageLoader.qml";
 const searchRel = "quickshell/modules/settings/SettingsSearch.js";
 const defaultsRel = "quickshell/modules/settings/SettingsDefaults.js";
 const backgroundRel = "quickshell/modules/settings/pages/BackgroundPage.qml";
+const backgroundCardsRel = "quickshell/modules/settings/pages/background";
 const sidebarRel = "quickshell/modules/settings/pages/SidebarPage.qml";
 const osdRel = "quickshell/modules/settings/pages/OsdPage.qml";
-const transitionRel = "quickshell/services/WallpaperTransition.js";
 
 function read(rel) {
     return fs.readFileSync(path.join(root, rel), "utf8");
+}
+
+function backgroundFiles() {
+    const files = [backgroundRel];
+    const dir = path.join(root, backgroundCardsRel);
+    if (fs.existsSync(dir)) {
+        for (const name of fs.readdirSync(dir).sort()) {
+            if (name.endsWith(".qml"))
+                files.push(path.posix.join(backgroundCardsRel, name));
+        }
+    }
+    return files;
+}
+
+function readBackgroundSource() {
+    return backgroundFiles().map(read).join("\n");
 }
 
 function lineCount(src) {
@@ -103,10 +119,10 @@ function assertSliderRange(row, scopePath, min, max, step) {
     assert.match(slider, new RegExp(`step:\\s*${escapeRegex(String(step))}\\b`), `${scopePath}: step should be ${step}`);
 }
 
-const transitionPresent = fs.existsSync(path.join(root, transitionRel));
-
 const backgroundKeys = [
     "background.enabled",
+    "background.wallpaperEnabled",
+    "background.wallpaperTransition",
     "background.desktopClock.enabled",
     "background.desktopClock.scale",
     "background.desktopClock.position",
@@ -120,8 +136,7 @@ const backgroundKeys = [
     "background.visualiser.autoHide",
     "background.visualiser.rounding",
     "background.visualiser.spacing",
-    "background.visualiser.centerGap",
-    ...(transitionPresent ? ["background.wallpaperEnabled", "background.wallpaperTransition"] : [])
+    "background.visualiser.centerGap"
 ];
 
 const sidebarKeys = [
@@ -235,15 +250,23 @@ test("new settings pages stay within 300 lines and bind cfg and scope rows", () 
         assert.match(src, /function\s+resetPage\s*\(/, `${rel}: missing resetPage()`);
         assert.match(src, /readonly\s+property\s+var\s+cfg\s*:\s*SettingsScope\.config\b/, `${rel}: missing cfg binding`);
 
+        const scopeSrc = id === "background" ? readBackgroundSource() : src;
+        if (id === "background") {
+            for (const cardRel of backgroundFiles().slice(1)) {
+                const cardSrc = read(cardRel);
+                assert.ok(lineCount(cardSrc) <= 300, `${cardRel}: ${lineCount(cardSrc)} lines`);
+            }
+        }
+
         for (const key of keys) {
-            assert.match(src, new RegExp(`scopePath:\\s*"${escapeRegex(key)}"`), `${rel}: missing scopePath ${key}`);
-            assert.match(src, new RegExp(`\\bcfg\\.${escapeRegex(key)}\\b`), `${rel}: missing cfg.${key} usage`);
+            assert.match(scopeSrc, new RegExp(`scopePath:\\s*"${escapeRegex(key)}"`), `${rel}: missing scopePath ${key}`);
+            assert.match(scopeSrc, new RegExp(`\\bcfg\\.${escapeRegex(key)}\\b`), `${rel}: missing cfg.${key} usage`);
         }
     }
 });
 
 test("BackgroundPage covers background, clock and visualiser keys with exact ranges and position options", () => {
-    const src = read(backgroundRel);
+    const src = readBackgroundSource();
 
     const clockPositions = vm.runInNewContext("[" + bracketAfter(src, "property var clockPositions") + "]", {});
     assert.deepEqual(clockPositions.map(option => option.value), [
@@ -277,22 +300,15 @@ test("BackgroundPage covers background, clock and visualiser keys with exact ran
     }
 });
 
-test("BackgroundPage integrates wallpaper transition rows only when the engine helper exists", () => {
-    const src = read(backgroundRel);
-    if (transitionPresent) {
-        for (const key of ["background.wallpaperEnabled", "background.wallpaperTransition"]) {
-            assert.match(src, new RegExp(`scopePath:\\s*"${escapeRegex(key)}"`), `missing ${key} row`);
-            assert.match(src, new RegExp(`\\bcfg\\.${escapeRegex(key)}\\b`), `missing cfg.${key} usage`);
-        }
-        assert.match(src, /WallpaperTransition\.options/);
-    } else {
-        // Concurrent wallpaper-engine helper has not landed: do not invent
-        // scoped rows for keys that slice owns.
-        for (const key of ["background.wallpaperEnabled", "background.wallpaperTransition"]) {
-            assert.doesNotMatch(src, new RegExp(`scopePath:\\s*"${escapeRegex(key)}"`), `${key} must wait for WallpaperTransition.js`);
-            assert.doesNotMatch(src, new RegExp(`\\bcfg\\.${escapeRegex(key)}\\b`), `${key} must wait for WallpaperTransition.js`);
-        }
+test("BackgroundPage scopes wallpaper rendering rows with the engine helper options", () => {
+    const src = readBackgroundSource();
+    for (const key of ["background.wallpaperEnabled", "background.wallpaperTransition"]) {
+        assert.match(src, new RegExp(`scopePath:\\s*"${escapeRegex(key)}"`), `missing ${key} row`);
+        assert.match(src, new RegExp(`\\bcfg\\.${escapeRegex(key)}\\b`), `missing cfg.${key} usage`);
     }
+    assert.match(src, /WallpaperTransition\.options/);
+    assert.match(src, /WallpaperTransition\.normalize\(\s*cfg\.background\.wallpaperTransition\s*\)/);
+    assert.match(src, /import\s+["'][^"']*WallpaperTransition\.js["']\s+as\s+WallpaperTransition/);
 });
 
 test("SidebarPage covers sidebar keys and scoped empty-state image path", () => {

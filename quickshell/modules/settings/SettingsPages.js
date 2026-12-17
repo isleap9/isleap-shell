@@ -28,9 +28,9 @@ var pages = [
         perScreen: true,
         section: "Appearance",
         title: "Background",
-        subtitle: "Background layer, desktop clock and audio visualiser",
+        subtitle: "Per-monitor background layer, in-shell wallpaper rendering and transition, desktop clock and visualiser",
         icon: "desktop_windows",
-        keywords: "background desktop clock scale position invert colors plate opacity shadow blur visualiser audio bars rounding spacing center gap auto hide per monitor",
+        keywords: "background desktop layer clock scale position invert colors plate opacity shadow blur visualiser audio bars rounding spacing center gap auto hide per monitor per-monitor in-shell wallpaper engine render rendering transition animation crossfade fade zoom wipe left right up down wipe-left wipe-right wipe-up wipe-down unsupported fallback awww video gif still image legacy video window global appearance.wallpaper",
         implemented: true
     },
     {

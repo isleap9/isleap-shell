@@ -5,15 +5,14 @@ import qs.components
 import qs.config
 import qs.services
 import qs.modules.settings
+import "background"
 import "../SettingsDefaults.js" as Defaults
 
-// Desktop background settings: background layer, desktop clock and audio
-// visualiser. Rows edit the active scope's config through SettingsScope.
+// Desktop background settings: background layer, clock, visualiser, wallpaper.
 ColumnLayout {
     id: root
     readonly property var cfg: SettingsScope.config
     readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
-
     spacing: 16
 
     readonly property var clockPositions: [
@@ -32,6 +31,8 @@ ColumnLayout {
         if (SettingsScope.isScreen)
             return;
         Config.background.enabled = Defaults.background.enabled;
+        Config.background.wallpaperEnabled = Defaults.background.wallpaperEnabled;
+        Config.background.wallpaperTransition = Defaults.background.wallpaperTransition;
         Config.background.desktopClock.enabled = Defaults.background.desktopClock.enabled;
         Config.background.desktopClock.scale = Defaults.background.desktopClock.scale;
         Config.background.desktopClock.position = Defaults.background.desktopClock.position;
@@ -64,6 +65,10 @@ ColumnLayout {
                 onToggled: checked => cfg.background.enabled = checked
             }
         }
+    }
+
+    BackgroundRenderingCard {
+        Layout.fillWidth: true
     }
 
     Card {

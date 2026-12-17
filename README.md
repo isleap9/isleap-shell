@@ -522,9 +522,10 @@ The shell never edits your main Hyprland config.
   `awww img --outputs <fallback screens> <path>` (the legacy `WallpaperVideo`
   window handles animated fallback screens). The CLI keeps its existing
   non-shell awww behavior. Settings → Wallpaper exposes global “In-shell
-  wallpaper” and “Transition” controls; per-monitor override UI remains for
-  Nexus. The `blur` flags (`desktopClock.background.blur`, `visualiser.blur`)
-  remain accepted but ignored; the clock plate uses `background.opacity`
+  wallpaper” and “Transition” controls; Settings → Background exposes the same
+  two controls scoped per monitor. The `blur` flags
+  (`desktopClock.background.blur`, `visualiser.blur`) remain accepted but
+  ignored; the clock plate uses `background.opacity`
   only.
 - **Notifications, OSD and power menu**:
   - Notification toasts keep the four-corner `notifications.position` frame
