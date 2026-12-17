@@ -31,3 +31,15 @@ test("Config exposes lazy screen layers and APIs while preserving global schema"
         "nexus", "paths", "theming", "services"])
         assert.match(src, new RegExp(`readonly property alias ${alias}: adapter\\.${alias}`), alias);
 });
+
+test("Appearance exposes global/per-screen token layers and APIs", () => {
+    const src = read("quickshell/config/Appearance.qml");
+    for (const imp of ["SparseJsonLayer", "Tokens.js", "Tokens.makeRoot"])
+        assert.ok(src.includes(imp), imp);
+    for (const api of ["function forScreen", "function screenError", "function resetOption",
+        "function resetScreen", "function isGlobalOnly", "loadError", "tokens.json", "monitors/",
+        "invalid screen name", "readonly property var radii", "readonly property var spacing",
+        "readonly property var fonts", "readonly property var anim", "fallback"])
+        assert.ok(src.includes(api), api);
+    assert.ok(src.includes("Config.forScreen"));
+});

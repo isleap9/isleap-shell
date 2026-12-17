@@ -3,6 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.config
+import "ScreenConfig.js" as ScreenConfig
+import "Tokens.js" as Tokens
 
 // Design tokens: radii, spacing, typography, motion and fallback colors.
 // Colors.qml overrides the palette with matugen output when available.
@@ -52,97 +54,101 @@ Singleton {
         readonly property color shadow: "#000000"
     }
 
-    readonly property QtObject radii: QtObject {
-        readonly property int iconHover: 14
-        readonly property int small: 12
-        readonly property int medium: 16
-        readonly property int card: 24
-        readonly property int cardLarge: 28
-        readonly property int drawer: 36
-        readonly property int flare: 28
-        readonly property int frame: Config.appearance.frameRadius
+    property var _screenLayers: ({})
+    property var _screenRoots: ({})
+
+    readonly property var _globalRoot: Tokens.makeRoot(tokenLayer, tokenLayer, Config.forScreen(""))
+    readonly property var radii: root._globalRoot.radii
+    readonly property var spacing: root._globalRoot.spacing
+    readonly property var fonts: root._globalRoot.fonts
+    readonly property var anim: root._globalRoot.anim
+    readonly property string loadError: tokenLayer.loadError
+
+    function _ensureTokenLayer(name: string): var {
+        if (root._screenLayers[name])
+            return root._screenLayers[name];
+        const layerPath = Config.configDir + "/monitors/" + name + "/tokens.json";
+        const layer = tokenLayerComponent.createObject(root, { path: layerPath });
+        if (!layer)
+            return null;
+        const next = Object.assign({}, root._screenLayers);
+        next[name] = layer;
+        root._screenLayers = next;
+        return layer;
     }
 
-    readonly property QtObject spacing: QtObject {
-        readonly property int xs: 4
-        readonly property int sm: 8
-        readonly property int md: 12
-        readonly property int lg: 16
-        readonly property int xl: 24
-        readonly property int xxl: 32
-    }
-
-    readonly property QtObject fonts: QtObject {
-        readonly property string ui: Config.appearance.fontUi
-        readonly property string mono: Config.appearance.fontMono
-        readonly property int body: 14
-        readonly property int secondary: 13
-        readonly property int caption: 12
-        readonly property int sectionTitle: 16
-        readonly property int pageTitle: 28
-        readonly property int clock: 168
-        readonly property int terminal: 14
-        readonly property int weightLight: Font.Light
-        readonly property int weightRegular: Font.Normal
-        readonly property int weightMedium: Font.Medium
-    }
-
-    // Motion tokens matched to Caelestia Shell 2.6. All durations are
-    // multiplied by Config.appearance.animScale (0 disables transitions).
-    readonly property QtObject anim: QtObject {
-        readonly property real scale: Math.max(0, Config.appearance.animScale)
-
-        // Standard and expressive duration tokens (Caelestia tokens.hpp).
-        readonly property int small: Math.round(200 * scale)
-        readonly property int normal: Math.round(400 * scale)
-        readonly property int large: Math.round(600 * scale)
-        readonly property int extraLarge: Math.round(1000 * scale)
-        readonly property int standardSmall: small
-        readonly property int standardNormal: normal
-        readonly property int standardLarge: large
-        readonly property int standardExtraLarge: extraLarge
-        readonly property int fastSpatial: Math.round(350 * scale)
-        readonly property int defaultSpatial: Math.round(500 * scale)
-        readonly property int slowSpatial: Math.round(650 * scale)
-        readonly property int fastEffects: Math.round(150 * scale)
-        readonly property int defaultEffects: Math.round(200 * scale)
-        readonly property int slowEffects: Math.round(300 * scale)
-
-        // Legacy aliases retained for older controls while they are migrated
-        // to the typed Anim/CAnim components. New code should use Anim/CAnim.
-        readonly property int standard: small
-        readonly property int emphasized: normal
-        readonly property int hover: defaultEffects
-        readonly property int switchThumb: fastSpatial
-
-        readonly property string curvePreset: Config.appearance.curvePreset || "material"
-
-        function applyPreset(curve): var {
-            switch (curvePreset) {
-            case "smooth":
-                return [0.4, 0, 0.2, 1, 1, 1];
-            case "snappy":
-                return [0.15, 0.85, 0.3, 1, 1, 1];
-            case "linear":
-                return [0, 0, 1, 1, 1, 1];
-            default:
-                return curve;
-            }
+    function forScreen(screenName): var {
+        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        if (name.length === 0)
+            return root._globalRoot;
+        if (root._screenRoots[name])
+            return root._screenRoots[name];
+        let entry;
+        if (!ScreenConfig.isValidScreenName(name)) {
+            entry = Tokens.makeRoot(tokenLayer, null, Config.forScreen(""));
+        } else {
+            const layer = root._ensureTokenLayer(name);
+            entry = Tokens.makeRoot(tokenLayer, layer, Config.forScreen(name));
         }
+        const next = Object.assign({}, root._screenRoots);
+        next[name] = entry;
+        root._screenRoots = next;
+        return entry;
+    }
 
-        // Caelestia default curve set. Multi-segment splines are six values
-        // per cubic segment (Qt 6.12 accepts any multiple of six).
-        readonly property var emphasizedCurve: applyPreset([0.05, 0, 2.0 / 15.0, 0.06, 1.0 / 6.0, 0.4, 5.0 / 24.0, 0.82, 0.25, 1, 1, 1])
-        readonly property var emphasizedAccelCurve: applyPreset([0.3, 0, 0.8, 0.15, 1, 1])
-        readonly property var emphasizedDecelCurve: applyPreset([0.05, 0.7, 0.1, 1, 1, 1])
-        readonly property var standardCurve: applyPreset([0.2, 0, 0, 1, 1, 1])
-        readonly property var standardAccelCurve: applyPreset([0.3, 0, 1, 1, 1, 1])
-        readonly property var standardDecelCurve: applyPreset([0, 0, 0, 1, 1, 1])
-        readonly property var fastSpatialCurve: applyPreset([0.42, 1.67, 0.21, 0.9, 1, 1])
-        readonly property var defaultSpatialCurve: applyPreset([0.38, 1.21, 0.22, 1, 1, 1])
-        readonly property var slowSpatialCurve: applyPreset([0.39, 1.29, 0.35, 0.98, 1, 1])
-        readonly property var fastEffectsCurve: applyPreset([0.31, 0.94, 0.34, 1, 1, 1])
-        readonly property var defaultEffectsCurve: applyPreset([0.34, 0.8, 0.34, 1, 1, 1])
-        readonly property var slowEffectsCurve: applyPreset([0.34, 0.88, 0.34, 1, 1, 1])
+    function screenError(screenName): string {
+        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        if (name.length === 0)
+            return root.loadError;
+        if (!ScreenConfig.isValidScreenName(name))
+            return "invalid screen name";
+        const layer = root._screenLayers[name];
+        return layer ? String(layer.loadError ?? "") : "";
+    }
+
+    function resetOption(screenName, dottedPath): void {
+        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        let layer = tokenLayer;
+        if (name.length > 0) {
+            if (!ScreenConfig.isValidScreenName(name))
+                return;
+            layer = root._screenLayers[name];
+            if (!layer)
+                return;
+        }
+        if (!layer || String(layer.loadError ?? "").length > 0)
+            return;
+        const current = layer.overrides && typeof layer.overrides === "object" ? layer.overrides : {};
+        layer.writeOverrides(Tokens.deleteAtPath(current, String(dottedPath ?? "")));
+    }
+
+    function resetScreen(screenName): void {
+        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        let layer = tokenLayer;
+        if (name.length > 0) {
+            if (!ScreenConfig.isValidScreenName(name))
+                return;
+            layer = root._screenLayers[name];
+            if (!layer)
+                return;
+        }
+        if (!layer || String(layer.loadError ?? "").length > 0)
+            return;
+        layer.writeOverrides({});
+    }
+
+    function isGlobalOnly(dottedPath): bool {
+        return Tokens.isGlobalOnly(String(dottedPath ?? ""));
+    }
+
+    SparseJsonLayer {
+        id: tokenLayer
+        path: Config.configDir + "/tokens.json"
+    }
+
+    // Per-screen overrides use SparseJsonLayer.qml at monitors/<screen>/tokens.json.
+    Component {
+        id: tokenLayerComponent
+        SparseJsonLayer {}
     }
 }
