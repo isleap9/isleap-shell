@@ -5,6 +5,7 @@ import qs.components
 import qs.config
 import qs.services
 import "../../services/AssetPaths.js" as AssetPaths
+import "../../services/DrawerRules.js" as DrawerRules
 import "dashboard/common"
 import "dashboard"
 
@@ -98,6 +99,23 @@ Item {
         root.syncServices();
     }
     Component.onCompleted: root.syncServices()
+
+    // Vertical drag-up on the open dashboard closes it without intercepting
+    // child widget clicks (handler lives on the content ancestor, not an overlay).
+    DragHandler {
+        id: dashboardCloseDrag
+        target: null
+        xAxis.enabled: false
+        enabled: root.active
+        property bool fired: false
+        onActiveChanged: { if (active) fired = false; }
+        onTranslationChanged: {
+            if (!active || fired)
+                return;
+            const threshold = Math.max(1, Config.dashboard.dragThreshold || 50);
+            if (DrawerRules.dashboardDrag(translation.y, threshold, true) === "close") { fired = true; Drawers.close(); }
+        }
+    }
 
     DashboardTabs {
         id: tabsItem

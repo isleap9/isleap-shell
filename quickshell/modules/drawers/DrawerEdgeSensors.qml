@@ -184,20 +184,6 @@ Item {
             }
         }
 
-        DragHandler {
-            id: dashboardCloseDrag
-            target: null
-            xAxis.enabled: false
-            property bool fired: false
-            onActiveChanged: { if (active) fired = false; }
-            onTranslationChanged: {
-                if (!active || fired)
-                    return;
-                const threshold = Math.max(1, Config.dashboard.dragThreshold || 50);
-                if (DrawerRules.dashboardDrag(translation.y, threshold, true) === "close") { fired = true; Drawers.close(); }
-            }
-        }
-
         onVisibleChanged: {
             if (!visible) {
                 root.dashboardAreaHovered = false;

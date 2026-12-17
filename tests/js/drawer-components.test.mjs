@@ -120,10 +120,13 @@ test("keyboard focus, dashboard close drag and OSD band gating are wired", () =>
     const frame = read("quickshell/modules/frame/Frame.qml");
     const host = read("quickshell/modules/drawers/DrawerHost.qml");
     const sensors = read("quickshell/modules/drawers/DrawerEdgeSensors.qml");
+    const dashboard = read("quickshell/modules/drawers/Dashboard.qml");
     const power = read("quickshell/modules/drawers/PowerMenu.qml");
     assert.match(frame, /DrawerRules\.catcherHandlesDrawer/);
     assert.match(host, /powerContent\.forceActiveFocus/);
     assert.match(power, /forceActiveFocus/);
-    assert.match(sensors, /dashboardCloseDrag/);
+    assert.match(dashboard, /dashboardCloseDrag/);
+    assert.match(dashboard, /DragHandler\s*\{/);
+    assert.doesNotMatch(sensors, /DragHandler\s*\{/);
     assert.match(sensors, /function hoverBlockedByOsd[\s\S]{0,400}Drawers\.current === ""/);
 });
