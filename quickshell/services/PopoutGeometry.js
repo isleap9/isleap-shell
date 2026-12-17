@@ -2,7 +2,9 @@
 
 // Pure placement math for floating bar popouts: one card at a time next to
 // the bar edge, centered on the anchor along that edge and clamped inside the
-// screen cutout. Returns finite values even for zero-size screens.
+// frame cutout. Matches Caelestia's left-bar ClipWrapper geometry (flush to
+// the frame cutout, no extra margin); right/top/bottom mirror the same rules.
+// Returns finite values even for zero-size screens.
 
 function clamp(value, min, max) {
     return Math.max(min, Math.min(Math.max(min, max), value));
@@ -10,12 +12,11 @@ function clamp(value, min, max) {
 
 function place(opts) {
     const o = opts || {};
-    const width = Number(o.width) || 0;
-    const height = Number(o.height) || 0;
+    const width = Math.max(0, Number(o.width) || 0);
+    const height = Math.max(0, Number(o.height) || 0);
     const edge = o.edge || "left";
     const barThickness = Math.max(0, Number(o.barThickness) || 0);
     const frameThickness = Math.max(0, Number(o.frameThickness) || 0);
-    const margin = Math.max(0, Number(o.margin) || 0);
 
     const edgeLeft = edge === "left" ? barThickness : frameThickness;
     const edgeRight = edge === "right" ? barThickness : frameThickness;
@@ -31,24 +32,24 @@ function place(opts) {
     const anchorY = Number(o.anchorY) || 0;
 
     if (edge === "left" || edge === "right") {
-        const availWidth = Math.max(0, cutoutRight - cutoutLeft - margin);
-        const availHeight = Math.max(0, cutoutBottom - cutoutTop - margin * 2);
+        const availWidth = Math.max(0, cutoutRight - cutoutLeft);
+        const availHeight = Math.max(0, cutoutBottom - cutoutTop);
         const cardWidth = Math.max(0, Math.min(Number(o.cardWidth) || 0, availWidth));
         const cardHeight = Math.max(0, Math.min(Number(o.cardHeight) || 0, availHeight));
         const x = edge === "left" ? cutoutLeft : cutoutRight - cardWidth;
-        const minY = cutoutTop + margin;
-        const maxY = cutoutBottom - margin - cardHeight;
+        const minY = cutoutTop;
+        const maxY = cutoutBottom - cardHeight;
         const y = clamp(anchorY - cardHeight / 2, minY, maxY);
         return { x: x, y: y, width: cardWidth, height: cardHeight };
     }
 
-    const availWidth = Math.max(0, cutoutRight - cutoutLeft - margin * 2);
-    const availHeight = Math.max(0, cutoutBottom - cutoutTop - margin);
+    const availWidth = Math.max(0, cutoutRight - cutoutLeft);
+    const availHeight = Math.max(0, cutoutBottom - cutoutTop);
     const cardWidth = Math.max(0, Math.min(Number(o.cardWidth) || 0, availWidth));
     const cardHeight = Math.max(0, Math.min(Number(o.cardHeight) || 0, availHeight));
     const y = edge === "top" ? cutoutTop : cutoutBottom - cardHeight;
-    const minX = cutoutLeft + margin;
-    const maxX = cutoutRight - margin - cardWidth;
+    const minX = cutoutLeft;
+    const maxX = cutoutRight - cardWidth;
     const x = clamp(anchorX - cardWidth / 2, minX, maxX);
     return { x: x, y: y, width: cardWidth, height: cardHeight };
 }

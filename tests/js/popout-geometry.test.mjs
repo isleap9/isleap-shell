@@ -8,27 +8,34 @@ const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../qu
 const G = loadQmlLibrary(path.join(dir, "PopoutGeometry.js"), ["place", "centered"]);
 
 test("left bar card is flush with the bar edge, centered on anchor", () => {
-    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "left", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 32, anchorY: 500, margin: 12 }),
+    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "left", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 32, anchorY: 500 }),
         { x: 64, y: 400, width: 320, height: 200 });
 });
 
-test("right/top/bottom edges are flush on the bar edge and clamped at sides", () => {
-    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "right", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 1888, anchorY: 10, margin: 12 }),
-        { x: 1536, y: 24, width: 320, height: 200 });
-    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "top", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 10, anchorY: 32, margin: 12 }),
-        { x: 24, y: 64, width: 320, height: 200 });
-    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "bottom", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 1900, anchorY: 1048, margin: 12 }),
-        { x: 1576, y: 816, width: 320, height: 200 });
+test("right/top/bottom edges are flush on the bar edge and clamp to the frame cutout", () => {
+    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "right", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 1888, anchorY: 10 }),
+        { x: 1536, y: 12, width: 320, height: 200 });
+    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "top", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 10, anchorY: 32 }),
+        { x: 12, y: 64, width: 320, height: 200 });
+    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "bottom", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 1900, anchorY: 1048 }),
+        { x: 1588, y: 816, width: 320, height: 200 });
+});
+
+test("left/right clamp flush to top and bottom frame edges", () => {
+    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "left", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 500, anchorX: 32, anchorY: 1000 }),
+        { x: 64, y: 568, width: 320, height: 500 });
+    assert.deepEqual(G.place({ width: 1920, height: 1080, edge: "right", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 500, anchorX: 1888, anchorY: 60 }),
+        { x: 1536, y: 12, width: 320, height: 500 });
 });
 
 test("tiny screens shrink the card to available cutout", () => {
-    assert.deepEqual(G.place({ width: 360, height: 300, edge: "left", barThickness: 64, frameThickness: 12, cardWidth: 400, cardHeight: 350, anchorX: 0, anchorY: 0, margin: 12 }),
-        { x: 64, y: 24, width: 272, height: 252 });
+    assert.deepEqual(G.place({ width: 360, height: 300, edge: "left", barThickness: 64, frameThickness: 12, cardWidth: 400, cardHeight: 350, anchorX: 0, anchorY: 0 }),
+        { x: 64, y: 12, width: 284, height: 276 });
 });
 
 test("zero-size screen yields finite zero-size card", () => {
-    assert.deepEqual(G.place({ width: 0, height: 0, edge: "left", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 0, anchorY: 0, margin: 12 }),
-        { x: 64, y: 24, width: 0, height: 0 });
+    assert.deepEqual(G.place({ width: 0, height: 0, edge: "left", barThickness: 64, frameThickness: 12, cardWidth: 320, cardHeight: 200, anchorX: 0, anchorY: 0 }),
+        { x: 64, y: 12, width: 0, height: 0 });
 });
 
 test("centered places detached window info", () => {

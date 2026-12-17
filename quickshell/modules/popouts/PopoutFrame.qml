@@ -58,7 +58,7 @@ Item {
         const R = Appearance.radii.flare;
         const list = [];
         if (root.edge === "left") {
-            list.push({ corner: "bottomLeft", x: root.cutoutX - R + 1, y: root.shellY - R + 1 });
+            list.push({ corner: "bottomLeft", x: root.cutoutX - 1, y: root.shellY - R + 1 });
             list.push({ corner: "topLeft", x: root.cutoutX - 1, y: root.shellY + root.shellHeight - 1 });
         } else if (root.edge === "right") {
             list.push({ corner: "bottomRight", x: root.cutoutRight - R + 1, y: root.shellY - R + 1 });

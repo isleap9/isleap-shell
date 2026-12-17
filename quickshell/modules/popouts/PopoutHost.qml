@@ -41,7 +41,7 @@ Item {
     readonly property var placed: Geometry.place({
         width: root.width, height: root.height, edge: Config.bar.edge,
         barThickness: Config.bar.thickness, frameThickness: Config.appearance.frameThickness,
-        cardWidth: root.shellW, cardHeight: root.shellH, anchorX: Popouts.anchorX, anchorY: Popouts.anchorY, margin: 12
+        cardWidth: root.shellW, cardHeight: root.shellH, anchorX: Popouts.anchorX, anchorY: Popouts.anchorY
     })
     readonly property real slideOffset: (1 - root.presence) * 12
     readonly property string edge: Config.bar.edge
