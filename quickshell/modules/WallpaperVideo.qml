@@ -15,9 +15,13 @@ PanelWindow {
 
     required property ShellScreen modelData
 
+    readonly property var screenCfg: Config.forScreen(root.modelData ? root.modelData.name : "")
+    readonly property bool legacyActive: root.animated
+        && !(screenCfg.background.enabled && screenCfg.background.wallpaperEnabled)
+
     screen: modelData
     color: "black"
-    visible: root.animated
+    visible: root.legacyActive
     exclusionMode: ExclusionMode.Ignore
     anchors {
         top: true
@@ -51,7 +55,7 @@ PanelWindow {
         id: video
         anchors.fill: parent
         visible: root.isVideo
-        source: root.isVideo ? root.sourceUrl : ""
+        source: root.isVideo && root.legacyActive ? root.sourceUrl : ""
         loops: MediaPlayer.Infinite
         muted: true
         autoPlay: WallpaperPlayback.playing
@@ -69,7 +73,7 @@ PanelWindow {
     AnimatedImage {
         anchors.fill: parent
         visible: root.isGif
-        source: root.isGif ? root.sourceUrl : ""
+        source: root.isGif && root.legacyActive ? root.sourceUrl : ""
         fillMode: Image.PreserveAspectCrop
         cache: false
         playing: root.isGif && WallpaperPlayback.playing

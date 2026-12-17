@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadQmlLibrary } from "../lib/qml-library.mjs";
@@ -57,4 +58,38 @@ test("WallpaperOwnership classifies media, gates and fallback outputs", () => {
     assert.deepEqual(O.desiredAwwwOutputs(entries, ""), []);
     assert.deepEqual(O.desiredAwwwOutputs(null, "/walls/a.png"), []);
     assert.deepEqual(O.desiredAwwwOutputs([{ name: "DP-1", inShell: true }], "/walls/a.png"), []);
+});
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const read = rel => fs.readFileSync(path.join(root, rel), "utf8");
+
+test("in-shell wallpaper engine files and wiring follow screen-scope and transition rules", () => {
+    const slot = read("quickshell/modules/background/WallpaperSlot.qml");
+    const canvas = read("quickshell/modules/background/WallpaperCanvas.qml");
+    const win = read("quickshell/modules/background/WallpaperWindow.qml");
+    const shell = read("quickshell/shell.qml");
+    const legacy = read("quickshell/modules/WallpaperVideo.qml");
+
+    for (const needle of ["Image", "Video", "AnimatedImage", "MediaPlayer.Infinite", "PreserveAspectCrop",
+        "property string source", "property string kind", "property bool playing", "readonly property bool ready",
+        "readonly property bool failed", "function syncPlayback"])
+        assert.ok(slot.includes(needle), `Slot missing ${needle}`);
+
+    for (const needle of ["WallpaperSlot", "WallpaperTransition.normalize", "Appearance.anim.large",
+        "emphasizedCurve", "property string source", "property string kind", "property bool playing",
+        "property string transition", "readonly property bool transitioning", "clip: true"])
+        assert.ok(canvas.includes(needle), `Canvas missing ${needle}`);
+    assert.ok(!canvas.includes("ShaderEffect"));
+
+    for (const needle of ["Config.forScreen", "WallpaperOwnership.inShellActive", "WallpaperOwnership.mediaKind",
+        "Wallpaper.wallpaper", "Wallpaper.sourceUrl", "WallpaperPlayback.playing", "WlrLayer.Background",
+        "ExclusionMode.Ignore", "Region {}", "WallpaperCanvas", "visible: root.inShellActive",
+        "screenCfg.background.wallpaperTransition"])
+        assert.ok(win.includes(needle), `Window missing ${needle}`);
+    assert.match(shell, /WallpaperWindow\s*\{/);
+
+    for (const needle of ["Config.forScreen", "screenCfg.background.enabled", "screenCfg.background.wallpaperEnabled",
+        "readonly property bool legacyActive", "visible: root.legacyActive",
+        "source: root.isVideo && root.legacyActive", "source: root.isGif && root.legacyActive"])
+        assert.ok(legacy.includes(needle), `Legacy video gate missing ${needle}`);
 });
