@@ -198,16 +198,22 @@ Item {
                     }
                 }
 
-                Image {
+                Item {
+                    id: imageArea
                     anchors.fill: parent
                     anchors.margins: cell.selected ? 2 : 0
                     visible: !cell.isRandom
-                    source: cell.isRandom ? "" : cell.modelData.url
-                    asynchronous: true
-                    sourceSize: Qt.size(480, 300)
-                    fillMode: Image.PreserveAspectCrop
-                    cache: false
-                    smooth: true
+
+                    RoundedImage {
+                        anchors.fill: parent
+                        radius: cell.selected ? 18 : 20
+                        source: cell.isRandom ? "" : cell.modelData.url
+                        sourceSize: Qt.size(480, 300)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                        smooth: true
+                    }
                 }
 
                 Column {
@@ -234,10 +240,12 @@ Item {
                 Row {
                     id: paletteStrip
 
-                    anchors.left: parent.left
-                    anchors.right: parent.right
+                    anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    height: 8
+                    anchors.bottomMargin: 10
+                    width: parent.width - 28
+                    height: 6
+                    spacing: 3
                     visible: opacity > 0
                     opacity: cell.showPalette ? 1 : 0
 
@@ -254,10 +262,10 @@ Item {
 
                         Rectangle {
                             required property string modelData
-                            required property int index
 
-                            width: paletteStrip.width / 4
+                            width: (paletteStrip.width - paletteStrip.spacing * 3) / 4
                             height: paletteStrip.height
+                            radius: 3
                             color: modelData
                         }
                     }
