@@ -171,15 +171,16 @@ The shell never edits your main Hyprland config.
   keys, keyboard layout, network, Bluetooth, speakers, microphone, battery),
   each opening its own popout. Scroll actions: workspaces, volume (first half
   of the bar) and brightness (second half).
-- **Bar popouts**: Caelestia-style floating cards anchored beside the bar on
-  any edge, one at a time: active window with live preview and a detached
-  window-info view (details, move to workspace, float/tile, pin, kill), audio
-  output/input devices and volume, network wireless/ethernet list with rescan
-  and a focused Wi-Fi password dialog, Bluetooth devices, battery status and
-  power profiles, keyboard layout switching, lock-status details and tray
-  menus. Hover opens a popout, click pins it, Esc or clicking outside closes
-  it (password Esc returns to the network list). Toggle the feature areas with
-  `bar.popouts.statusIcons`, `bar.popouts.activeWindow` and
+- **Bar popouts**: Caelestia-style popouts that grow out of the bar edge on
+  any edge (surface-colored extension joined to the frame with concave flares
+  and an inset container card), one at a time: active window with live preview
+  and a detached window-info view (details, move to workspace, float/tile,
+  pin, kill), audio output/input devices and volume, network wireless/ethernet
+  list with rescan and a focused Wi-Fi password dialog, Bluetooth devices,
+  battery status and power profiles, keyboard layout switching, lock-status
+  details and tray menus. Hover opens a popout, click pins it, Esc or clicking
+  outside closes it (password Esc returns to the network list). Toggle the
+  feature areas with `bar.popouts.statusIcons`, `bar.popouts.activeWindow` and
   `bar.popouts.tray`; "Open settings" opens the Settings Services page.
 - **Launcher** (bottom): apps, `>` actions, `=` calculator, `:` emoji,
   clipboard chip and a wallpaper picker. The Wallpapers chip or `:w` / `wall`

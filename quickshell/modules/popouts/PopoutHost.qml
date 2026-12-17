@@ -4,9 +4,10 @@ import qs.config
 import qs.services
 import "windowinfo"
 import "../../services/PopoutGeometry.js" as Geometry
-// Per-screen floating popout layer: one surface-container card anchored next
-// to the bar edge, plus the detached window-info scrim. Its mask region is
-// added to the frame window so only the card accepts pointer input.
+import "../../services/PopoutHelpers.js" as Helpers
+// Per-screen popout layer: one surface-colored extension attached to the bar
+// edge with concave flares and an inset surface-container card, plus the
+// detached window-info scrim. Its mask region is added to the frame window.
 Item {
     id: root
     anchors.fill: parent
@@ -17,10 +18,16 @@ Item {
     readonly property bool activeHere: Popouts.screenName === root.screenName
         && (Popouts.currentName !== "" || Popouts.detachedMode !== "")
     readonly property bool detached: root.activeHere && Popouts.detachedMode === "winfo"
-    readonly property real contentWidth: contentLoader.item ? contentLoader.item.implicitWidth : 0
+    readonly property real contentWidth: Helpers.popoutWidth(root.displayedName)
     readonly property real contentHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
     readonly property real cardW: root.contentWidth > 0 ? root.contentWidth + 32 : 0
     readonly property real cardH: root.contentHeight > 0 ? root.contentHeight + 32 : 0
+    readonly property real shellW: root.cardW > 0 ? root.cardW + 24 : 0
+    readonly property real shellH: root.cardH > 0 ? root.cardH + 24 : 0
+    property real shellX: root.placed.x
+    property real shellY: root.placed.y
+    property real shellWAnim: root.placed.width
+    property real shellHAnim: root.placed.height
     readonly property real winfoWidth: winfoLoader.item ? winfoLoader.item.implicitWidth : 0
     readonly property real winfoHeight: winfoLoader.item ? winfoLoader.item.implicitHeight : 0
     readonly property var winfoRect: Geometry.centered({
@@ -35,13 +42,18 @@ Item {
         edge: Config.bar.edge,
         barThickness: Config.bar.thickness,
         frameThickness: Config.appearance.frameThickness,
-        cardWidth: root.cardW,
-        cardHeight: root.cardH,
+        cardWidth: root.shellW,
+        cardHeight: root.shellH,
         anchorX: Popouts.anchorX,
         anchorY: Popouts.anchorY,
         margin: 12
     })
     readonly property real slideOffset: (1 - root.presence) * 12
+    readonly property string edge: Config.bar.edge
+    Behavior on shellX { Anim { type: Anim.DefaultSpatial } }
+    Behavior on shellY { Anim { type: Anim.DefaultSpatial } }
+    Behavior on shellWAnim { Anim { type: Anim.DefaultSpatial } }
+    Behavior on shellHAnim { Anim { type: Anim.DefaultSpatial } }
     readonly property real maskX: root.activeHere
         ? (root.detached ? root.winfoRect.x : (root.cardW > 0 ? root.placed.x : 0)) : 0
     readonly property real maskY: root.activeHere
@@ -130,52 +142,50 @@ Item {
         }
     }
     Item {
-        id: card
-        visible: root.activeHere && root.displayedName !== "" && Popouts.detachedMode !== "winfo" && root.cardW > 0 && root.cardH > 0
-        x: root.placed.x + (Config.bar.edge === "left" ? root.slideOffset
-            : Config.bar.edge === "right" ? -root.slideOffset : 0)
-        y: root.placed.y + (Config.bar.edge === "top" ? root.slideOffset
-            : Config.bar.edge === "bottom" ? -root.slideOffset : 0)
-        width: root.placed.width
-        height: root.placed.height
+        id: popoutVisual
+        anchors.fill: parent
+        visible: root.activeHere && root.displayedName !== "" && Popouts.detachedMode !== "winfo" && root.shellW > 0 && root.shellH > 0
         opacity: root.presence
-        Behavior on x {
-            Anim {
-                type: Anim.DefaultSpatial
-            }
+        transform: Translate {
+            x: root.edge === "left" ? -root.slideOffset : root.edge === "right" ? root.slideOffset : 0
+            y: root.edge === "top" ? -root.slideOffset : root.edge === "bottom" ? root.slideOffset : 0
         }
-        Behavior on y {
-            Anim {
-                type: Anim.DefaultSpatial
-            }
-        }
-        Behavior on width {
-            Anim {
-                type: Anim.DefaultSpatial
-            }
-        }
-        Behavior on height {
-            Anim {
-                type: Anim.DefaultSpatial
-            }
-        }
-        HoverHandler {
-            id: cardHover
-            enabled: root.activeHere && !root.detached
-            onHoveredChanged: Popouts.cardHovered(hovered)
-        }
-        StyledRect {
+        PopoutFrame {
             anchors.fill: parent
-            radius: Appearance.radii.cardLarge
-            color: Colors.surface_container
+            shellX: root.shellX
+            shellY: root.shellY
+            shellWidth: root.shellWAnim
+            shellHeight: root.shellHAnim
+            presence: root.presence
         }
-        Loader {
-            id: contentLoader
-            x: 16
-            y: 16
-            width: root.contentWidth
-            height: root.contentHeight
-            sourceComponent: root.currentComp
+        Item {
+            id: shell
+            x: root.shellX
+            y: root.shellY
+            width: root.shellWAnim
+            height: root.shellHAnim
+            HoverHandler {
+                id: cardHover
+                enabled: root.activeHere && !root.detached
+                onHoveredChanged: Popouts.cardHovered(hovered)
+            }
+            StyledRect {
+                id: card
+                x: root.edge === "right" ? shell.width - width - 12 : 12
+                y: root.edge === "bottom" ? shell.height - height - 12 : 12
+                width: Math.max(0, shell.width - 24)
+                height: Math.max(0, shell.height - 24)
+                radius: Appearance.radii.cardLarge
+                color: Colors.surface_container
+            }
+            Loader {
+                id: contentLoader
+                x: card.x + 16
+                y: card.y + 16
+                width: root.contentWidth
+                height: root.contentHeight
+                sourceComponent: root.currentComp
+            }
         }
     }
     Rectangle {

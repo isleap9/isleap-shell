@@ -154,3 +154,25 @@ function fallbackAnchor(edge, width, height) {
         return { x: w / 2, y: 0 };
     return { x: 0, y: h / 2 };
 }
+
+function popoutWidth(name) {
+    switch (name) {
+    case "activewindow":
+        return 400;
+    case "audio":
+    case "network":
+    case "kblayout":
+        return 320;
+    case "wirelesspassword":
+        return 400;
+    case "bluetooth":
+    case "traymenu":
+        return 300;
+    case "battery":
+        return 250;
+    case "lockstatus":
+        return 220;
+    default:
+        return 0;
+    }
+}

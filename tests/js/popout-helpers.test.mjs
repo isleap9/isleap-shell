@@ -8,7 +8,8 @@ const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../qu
 const H = loadQmlLibrary(path.join(dir, "PopoutHelpers.js"), [
     "isValidPopoutName", "statusPopoutName", "activeWindowPopoutMode", "filterTrayEntries",
     "resolveTrayIcon", "editPassword", "canConnectPassword", "formatDuration",
-    "sortNetworksForPopout", "sortBluetoothDevices", "shouldCloseOnLeave", "fallbackAnchor"
+    "sortNetworksForPopout", "sortBluetoothDevices", "shouldCloseOnLeave", "fallbackAnchor",
+    "popoutWidth"
 ]);
 
 test("popout names and status gating", () => {
@@ -71,6 +72,19 @@ test("password reducer, duration and list sorting", () => {
     assert.deepEqual(H.sortNetworksForPopout(nets).map(n => n.ssid), ["c", "b", "a"]);
     assert.equal(nets[0].ssid, "b");
     assert.deepEqual(H.sortNetworksForPopout([]), []);
+});
+
+test("popout widths match the Caelestia content widths", () => {
+    assert.equal(H.popoutWidth("activewindow"), 400);
+    assert.equal(H.popoutWidth("audio"), 320);
+    assert.equal(H.popoutWidth("network"), 320);
+    assert.equal(H.popoutWidth("wirelesspassword"), 400);
+    assert.equal(H.popoutWidth("bluetooth"), 300);
+    assert.equal(H.popoutWidth("battery"), 250);
+    assert.equal(H.popoutWidth("kblayout"), 320);
+    assert.equal(H.popoutWidth("lockstatus"), 220);
+    assert.equal(H.popoutWidth("traymenu"), 300);
+    assert.equal(H.popoutWidth("unknown"), 0);
 });
 
 test("bluetooth sort, close policy and fallback anchors", () => {

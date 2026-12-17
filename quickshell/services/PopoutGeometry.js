@@ -27,26 +27,26 @@ function place(opts) {
     const cutoutRight = width - edgeRight;
     const cutoutBottom = height - edgeBottom;
 
-    const availWidth = Math.max(0, cutoutRight - cutoutLeft - margin * 2);
-    const availHeight = Math.max(0, cutoutBottom - cutoutTop - margin * 2);
-    const cardWidth = Math.max(0, Math.min(Number(o.cardWidth) || 0, availWidth));
-    const cardHeight = Math.max(0, Math.min(Number(o.cardHeight) || 0, availHeight));
     const anchorX = Number(o.anchorX) || 0;
     const anchorY = Number(o.anchorY) || 0;
 
     if (edge === "left" || edge === "right") {
-        const x = edge === "left"
-            ? cutoutLeft + margin
-            : cutoutRight - margin - cardWidth;
+        const availWidth = Math.max(0, cutoutRight - cutoutLeft - margin);
+        const availHeight = Math.max(0, cutoutBottom - cutoutTop - margin * 2);
+        const cardWidth = Math.max(0, Math.min(Number(o.cardWidth) || 0, availWidth));
+        const cardHeight = Math.max(0, Math.min(Number(o.cardHeight) || 0, availHeight));
+        const x = edge === "left" ? cutoutLeft : cutoutRight - cardWidth;
         const minY = cutoutTop + margin;
         const maxY = cutoutBottom - margin - cardHeight;
         const y = clamp(anchorY - cardHeight / 2, minY, maxY);
         return { x: x, y: y, width: cardWidth, height: cardHeight };
     }
 
-    const y = edge === "top"
-        ? cutoutTop + margin
-        : cutoutBottom - margin - cardHeight;
+    const availWidth = Math.max(0, cutoutRight - cutoutLeft - margin * 2);
+    const availHeight = Math.max(0, cutoutBottom - cutoutTop - margin);
+    const cardWidth = Math.max(0, Math.min(Number(o.cardWidth) || 0, availWidth));
+    const cardHeight = Math.max(0, Math.min(Number(o.cardHeight) || 0, availHeight));
+    const y = edge === "top" ? cutoutTop : cutoutBottom - cardHeight;
     const minX = cutoutLeft + margin;
     const maxX = cutoutRight - margin - cardWidth;
     const x = clamp(anchorX - cardWidth / 2, minX, maxX);
