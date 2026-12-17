@@ -108,6 +108,14 @@ test("popout host animates close before unloading content", () => {
     assert.match(host, /interval:\s*Math\.max\(1,\s*Appearance\.anim\.defaultSpatial\)/);
 });
 
+test("popout host keeps displayed content while closing", () => {
+    const host = read("quickshell/modules/popouts/PopoutHost.qml");
+    const sync = host.match(/function syncDisplayed\(\): void \{([\s\S]*?)\n    \}/);
+    assert.ok(sync, "syncDisplayed function present");
+    assert.match(sync[1], /Popouts\.currentName\s*===\s*""|Popouts\.currentName\.length\s*===\s*0/);
+    assert.match(host, /function onCurrentNameChanged\(\)\s*\{[\s\S]*?Popouts\.currentName\s*!==\s*""/);
+});
+
 test("tray menu waits for asynchronous children before empty-menu close", () => {
     const tray = read("quickshell/modules/popouts/TrayMenuPopout.qml");
     assert.match(tray, /id:\s*emptyCheckTimer/);

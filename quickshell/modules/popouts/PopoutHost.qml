@@ -68,7 +68,7 @@ Item {
         }
     }
     function syncDisplayed(): void {
-        if (!root.activeHere || Popouts.detachedMode === "winfo")
+        if (!root.activeHere || Popouts.detachedMode === "winfo" || Popouts.currentName === "")
             return;
         root.displayedName = Popouts.currentName;
     }
@@ -126,8 +126,10 @@ Item {
     Connections {
         target: Popouts
         function onCurrentNameChanged() {
-            root.syncDisplayed();
-            root.focusKeyboard();
+            if (Popouts.currentName !== "") {
+                root.syncDisplayed();
+                root.focusKeyboard();
+            }
         }
         function onDetachedModeChanged() {
             if (root.activeHere)
