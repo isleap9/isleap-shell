@@ -238,27 +238,36 @@ The shell never edits your main Hyprland config.
     `launcher.dragThreshold`. Both the hover and drag sensors are disabled when
     the bar itself is on the bottom edge. All options remain under `launcher.*`
     in `config.json`.
-- **Dashboard** (top edge; click the bar clock, hover the top frame edge when
-  the bar is not on top, or run `qs ipc call drawers toggle dashboard`):
-  a swipeable, four-tab Material 3 dashboard drawer (fresh QML and shared
-  components; shape outlines derived from the Apache-2.0 qt6-m3shapes
-  geometry). The drawer width and
-  height follow the active tab and animate when switching:
+- **Dashboard** (top edge; click the bar clock, or run
+  `qs ipc call drawers toggle dashboard`): `dashboard.enabled` gates every
+  entry point. With the bar not on top, hovering the top frame strip opens
+  the dashboard after `drawers.hoverDelayMs` when both `dashboard.openOnHover`
+  and `dashboard.showOnHover` are true; hover-opened dashboards auto-close
+  when the pointer leaves, while explicit bar-clock/IPC opens stay pinned until
+  outside click or Escape. Dragging down/up on the top strip opens/closes it
+  using `dashboard.dragThreshold`. The drawer is a swipeable, four-tab
+  Material 3 dashboard (fresh QML and shared components; shape outlines derived
+  from the Apache-2.0 qt6-m3shapes geometry); width and height follow the
+  active tab and animate when switching:
   - **Dashboard** — Gem OS logo card with pill avatar, thought-bubble
     `Hyprland...` chip and ClamShell uptime badge; 275px weather card; 110px
     folding clock (optional seconds / 12h AM/PM); month calendar with
-    Sun-shaped primary today highlight and animated month changes; CPU / RAM /
-    storage rings (6px secondaryContainer tracks, end dots, primary /
-    tertiary / secondary fills, configurable); 200px media mini card with
-    rotating Cookie12 cover, wavy half-circle progress arc and tonal/filled
-    transport buttons.
+    Sun-shaped primary today highlight, animated month changes and
+    middle-click reset to today; CPU / RAM / storage rings (6px
+    secondaryContainer tracks, end dots, primary / tertiary / secondary fills,
+    configurable); 200px media mini card with rotating Cookie12 cover, wavy
+    half-circle progress arc, tonal/filled transport buttons and an optional
+    `paths.mediaGif` below the controls.
   - **Media** (1000×320) — 14 drifting background shapes while playing, 300px
-    cover visualiser (rotating Cookie9 cover, 60 radial 4px bars; decorative
-    and not audio-reactive), Now Playing column (22pt title, wavy pill seek
-    slider with 36px handle, 48px shuffle/prev/play/next/loop controls) and a
-    300px Lyrics column (fade-masked synced lyrics from LRCLIB, click to seek,
-    loading / no-lyrics states, info panel and a tonal SplitButton showing the
-    active MPRIS player; click it to cycle players).
+    cover visualiser (rotating Cookie9 cover, radial bars driven by real
+    `cava` values with a procedural fallback when cava is unavailable), Now
+    Playing column (22pt title, wavy pill seek slider with 36px handle, 48px
+    shuffle/prev/play/next/loop controls; position ticks follow
+    `dashboard.mediaUpdateInterval`), a pure-QML BPM estimate from Cava energy
+    used for media GIF speed, and a 300px Lyrics column (fade-masked synced
+    lyrics from LRCLIB, click to seek, loading / no-lyrics states, info panel
+    and a tonal SplitButton showing the active MPRIS player; click it to cycle
+    players).
   - **Performance** — 400px CPU/GPU hero cards (4px usage ring, usage
     percentage inside a cookie/sunny/soft-burst shape, thermometer + 8px
     temperature bar), 48px-radius storage card with 270° ring and disk
@@ -274,8 +283,11 @@ The shell never edits your main Hyprland config.
   tabs with `qs ipc call dashboard tab <dashboard|media|performance|weather>`
   or `qs ipc call dashboard current`. Resource, storage, network and uptime
   polling only runs while the dashboard is open (or the compact bar module is
-  enabled for CPU/RAM). No bundled bongocat GIF asset ships with the shell;
-  the media mini card leaves that area empty.
+  enabled for CPU/RAM). No bundled GIF assets ship with the shell; leave
+  `paths.mediaGif` / `paths.sessionGif` empty to hide the optional slots, or
+  point them at a file (`~/…` or absolute path). Media GIF speed uses
+  `Audio.beatTracker.bpm / general.mediaGifSpeedAdjustment`; the pure-QML BPM
+  estimate is approximate (not a C++ aubio beat tracker).
 - **Native file picker** (`components/FilePicker.qml` + `components/filepicker/`):
   click the avatar on the dashboard user card (or in the control center, or
   Settings → Appearance → Choose icon) to open an in-shell Quickshell
@@ -317,9 +329,35 @@ The shell never edits your main Hyprland config.
   (`fileManager` in `config.json`).
 - **Control center** (right, full height): Wi-Fi, Bluetooth, dark mode, night
   light, DND, game mode, caffeine (keep awake), volume/brightness sliders,
-  MPRIS media card and notifications.
-- **Toasts + OSD**, **power menu**, **focused status popups** and **settings
-  window**.
+  MPRIS media card and notifications (markdown bodies and non-default action
+  pills; grouped sidebar dock and persistent history are scheduled for the
+  sidebar slice).
+- **Notifications, OSD and power menu**:
+  - Notification toasts keep the four-corner `notifications.position` frame
+    attachment and honour `doNotDisturb`, `fullscreen` (`on`/`off`),
+    `timeoutMs`, `fullscreenExpireTimeout`, `expire`, `actionOnClick`,
+    `clearThreshold` (width fraction 0.05–1), `expandThreshold` (pixels 1–200)
+    and `openExpanded`. The server advertises markup, hyperlinks and images;
+    cards render markdown, activate links externally and filter the implicit
+    default action. Hover pauses auto-dismiss; swipe dismisses; middle click
+    closes.
+  - The OSD is the frame-attached drawer on the edge opposite the bar, now a
+    stacked volume / microphone / brightness slider panel honouring
+    `osd.enabled`, `hideDelay`, `enableMicrophone`, `enableBrightness` and
+    `showOnHover`. Sliders support click/drag and wheel; hovering the centered
+    OSD band shows it and keeps it open, and on a shared edge (bar top/bottom)
+    that band takes precedence over dashboard/launcher hover. Opening any
+    drawer dismisses/suppresses the OSD.
+  - The power menu stays isleap's bottom five-card frame drawer: fixed Lock
+    (`SessionManager.lock()`) plus Caelestia's configurable Hibernate, Log
+    out, Reboot and Shut down cards from `session.icons.*` /
+    `session.commands.*`, executed through `SessionManager.exec()` with
+    detached-argv fallback. Destructive cards keep second-click confirmation;
+    arrows/Tab and Enter/Space work, `session.vimKeybinds` adds Ctrl+J/N/K/P,
+    dragging down closes with `session.dragThreshold`, and an optional
+    `paths.sessionGif` tile plays at `general.sessionGifSpeed`.
+    `session.enabled` gates bar/IPC opening.
+- **Focused status popups** and **settings window**.
 
 ## CLI
 

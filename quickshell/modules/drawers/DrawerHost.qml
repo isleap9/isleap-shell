@@ -46,7 +46,7 @@ Item {
         }
     }
     readonly property real osdBandSize: (root.osdEdge === "top" || root.osdEdge === "bottom")
-        ? osd.fullWidth : osd.fullHeight
+        ? overlays.osdWidth : overlays.osdHeight
 
     readonly property real controlCenterWidth: Config.drawers.controlCenterWidth
     readonly property real controlCenterProgress: root.isTarget ? Drawers.controlCenterProgress : 0
@@ -117,14 +117,14 @@ Item {
     readonly property alias powerMaskY: powerClip.y
     readonly property alias powerMaskWidth: powerClip.width
     readonly property alias powerMaskHeight: powerClip.height
-    readonly property alias toastsMaskX: toasts.maskX
-    readonly property alias toastsMaskY: toasts.maskY
-    readonly property alias toastsMaskWidth: toasts.maskWidth
-    readonly property alias toastsMaskHeight: toasts.maskHeight
-    readonly property alias osdMaskX: osd.maskX
-    readonly property alias osdMaskY: osd.maskY
-    readonly property alias osdMaskWidth: osd.maskWidth
-    readonly property alias osdMaskHeight: osd.maskHeight
+    readonly property alias toastsMaskX: overlays.toastsMaskX
+    readonly property alias toastsMaskY: overlays.toastsMaskY
+    readonly property alias toastsMaskWidth: overlays.toastsMaskWidth
+    readonly property alias toastsMaskHeight: overlays.toastsMaskHeight
+    readonly property alias osdMaskX: overlays.osdMaskX
+    readonly property alias osdMaskY: overlays.osdMaskY
+    readonly property alias osdMaskWidth: overlays.osdMaskWidth
+    readonly property alias osdMaskHeight: overlays.osdMaskHeight
 
 
     // Launcher background (surface color, free top corners, extends into the
@@ -176,7 +176,6 @@ Item {
             height: implicitHeight
         }
     }
-
     // Power menu drawer: same bottom-edge geometry as the launcher, compact.
     BottomDrawerBackground {
         drawerX: root.powerX
@@ -186,7 +185,6 @@ Item {
         bottomY: root.height
         visible: root.powerProgress > 0.0001 && root.powerAreaHeight > 0.01
     }
-
     Flare {
         visible: root.powerProgress > 0.0001
         fillCorner: "bottomRight"
@@ -194,7 +192,6 @@ Item {
         y: root.cutoutBottom - radius + 1
         scale: root.powerProgress
     }
-
     Flare {
         visible: root.powerProgress > 0.0001
         fillCorner: "bottomLeft"
@@ -202,7 +199,6 @@ Item {
         y: root.cutoutBottom - radius + 1
         scale: root.powerProgress
     }
-
     Item {
         id: powerClip
         visible: root.powerProgress > 0.0001
@@ -212,7 +208,6 @@ Item {
         width: root.powerWidth
         height: root.powerAreaHeight
         clip: true
-
         PowerMenu {
             id: powerContent
             active: root.isTarget && Drawers.current === "power"
@@ -223,7 +218,6 @@ Item {
             height: implicitHeight
         }
     }
-
     // Dashboard drawer: top edge, centered, free bottom corners + flares.
     TopDrawerBackground {
         drawerX: root.dashboardX
@@ -233,7 +227,6 @@ Item {
         topY: 0
         visible: root.dashboardProgress > 0.0001 && root.dashboardAreaHeight > 0.01
     }
-
     Flare {
         visible: root.dashboardProgress > 0.0001
         fillCorner: "topRight"
@@ -241,7 +234,6 @@ Item {
         y: root.cutoutY - 1
         scale: root.dashboardProgress
     }
-
     Flare {
         visible: root.dashboardProgress > 0.0001
         fillCorner: "topLeft"
@@ -249,7 +241,6 @@ Item {
         y: root.cutoutY - 1
         scale: root.dashboardProgress
     }
-
     Item {
         id: dashboardClip
         visible: root.dashboardProgress > 0.0001
@@ -259,7 +250,6 @@ Item {
         width: root.dashboardWidth
         height: root.dashboardAreaHeight
         clip: true
-
         Dashboard {
             id: dashboardContent
             active: root.isTarget && Drawers.current === "dashboard"
@@ -267,7 +257,6 @@ Item {
             anchors.top: parent.top
         }
     }
-
     DrawerEdgeSensors {
         anchors.fill: parent
         screenName: root.screenName
@@ -287,57 +276,23 @@ Item {
         osdEdge: root.osdEdge
         osdBandSize: root.osdBandSize
     }
-
-    // Control center content: a fixed-size card anchored to the right side,
-    // revealed as the clipped drawer area expands leftward.
-    Item {
-        id: controlCenterClip
-        visible: root.controlCenterProgress > 0.0001
-        opacity: Math.min(1, Math.max(0, root.controlCenterProgress))
-        x: root.controlCenterLeft + root.contentPadding
-        y: root.cutoutY + root.contentPadding
-        width: Math.max(0, root.controlCenterAreaWidth - root.contentPadding * 2)
-        height: Math.max(0, root.cutoutHeight - root.contentPadding * 2)
-        clip: true
-
-        StyledRect {
-            id: controlCenterContent
-            x: parent.width - width
-            y: 0
-            width: Math.max(0, root.controlCenterWidth - root.contentPadding * 2)
-            height: root.cutoutHeight - root.contentPadding * 2
-            radius: Appearance.radii.card
-            color: Colors.surface_container
-
-            ControlCenter {
-                id: controlCenter
-                anchors.fill: parent
-                anchors.margins: 12
-                active: root.isTarget && Drawers.current === "controlcenter"
-                onSettingsRequested: root.settingsRequested()
-                onPowerRequested: Drawers.toggle("power")
-            }
-        }
+    ControlCenterDrawer {
+        progress: root.controlCenterProgress
+        cutoutY: root.cutoutY
+        cutoutHeight: root.cutoutHeight
+        controlCenterLeft: root.controlCenterLeft
+        controlCenterAreaWidth: root.controlCenterAreaWidth
+        controlCenterWidth: root.controlCenterWidth
+        active: root.isTarget && Drawers.current === "controlcenter"
+        onSettingsRequested: root.settingsRequested()
     }
 
-    // Notification toasts (attached to the configured frame corner).
-    Toasts {
-        id: toasts
-        cutoutLeft: root.cutoutX
-        cutoutTop: root.cutoutY
-        cutoutRight: root.cutoutRight
-        cutoutBottom: root.cutoutBottom
-        screenFocused: root.screenFocused
-    }
-
-    // Volume / brightness OSD (edge opposite the bar).
-    Osd {
-        id: osd
+    DrawerOverlays {
+        id: overlays
         cutoutX: root.cutoutX
         cutoutY: root.cutoutY
         cutoutRight: root.cutoutRight
         cutoutBottom: root.cutoutBottom
         screenFocused: root.screenFocused
     }
-
 }
