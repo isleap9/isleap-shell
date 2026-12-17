@@ -42,6 +42,10 @@ PanelWindow {
     readonly property string barEdge: Config.bar.edge
     readonly property bool barHiddenHere: (Config.monitors.barHidden ?? []).includes(modelData.name)
     readonly property int barEdgeThickness: root.barHiddenHere ? frameThickness : barThickness
+    onBarHiddenHereChanged: {
+        if (root.barHiddenHere && Popouts.screenName === root.modelData.name)
+            Popouts.close();
+    }
 
     readonly property int edgeLeft: barEdge === "left" ? barEdgeThickness : frameThickness
     readonly property int edgeRight: barEdge === "right" ? barEdgeThickness : frameThickness
@@ -112,13 +116,6 @@ PanelWindow {
             y: Math.round(drawerHost.osdMaskY)
             width: Math.round(drawerHost.osdMaskWidth)
             height: Math.round(drawerHost.osdMaskHeight)
-        }
-
-        Region {
-            x: Math.round(drawerHost.sectionMaskX)
-            y: Math.round(drawerHost.sectionMaskY)
-            width: Math.round(drawerHost.sectionMaskWidth)
-            height: Math.round(drawerHost.sectionMaskHeight)
         }
 
         Region {
@@ -193,8 +190,6 @@ PanelWindow {
         }
     }
 
-    property string hoveredSection: "audio"
-
     Bar {
         id: bar
 
@@ -206,20 +201,11 @@ PanelWindow {
 
         onLauncherRequested: Drawers.toggle("launcher")
         onPowerRequested: Drawers.toggle("power")
-        onSectionRequested: section => Drawers.toggle(section)
         onLauncherHovered: hovered => {
             if (hovered && Config.drawers.openOnHover && Drawers.current === "")
                 launcherHoverTimer.restart();
             else
                 launcherHoverTimer.stop();
-        }
-        onSectionHovered: (section, hovered) => {
-            if (hovered && Config.drawers.openOnHover && Drawers.current === "") {
-                root.hoveredSection = section;
-                sectionHoverTimer.restart();
-            } else {
-                sectionHoverTimer.stop();
-            }
         }
     }
 
@@ -230,16 +216,6 @@ PanelWindow {
         onTriggered: {
             if (Config.drawers.openOnHover && Drawers.current === "")
                 Drawers.open("launcher");
-        }
-    }
-
-    Timer {
-        id: sectionHoverTimer
-        interval: Math.max(0, Config.drawers.hoverDelayMs)
-        repeat: false
-        onTriggered: {
-            if (Config.drawers.openOnHover && Drawers.current === "")
-                Drawers.open(root.hoveredSection);
         }
     }
 

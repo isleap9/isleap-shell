@@ -153,20 +153,34 @@ The shell never edits your main Hyprland config.
 ## Features
 
 - **Frame + bar** on any edge, switchable live, with deep customization in
-  Settings → Bar. Modules: launcher, workspaces, active
-  window, spacer, system tray, optional resource rings, status capsule, clock
-  and power, reorderable and toggleable. Behaviour: persistent or auto-hide
-  (reveal on hover or drag past a configurable threshold). Workspaces: pills,
-  shapes (random Material shape when active, square when occupied, circle when
-  empty), dots or numbers, active indicator and trail, occupied background,
-  show unoccupied slots, per-monitor filtering and monochrome Material
-  category icons for open windows.
-  Active window: optional title, show-on-hover, compact and inverted layouts.
-  Tray: background, recolour and compact expand-on-hover mode. Clock: format,
-  date, seconds, icon and pill background. Status capsule: reorderable icons
-  (lock keys, keyboard layout, network, Bluetooth, speakers, microphone,
-  battery). Scroll actions: workspaces, volume (first half of the bar) and
-  brightness (second half).
+  Settings → Bar. Modules: optional logo (configured image or distro mark),
+  launcher, workspaces, active window, spacer, system tray, optional resource
+  rings, status capsule, clock and power, reorderable and toggleable.
+  Behaviour: persistent or auto-hide (reveal on hover or drag past a
+  configurable threshold; the bar stays revealed while its popout is open).
+  Workspaces: shapes (random Material shape when active, square when occupied,
+  circle when empty), dots, text or icon-rule indicators, custom labels with
+  capitalisation, active indicator and trail, occupied background, show
+  unoccupied slots, per-monitor filtering, ignored window tags, gap markers,
+  monochrome Material window icons (with custom icon rules) and a
+  special-workspace view (click the active workspace to toggle it). Active
+  window: optional title, show-on-hover, compact and inverted layouts, plus
+  the floating active-window popout. Tray: background, recolour, compact
+  expand-on-hover, hidden icons and icon substitutions. Clock: format, date,
+  seconds, icon and pill background. Status capsule: reorderable icons (lock
+  keys, keyboard layout, network, Bluetooth, speakers, microphone, battery),
+  each opening its own popout. Scroll actions: workspaces, volume (first half
+  of the bar) and brightness (second half).
+- **Bar popouts**: Caelestia-style floating cards anchored beside the bar on
+  any edge, one at a time: active window with live preview and a detached
+  window-info view (details, move to workspace, float/tile, pin, kill), audio
+  output/input devices and volume, network wireless/ethernet list with rescan
+  and a focused Wi-Fi password dialog, Bluetooth devices, battery status and
+  power profiles, keyboard layout switching, lock-status details and tray
+  menus. Hover opens a popout, click pins it, Esc or clicking outside closes
+  it (password Esc returns to the network list). Toggle the feature areas with
+  `bar.popouts.statusIcons`, `bar.popouts.activeWindow` and
+  `bar.popouts.tray`; "Open settings" opens the Settings Services page.
 - **Launcher** (bottom): apps, `>` actions, `=` calculator, `:` emoji,
   clipboard chip and a wallpaper picker. The Wallpapers chip or `:w` / `wall`
   prefix expands the drawer from 720 to 1040 px and shows a scrollable 4×2
@@ -333,6 +347,11 @@ qs ipc call drawers toggle dashboard
 qs ipc call dashboard tab weather
 qs ipc call drawers toggle controlcenter
 qs ipc call drawers toggle power
+qs ipc call popouts list
+qs ipc call popouts open network
+qs ipc call popouts toggle audio
+qs ipc call popouts current
+qs ipc call popouts close
 qs ipc call files launch
 qs ipc call files launchPath ~/Pictures
 qs ipc call files count
@@ -342,6 +361,11 @@ qs ipc call settings showPage dashboard
 qs ipc call settings showPage files
 qs ipc call settings toggle
 ```
+
+The `drawers` target tracks the frame drawers only (`launcher`, `dashboard`,
+`controlcenter`, `power`); the floating bar popouts use the `popouts` target
+(`open|toggle|close|current|list`, plus `detach winfo` for the window-info
+view).
 
 The file manager helper `quickshell/scripts/fm-helper.py` implements listing,
 recursive search, copy/move with automatic conflict renaming, Trash

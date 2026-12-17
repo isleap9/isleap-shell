@@ -13,6 +13,7 @@ const files = [
     "quickshell/services/NmcliEthernet.qml",
     "quickshell/services/Keyboard.qml",
     "quickshell/services/Hypr.qml",
+    "quickshell/services/Popouts.qml",
     "quickshell/services/Brightness.qml",
     "quickshell/services/Vpn.qml",
     "quickshell/modules/frame/bar/GapMarkers.qml",
@@ -21,10 +22,31 @@ const files = [
     "quickshell/modules/frame/bar/workspaces/WorkspaceCell.qml"
 ];
 
+function walkQml(dir, out = []) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walkQml(full, out);
+        else if (entry.name.endsWith(".qml")) out.push(full);
+    }
+    return out;
+}
+
+function lineCount(file) {
+    const content = fs.readFileSync(file, "utf8");
+    return content.endsWith("\n") ? content.slice(0, -1).split("\n").length : content.split("\n").length;
+}
+
 test("foundation service files stay within the ~300-line guideline", () => {
     for (const file of files) {
-        const content = fs.readFileSync(path.join(root, file), "utf8");
-        const lines = content.endsWith("\n") ? content.slice(0, -1).split("\n").length : content.split("\n").length;
+        const lines = lineCount(path.join(root, file));
         assert.ok(lines <= 300, `${file}: ${lines} lines`);
+    }
+});
+
+test("popout module files stay within the ~300-line guideline", () => {
+    const popoutDir = path.join(root, "quickshell/modules/popouts");
+    for (const file of walkQml(popoutDir)) {
+        const lines = lineCount(file);
+        assert.ok(lines <= 300, `${path.relative(root, file)}: ${lines} lines`);
     }
 });

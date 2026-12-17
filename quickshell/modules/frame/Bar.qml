@@ -7,6 +7,7 @@ import Quickshell.Services.SystemTray
 import qs.components
 import qs.config
 import qs.services
+import "../../services/PopoutHelpers.js" as Helpers
 import "bar"
 
 // Bar rendered inside the frame along Config.bar.edge. Modules come from
@@ -25,16 +26,19 @@ Item {
     property bool dragArmed: false
     property point statusAnchor: Qt.point(width / 2, height / 2)
 
-    signal sectionRequested(string section)
     signal launcherRequested
     signal powerRequested
     signal launcherHovered(bool hovered)
-    signal sectionHovered(string section, bool hovered)
 
     readonly property bool vertical: edge === "left" || edge === "right"
-    readonly property bool autoHidden: Config.bar.autoHide && !root.revealBar
+    readonly property bool popoutOpenHere: Popouts.hasCurrent && Popouts.screenName === root.screen.name
+    readonly property bool autoHidden: Config.bar.autoHide && !root.revealBar && !root.popoutOpenHere
 
-    readonly property int trayItemCount: SystemTray.items ? SystemTray.items.values.length : 0
+    readonly property int trayItemCount: {
+        const raw = SystemTray.items ? SystemTray.items.values : [];
+        const entries = raw.map(item => ({ id: item.id, passive: item.status === Status.Passive }));
+        return Helpers.filterTrayEntries(entries, Config.bar.tray.hiddenIcons ?? []).length;
+    }
 
     readonly property var enabledModules: {
         const known = ["logo", "launcher", "workspaces", "activeWindow", "spacer", "tray", "resources", "status", "clock", "power"];
@@ -141,6 +145,8 @@ Item {
                                 return;
                             const point = moduleLoader.mapToItem(root, moduleLoader.width / 2, moduleLoader.height / 2);
                             root.statusAnchor = Qt.point(point.x, point.y);
+                            if (root.screen)
+                                Popouts.setBarAnchor(root.screen.name, point.x, point.y);
                         }
 
                         onXChanged: syncStatusAnchor()
@@ -305,6 +311,14 @@ Item {
         id: activeWindowComp
         ActiveWindow {
             vertical: root.vertical
+            anchorRoot: root
+            onPopoutHovered: (name, x, y, entered) => {
+                if (entered)
+                    Popouts.hoverEnter(name, root.screen.name, x, y);
+                else
+                    Popouts.hoverLeave();
+            }
+            onPopoutRequested: (name, x, y) => Popouts.togglePinned(name, root.screen.name, x, y)
         }
     }
 
@@ -341,8 +355,14 @@ Item {
         id: statusComp
         StatusCapsule {
             vertical: root.vertical
-            onSectionRequested: section => root.sectionRequested(section)
-            onSectionHovered: (section, hovered) => root.sectionHovered(section, hovered)
+            anchorRoot: root
+            onPopoutHovered: (name, x, y, entered) => {
+                if (entered)
+                    Popouts.hoverEnter(name, root.screen.name, x, y);
+                else
+                    Popouts.hoverLeave();
+            }
+            onPopoutRequested: (name, x, y) => Popouts.togglePinned(name, root.screen.name, x, y)
         }
     }
 

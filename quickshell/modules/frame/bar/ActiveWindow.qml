@@ -3,6 +3,7 @@ import Quickshell
 import qs.components
 import qs.config
 import qs.services
+import "../../../services/PopoutHelpers.js" as Helpers
 
 // Active window app icon with an optional app/window title. Titles rotate
 // along vertical bars and sit beside the icon on horizontal bars.
@@ -11,6 +12,12 @@ Item {
 
     property bool vertical: true
     property bool hovered: false
+    property Item anchorRoot: null
+
+    signal popoutHovered(string name, real x, real y, bool entered)
+    signal popoutRequested(string name, real x, real y)
+
+    readonly property string popoutMode: Helpers.activeWindowPopoutMode(Config)
 
     readonly property bool showTitle: Config.bar.activeWindow.showTitle
     readonly property bool titleVisible: root.showTitle
@@ -52,7 +59,24 @@ Item {
     }
 
     HoverHandler {
-        onHoveredChanged: root.hovered = hovered
+        onHoveredChanged: {
+            root.hovered = hovered;
+            if (root.popoutMode === "hover") {
+                const p = root.mapToItem(root.anchorRoot || root, root.width / 2, root.height / 2);
+                root.popoutHovered("activewindow", p.x, p.y, hovered);
+            }
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.popoutMode === "click"
+        acceptedButtons: Qt.LeftButton
+        cursorShape: Qt.PointingHandCursor
+        onClicked: {
+            const p = root.mapToItem(root.anchorRoot || root, root.width / 2, root.height / 2);
+            root.popoutRequested("activewindow", p.x, p.y);
+        }
     }
 
     component AppIcon: StyledRect {

@@ -12,12 +12,10 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var sections: ["audio", "network", "bluetooth", "battery"]
-    readonly property var names: ["launcher", "dashboard", "controlcenter", "power"].concat(root.sections)
+    readonly property var names: ["launcher", "dashboard", "controlcenter", "power"]
 
     property string current: ""
     property string targetScreen: ""
-    property string lastSection: "audio"
     property string dashboardTab: "dashboard"
 
     readonly property var dashboardTabs: ["dashboard", "media", "performance", "weather"]
@@ -26,14 +24,11 @@ Singleton {
     readonly property bool launcherOpen: current === "launcher"
     readonly property bool dashboardOpen: current === "dashboard"
     readonly property bool powerOpen: current === "power"
-    readonly property bool sectionOpen: root.sections.indexOf(current) !== -1
-    readonly property string section: sectionOpen ? current : lastSection
 
     property real launcherProgress: current === "launcher" ? 1 : 0
     property real dashboardProgress: current === "dashboard" ? 1 : 0
     property real controlCenterProgress: current === "controlcenter" ? 1 : 0
     property real powerProgress: current === "power" ? 1 : 0
-    property real sectionProgress: sectionOpen ? 1 : 0
 
     Behavior on launcherProgress {
         NumberAnimation {
@@ -63,20 +58,8 @@ Singleton {
             easing.bezierCurve: Appearance.anim.defaultSpatialCurve
         }
     }
-    Behavior on sectionProgress {
-        NumberAnimation {
-            duration: Appearance.anim.defaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
-        }
-    }
-
     function isValid(name: string): bool {
         return root.names.indexOf(name) !== -1;
-    }
-
-    function isSection(name: string): bool {
-        return root.sections.indexOf(name) !== -1;
     }
 
     function focusedScreenName(): string {
@@ -111,8 +94,6 @@ Singleton {
     function openOn(name: string, screenName: string): void {
         if (!isValid(name))
             return;
-        if (root.isSection(name))
-            root.lastSection = name;
         root.targetScreen = (screenName && screenName.length > 0)
             ? screenName
             : root.focusedScreenName();
