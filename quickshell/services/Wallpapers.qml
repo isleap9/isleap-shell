@@ -4,11 +4,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "WallpaperOwnership.js" as WallpaperOwnership
 
 // Wallpaper library for the launcher's wallpaper grid. Lists images in
 // Config.launcher.wallpapers.dir, applies a chosen image through Wallpaper.qml
-// (awww + Matugen) and asks Matugen for a cheap dry-run 4-color preview that is
-// cached per image.
+// (in-shell renderer/fallback + CLI scheme palette) and asks Matugen for a
+// cheap dry-run 4-color preview that is cached per image.
 Singleton {
     id: root
 
@@ -21,7 +22,7 @@ Singleton {
             return root.home + dir.slice(1);
         return dir;
     }
-    readonly property string folderUrl: "file://" + encodeURI(root.folder)
+    readonly property string folderUrl: WallpaperOwnership.pathToUrl(root.folder)
 
     property var images: []
     property bool listing: false
@@ -36,7 +37,7 @@ Singleton {
     property string previewRunning: ""
 
     function urlFor(path: string): string {
-        return "file://" + encodeURI(path);
+        return WallpaperOwnership.pathToUrl(path);
     }
 
     function baseName(path: string): string {

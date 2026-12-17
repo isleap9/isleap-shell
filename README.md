@@ -10,8 +10,8 @@ flavours plus a dynamic scheme generated from the current wallpaper via
 Matugen), renders every app template and recolors the shell and, optionally,
 Kitty, Starship, btop, GTK/Qt, KDE color schemes and Hyprland borders live.
 Wallpapers are rendered in-shell per screen with pure-QML transitions when
-`background.wallpaperEnabled` is on, with awww and the legacy video window as
-fallback when it is disabled.
+`background.enabled` and `background.wallpaperEnabled` are on, with awww and
+the legacy video window as fallback when in-shell rendering is disabled.
 
 ## Requirements
 
@@ -615,7 +615,8 @@ controlled by `theme.enable*`, `theme.iconTheme*` and `theme.postHook` in
 Smart wallpaper mode uses Caelestia's colourfulness metric (neutral/content/
 tonalspot and L* > 60 for light). Static, video and GIF wallpapers are rendered
 in-shell per screen by `WallpaperWindow` with pure-QML transitions when
-`background.wallpaperEnabled` is on; `background.wallpaperTransition` selects
+`background.enabled` and `background.wallpaperEnabled` are on;
+`background.wallpaperTransition` selects
 the transition (`crossfade`, `fade`, `zoom`, `wipe-left`, `wipe-right`,
 `wipe-up`, `wipe-down`, with aliases and unknown values falling back to
 `crossfade`). ffmpeg extracts the first frame for thumbnails, smart mode and

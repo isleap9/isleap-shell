@@ -37,7 +37,7 @@ cp "$REPO/tests/fixtures/wallpaper-canvas-probe/shell.qml" "$TMP/probe/shell.qml
 printf '{"general":{},"lock":{},"utilities":{}}\n' >"$HOME/.config/isleap-shell/config.json"
 printf '{}\n' >"$HOME/.local/state/isleap-shell/launcher.json"
 
-python3 - "$HOME/Pictures/Wallpapers/a.png" "$HOME/Pictures/Wallpapers/b.png" <<'PY'
+python3 - "$HOME/Pictures/Wallpapers/a.png" "$HOME/Pictures/Wallpapers/b #2?.png" <<'PY'
 import struct
 import sys
 import zlib
@@ -60,8 +60,14 @@ open(sys.argv[1], "wb").write(png((220, 40, 80)))
 open(sys.argv[2], "wb").write(png((40, 90, 220)))
 PY
 
+B_PATH="$HOME/Pictures/Wallpapers/b #2?.png"
 SRC_A="file://$HOME/Pictures/Wallpapers/a.png"
-SRC_B="file://$HOME/Pictures/Wallpapers/b.png"
+SRC_B="$(python3 - "$B_PATH" <<'PY'
+import sys
+import urllib.parse
+print("file://" + urllib.parse.quote(sys.argv[1]))
+PY
+)"
 SRC_VIDEO="file://$HOME/Pictures/Wallpapers/broken.mp4"
 printf 'not a video\n' >"$HOME/Pictures/Wallpapers/broken.mp4"
 export SRC_A SRC_B SRC_VIDEO

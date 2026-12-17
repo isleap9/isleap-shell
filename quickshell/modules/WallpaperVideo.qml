@@ -40,7 +40,7 @@ PanelWindow {
     readonly property bool isVideo: /\.(mp4|mkv|webm|mov|avi)$/i.test(root.wallpaper)
     readonly property bool isGif: /\.gif$/i.test(root.wallpaper)
     readonly property bool animated: root.isVideo || root.isGif
-    readonly property string sourceUrl: root.wallpaper.length > 0 ? "file://" + encodeURI(root.wallpaper) : ""
+    readonly property string sourceUrl: root.wallpaper.length > 0 ? Wallpaper.sourceUrl : ""
 
     function syncPlayback(): void {
         if (!root.isVideo)

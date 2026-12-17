@@ -6,11 +6,12 @@ import Quickshell.Io
 import qs.config
 import "WallpaperOwnership.js" as WallpaperOwnership
 
-// Wallpaper + scheme pipeline. Sets the wallpaper with awww (starting the
-// daemon if it is not running) and regenerates ~/.local/state/isleap-shell/colors.json
-// and app themes through the isleap CLI scheme engine whenever the wallpaper,
-// mode, scheme, variant or contrast changes. Debounced so sliders don't spawn a
-// process per pixel, and serialized so runs never overlap.
+// Wallpaper selection + scheme pipeline. Delegates awww fallback ownership to
+// WallpaperAwww for the in-shell renderer and regenerates
+// ~/.local/state/isleap-shell/colors.json and app themes through the isleap
+// CLI scheme engine whenever the wallpaper, mode, scheme, variant or contrast
+// changes. Debounced so sliders don't spawn a process per pixel, and
+// serialized so runs never overlap.
 Singleton {
     id: root
 
@@ -22,7 +23,7 @@ Singleton {
             return configured;
         return Quickshell.env("HOME") + "/Pictures/Wallpapers";
     }
-    readonly property string folderUrl: "file://" + encodeURI(folder)
+    readonly property string folderUrl: WallpaperOwnership.pathToUrl(folder)
     readonly property string sourceUrl: {
         if (wallpaper.length === 0)
             return "";
@@ -70,7 +71,7 @@ Singleton {
     property bool folderReady: false
 
     function urlFor(path: string): string {
-        return "file://" + encodeURI(path);
+        return WallpaperOwnership.pathToUrl(path);
     }
 
     function refreshFolder(): void {

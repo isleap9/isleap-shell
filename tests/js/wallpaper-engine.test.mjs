@@ -8,7 +8,7 @@ import { loadQmlLibrary } from "../lib/qml-library.mjs";
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/services");
 const T = loadQmlLibrary(path.join(dir, "WallpaperTransition.js"), ["normalize", "getOptions", "visualState"]);
 const O = loadQmlLibrary(path.join(dir, "WallpaperOwnership.js"), [
-    "mediaKind", "inShellActive", "desiredAwwwOutputs"
+    "mediaKind", "inShellActive", "desiredAwwwOutputs", "pathToUrl"
 ]);
 
 test("WallpaperTransition exposes canonical options and normalizes aliases", () => {
@@ -107,6 +107,10 @@ test("WallpaperOwnership classifies media, gates and fallback outputs", () => {
     assert.deepEqual(O.desiredAwwwOutputs(entries, ""), []);
     assert.deepEqual(O.desiredAwwwOutputs(null, "/walls/a.png"), []);
     assert.deepEqual(O.desiredAwwwOutputs([{ name: "DP-1", inShell: true }], "/walls/a.png"), []);
+    assert.equal(O.pathToUrl(""), "");
+    assert.equal(O.pathToUrl("/tmp/a.png"), "file:///tmp/a.png");
+    assert.equal(O.pathToUrl("/tmp/a #1?.png"), "file:///tmp/a%20%231%3F.png");
+    assert.equal(O.pathToUrl("/tmp/é 100%.png"), "file:///tmp/%C3%A9%20100%25.png");
 });
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -130,6 +134,7 @@ test("in-shell wallpaper engine files and wiring follow screen-scope and transit
         assert.ok(canvas.includes(needle), `Canvas missing ${needle}`);
     assert.ok(!canvas.includes("ShaderEffect"));
 
+    assert.ok(win.startsWith("pragma ComponentBehavior: Bound"), "Window missing pragma ComponentBehavior: Bound");
     for (const needle of ["Config.forScreen", "WallpaperOwnership.inShellActive", "WallpaperOwnership.mediaKind",
         "Wallpaper.wallpaper", "Wallpaper.sourceUrl", "WallpaperPlayback.playing", "WlrLayer.Background",
         "ExclusionMode.Ignore", "Region {}", "WallpaperCanvas", "visible: root.inShellActive",
@@ -145,10 +150,12 @@ test("in-shell wallpaper engine files and wiring follow screen-scope and transit
 
 test("Wallpaper service resolves per-screen fallback outputs and delegates awww ownership", () => {
     const wp = read("quickshell/services/Wallpaper.qml");
+    const legacy = read("quickshell/modules/WallpaperVideo.qml");
     const awww = read("quickshell/services/WallpaperAwww.qml");
-    for (const needle of ["WallpaperOwnership.js", "Config.forScreen", "screenEntries",
-        "desiredAwwwOutputs", "fallbackOutputs", "WallpaperAwww", "awww.requestSync()"])
+    for (const needle of ["WallpaperOwnership.js", "WallpaperOwnership.pathToUrl", "Config.forScreen",
+        "screenEntries", "desiredAwwwOutputs", "fallbackOutputs", "WallpaperAwww", "awww.requestSync()"])
         assert.ok(wp.includes(needle), `Wallpaper.qml missing ${needle}`);
+    assert.ok(legacy.includes("Wallpaper.sourceUrl"), "Legacy video should use encoded Wallpaper.sourceUrl");
     for (const needle of ["awww", "query", "kill", "img", "--outputs", "execDetached([\"awww-daemon\"])",
         "requestSync", "property string path", "property var outputs"])
         assert.ok(awww.includes(needle), `WallpaperAwww.qml missing ${needle}`);

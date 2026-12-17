@@ -32,3 +32,11 @@ function desiredAwwwOutputs(entries, wallpaper) {
     }
     return outputs;
 }
+
+function pathToUrl(path) {
+    const value = String(path === undefined || path === null ? "" : path);
+    if (value.length === 0)
+        return "";
+    const parts = value.split("/");
+    return "file://" + parts.map(part => encodeURIComponent(part)).join("/");
+}
