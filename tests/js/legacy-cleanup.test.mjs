@@ -32,6 +32,20 @@ test("Drawers state only tracks frame drawers", () => {
     assert.ok(!drawers.includes("sectionOpen"));
     assert.ok(!drawers.includes("lastSection"));
     const status = fs.readFileSync(path.join(qmlRoot, "modules/frame/bar/StatusCapsule.qml"), "utf8");
-    assert.match(status, /signal popoutHovered/);
     assert.match(status, /signal popoutRequested/);
+    assert.ok(!status.includes("popoutHovered"));
+});
+
+test("popouts open only on click, never on hover", () => {
+    const status = fs.readFileSync(path.join(qmlRoot, "modules/frame/bar/StatusCapsule.qml"), "utf8");
+    const active = fs.readFileSync(path.join(qmlRoot, "modules/frame/bar/ActiveWindow.qml"), "utf8");
+    const tray = fs.readFileSync(path.join(qmlRoot, "modules/frame/bar/Tray.qml"), "utf8");
+    const bar = fs.readFileSync(path.join(qmlRoot, "modules/frame/Bar.qml"), "utf8");
+    const host = fs.readFileSync(path.join(qmlRoot, "modules/popouts/PopoutHost.qml"), "utf8");
+    assert.ok(!status.includes("popoutHovered"));
+    assert.ok(!active.includes("popoutHovered"));
+    assert.ok(!tray.includes("trayPopoutHovered"));
+    assert.ok(!bar.includes("Popouts.hoverEnter"));
+    assert.ok(!bar.includes("Popouts.hoverTrayEnter"));
+    assert.ok(!host.includes("Popouts.cardHovered"));
 });

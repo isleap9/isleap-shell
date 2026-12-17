@@ -89,4 +89,13 @@ test("keyboard layout and tray menu popouts are implemented and registered", () 
     assert.match(host, /TrayMenuPopout/);
     assert.match(host, /case "kblayout"/);
     assert.match(host, /case "traymenu"/);
+    assert.match(tray, /hasMenuEntries/);
+});
+
+test("popout host gates per-screen rendering, unloads content and clips overflow", () => {
+    const host = read("quickshell/modules/popouts/PopoutHost.qml");
+    assert.match(host, /winfoLoader[\s\S]*?active:\s*root\.activeHere\s*&&\s*Popouts\.detachedMode === "winfo"/);
+    assert.match(host, /id: contentLoader[\s\S]*?active:\s*root\.activeHere/);
+    assert.match(host, /Flickable/);
+    assert.match(host, /clip:\s*true/);
 });

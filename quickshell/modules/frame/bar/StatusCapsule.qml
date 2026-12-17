@@ -17,7 +17,6 @@ StyledRect {
     property bool vertical: true
     property Item anchorRoot: null
 
-    signal popoutHovered(string name, real x, real y, bool entered)
     signal popoutRequested(string name, real x, real y)
 
     readonly property var knownIcons: [
@@ -173,12 +172,6 @@ StyledRect {
                     enabled: statusCell.interactive
                     hoverEnabled: true
                     cursorShape: statusCell.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onContainsMouseChanged: {
-                        if (!statusCell.interactive)
-                            return;
-                        const p = statusCell.mapToItem(root.anchorRoot || root, statusCell.width / 2, statusCell.height / 2);
-                        root.popoutHovered(statusCell.popoutName, p.x, p.y, containsMouse);
-                    }
                     onClicked: {
                         if (!statusCell.interactive)
                             return;

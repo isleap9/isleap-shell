@@ -55,10 +55,10 @@ function place(opts) {
 
 function centered(opts) {
     const o = opts || {};
-    const width = Number(o.width) || 0;
-    const height = Number(o.height) || 0;
-    const itemWidth = Number(o.itemWidth) || 0;
-    const itemHeight = Number(o.itemHeight) || 0;
+    const width = Math.max(0, Number(o.width) || 0);
+    const height = Math.max(0, Number(o.height) || 0);
+    const itemWidth = Math.max(0, Math.min(Number(o.itemWidth) || 0, width));
+    const itemHeight = Math.max(0, Math.min(Number(o.itemHeight) || 0, height));
     return {
         x: (width - itemWidth) / 2,
         y: (height - itemHeight) / 2,

@@ -35,3 +35,8 @@ test("centered places detached window info", () => {
     assert.deepEqual(G.centered({ width: 1920, height: 1080, itemWidth: 1200, itemHeight: 756 }),
         { x: 360, y: 162, width: 1200, height: 756 });
 });
+
+test("centered clamps oversized window info to the screen", () => {
+    assert.deepEqual(G.centered({ width: 800, height: 600, itemWidth: 1000, itemHeight: 900 }),
+        { x: 0, y: 0, width: 800, height: 600 });
+});

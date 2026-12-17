@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import qs.components
 import qs.config
 import qs.services
+import "../../services/PopoutHelpers.js" as Helpers
 
 ColumnLayout {
     id: root
@@ -42,10 +43,12 @@ ColumnLayout {
         return false;
     }
 
-    Component.onCompleted: Qt.callLater(() => {
-        if (!opener.children || opener.children.length === 0)
+    function closeIfEmpty(): void {
+        if (!Helpers.hasMenuEntries(opener.children))
             Popouts.close();
-    })
+    }
+
+    Component.onCompleted: Qt.callLater(root.closeIfEmpty)
 
     Connections {
         target: Popouts
@@ -54,6 +57,7 @@ ColumnLayout {
             if (Popouts.currentName === "traymenu") {
                 root.stack = [];
                 Popouts.setTrayDepth(0);
+                Qt.callLater(root.closeIfEmpty);
             }
         }
 
@@ -61,6 +65,8 @@ ColumnLayout {
             if (Popouts.currentName !== "traymenu") {
                 root.stack = [];
                 Popouts.setTrayDepth(0);
+            } else {
+                Qt.callLater(root.closeIfEmpty);
             }
         }
     }
@@ -68,6 +74,15 @@ ColumnLayout {
     QsMenuOpener {
         id: opener
         menu: root.currentMenu
+    }
+
+    Connections {
+        target: opener
+
+        function onChildrenChanged() {
+            if (Popouts.currentName === "traymenu")
+                Qt.callLater(root.closeIfEmpty);
+        }
     }
 
     StyledRect {

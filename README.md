@@ -178,9 +178,11 @@ The shell never edits your main Hyprland config.
   pin, kill), audio output/input devices and volume, network wireless/ethernet
   list with rescan and a focused Wi-Fi password dialog, Bluetooth devices,
   battery status and power profiles, keyboard layout switching, lock-status
-  details and tray menus. Hover opens a popout, click pins it, Esc or clicking
-  outside closes it (password Esc returns to the network list). Toggle the
-  feature areas with `bar.popouts.statusIcons`, `bar.popouts.activeWindow` and
+  details and tray menus. Popouts open only by clicking (clicking the same bar
+  item or tray menu again closes it; tray menus open with right-click or on
+  only-menu items; hover never opens a popout). Esc or clicking outside closes
+  it (password Esc returns to the network list). Toggle the feature areas with
+  `bar.popouts.statusIcons`, `bar.popouts.activeWindow` and
   `bar.popouts.tray`; "Open settings" opens the Settings Services page.
 - **Launcher** (bottom): apps, `>` actions, `=` calculator, `:` emoji,
   clipboard chip and a wallpaper picker. The Wallpapers chip or `:w` / `wall`

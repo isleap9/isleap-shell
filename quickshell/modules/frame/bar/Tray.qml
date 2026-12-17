@@ -23,7 +23,6 @@ StyledRect {
     property string edge: "top"
     property bool expanded: false
 
-    signal trayPopoutHovered(var item, real x, real y, bool entered)
     signal trayPopoutRequested(var item, real x, real y)
 
     readonly property bool hasBackground: Config.bar.tray.background
@@ -57,6 +56,8 @@ StyledRect {
         const desc = Helpers.resolveTrayIcon(id, icon ?? "", Config.bar.tray.iconSubs ?? []);
         if (desc.source === "image")
             return Qt.resolvedUrl(desc.value);
+        if (desc.source === "raw")
+            return desc.value;
         if (desc.source === "icon") {
             const themed = Quickshell.iconPath(desc.value, true);
             return themed ? themed : "";
@@ -179,14 +180,6 @@ StyledRect {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     cursorShape: Qt.PointingHandCursor
-
-                    onContainsMouseChanged: {
-                        const item = trayCell.trayItem;
-                        if (!item || !item.hasMenu || !Config.bar.popouts.tray)
-                            return;
-                        const p = trayCell.mapToItem(root.anchorRoot || root, trayCell.width / 2, trayCell.height / 2);
-                        root.trayPopoutHovered(item, p.x, p.y, containsMouse);
-                    }
 
                     onClicked: mouse => {
                         const item = trayCell.trayItem;

@@ -14,7 +14,6 @@ Item {
     property bool hovered: false
     property Item anchorRoot: null
 
-    signal popoutHovered(string name, real x, real y, bool entered)
     signal popoutRequested(string name, real x, real y)
 
     readonly property string popoutMode: Helpers.activeWindowPopoutMode(Config)
@@ -59,18 +58,12 @@ Item {
     }
 
     HoverHandler {
-        onHoveredChanged: {
-            root.hovered = hovered;
-            if (root.popoutMode === "hover") {
-                const p = root.mapToItem(root.anchorRoot || root, root.width / 2, root.height / 2);
-                root.popoutHovered("activewindow", p.x, p.y, hovered);
-            }
-        }
+        onHoveredChanged: root.hovered = hovered
     }
 
     MouseArea {
         anchors.fill: parent
-        enabled: root.popoutMode === "click"
+        enabled: root.popoutMode !== "off"
         acceptedButtons: Qt.LeftButton
         cursorShape: Qt.PointingHandCursor
         onClicked: {

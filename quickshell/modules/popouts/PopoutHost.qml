@@ -164,11 +164,6 @@ Item {
             y: root.shellY
             width: root.shellWAnim
             height: root.shellHAnim
-            HoverHandler {
-                id: cardHover
-                enabled: root.activeHere && !root.detached
-                onHoveredChanged: Popouts.cardHovered(hovered)
-            }
             StyledRect {
                 id: card
                 x: root.edge === "right" ? shell.width - width - 12 : 12
@@ -178,13 +173,30 @@ Item {
                 radius: Appearance.radii.cardLarge
                 color: Colors.surface_container
             }
-            Loader {
-                id: contentLoader
+            Item {
+                id: contentViewport
                 x: card.x + 16
                 y: card.y + 16
-                width: root.contentWidth
-                height: root.contentHeight
-                sourceComponent: root.currentComp
+                width: Math.max(0, card.width - 32)
+                height: Math.max(0, card.height - 32)
+                clip: true
+                Flickable {
+                    id: contentFlick
+                    anchors.fill: parent
+                    contentWidth: width
+                    contentHeight: root.contentHeight
+                    flickableDirection: Flickable.VerticalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+                    interactive: contentHeight > height
+                    clip: true
+                    Loader {
+                        id: contentLoader
+                        active: root.activeHere
+                        width: root.contentWidth
+                        height: root.contentHeight
+                        sourceComponent: root.currentComp
+                    }
+                }
             }
         }
     }
@@ -202,7 +214,7 @@ Item {
     }
     Loader {
         id: winfoLoader
-        active: Popouts.detachedMode === "winfo"
+        active: root.activeHere && Popouts.detachedMode === "winfo"
         sourceComponent: winfoComp
         x: root.winfoRect.x
         y: root.winfoRect.y

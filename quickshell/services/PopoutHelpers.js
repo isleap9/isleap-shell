@@ -56,14 +56,24 @@ function filterTrayEntries(entries, hiddenIcons) {
     return asList(entries).filter(entry => !!entry && !entry.passive && hidden.indexOf(entry.id) === -1);
 }
 
+function isRawIconSource(value) {
+    const text = String(value ?? "");
+    return text.startsWith("image://") || text.startsWith("file://")
+        || text.startsWith("qrc:/") || text.startsWith("/");
+}
+
 function resolveTrayIcon(id, icon, subs) {
     for (const sub of asList(subs)) {
         if (!sub || sub.id !== id)
             continue;
         if (sub.image)
             return { source: "image", value: String(sub.image) };
-        if (sub.icon)
-            return { source: "icon", value: String(sub.icon) };
+        if (sub.icon) {
+            const value = String(sub.icon);
+            return isRawIconSource(value)
+                ? { source: "raw", value: value }
+                : { source: "icon", value: value };
+        }
     }
 
     const raw = String(icon ?? "");
@@ -75,7 +85,22 @@ function resolveTrayIcon(id, icon, subs) {
         const file = slash !== -1 ? namePart.slice(slash + 1) : namePart;
         return { source: "themed", themed: file, fallback: path + "/" + file };
     }
+    if (isRawIconSource(raw))
+        return { source: "raw", value: raw };
     return { source: "icon", value: raw };
+}
+
+function hasMenuEntries(model) {
+    if (!model)
+        return false;
+    const list = Array.isArray(model)
+        ? model
+        : (model.values !== undefined ? Array.from(model.values || []) : []);
+    for (const entry of list) {
+        if (entry && entry.isSeparator !== true)
+            return true;
+    }
+    return false;
 }
 
 function editPassword(buffer, action) {

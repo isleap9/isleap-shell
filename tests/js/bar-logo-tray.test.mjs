@@ -25,10 +25,10 @@ test("tray filters hidden/passive icons and exposes popout signals", () => {
     const bar = read("quickshell/modules/frame/Bar.qml");
     assert.match(tray, /filterTrayEntries/);
     assert.match(tray, /resolveTrayIcon/);
-    assert.match(tray, /signal trayPopoutHovered/);
+    assert.ok(!tray.includes("trayPopoutHovered"));
     assert.match(tray, /signal trayPopoutRequested/);
     assert.match(tray, /anchorRoot/);
     assert.ok(!tray.includes("TrayMenu"));
-    assert.match(bar, /hoverTrayEnter/);
+    assert.ok(!bar.includes("hoverTrayEnter"));
     assert.match(bar, /togglePinnedTray/);
 });

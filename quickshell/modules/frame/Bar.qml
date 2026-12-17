@@ -312,12 +312,6 @@ Item {
         ActiveWindow {
             vertical: root.vertical
             anchorRoot: root
-            onPopoutHovered: (name, x, y, entered) => {
-                if (entered)
-                    Popouts.hoverEnter(name, root.screen.name, x, y);
-                else
-                    Popouts.hoverLeave();
-            }
             onPopoutRequested: (name, x, y) => Popouts.togglePinned(name, root.screen.name, x, y)
         }
     }
@@ -334,12 +328,6 @@ Item {
             vertical: root.vertical
             edge: root.edge
             anchorRoot: root
-            onTrayPopoutHovered: (item, x, y, entered) => {
-                if (entered)
-                    Popouts.hoverTrayEnter(root.screen.name, x, y, item);
-                else
-                    Popouts.hoverLeave();
-            }
             onTrayPopoutRequested: (item, x, y) => Popouts.togglePinnedTray(root.screen.name, x, y, item)
         }
     }
@@ -356,12 +344,6 @@ Item {
         StatusCapsule {
             vertical: root.vertical
             anchorRoot: root
-            onPopoutHovered: (name, x, y, entered) => {
-                if (entered)
-                    Popouts.hoverEnter(name, root.screen.name, x, y);
-                else
-                    Popouts.hoverLeave();
-            }
             onPopoutRequested: (name, x, y) => Popouts.togglePinned(name, root.screen.name, x, y)
         }
     }

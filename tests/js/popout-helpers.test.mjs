@@ -9,7 +9,7 @@ const H = loadQmlLibrary(path.join(dir, "PopoutHelpers.js"), [
     "isValidPopoutName", "statusPopoutName", "activeWindowPopoutMode", "filterTrayEntries",
     "resolveTrayIcon", "editPassword", "canConnectPassword", "formatDuration",
     "sortNetworksForPopout", "sortBluetoothDevices", "shouldCloseOnLeave", "fallbackAnchor",
-    "popoutWidth"
+    "popoutWidth", "hasMenuEntries"
 ]);
 
 test("popout names and status gating", () => {
@@ -47,6 +47,20 @@ test("tray filtering and icon descriptors", () => {
     assert.deepEqual(H.resolveTrayIcon("x", "/usr/share/icons/hicolor/32x32/apps/spotify.png?path=/usr/share/icons/hicolor/32x32/apps", []),
         { source: "themed", themed: "spotify.png", fallback: "/usr/share/icons/hicolor/32x32/apps/spotify.png" });
     assert.deepEqual(H.resolveTrayIcon("x", "discord", []), { source: "icon", value: "discord" });
+    assert.deepEqual(H.resolveTrayIcon("x", "image://icon/spotify", []), { source: "raw", value: "image://icon/spotify" });
+    assert.deepEqual(H.resolveTrayIcon("x", "/usr/share/icons/app.png", []), { source: "raw", value: "/usr/share/icons/app.png" });
+    assert.deepEqual(H.resolveTrayIcon("x", "file:///tmp/jar.png", []), { source: "raw", value: "file:///tmp/jar.png" });
+    assert.deepEqual(H.resolveTrayIcon("x", "spot", [{ id: "x", icon: "image://icon/custom" }]), { source: "raw", value: "image://icon/custom" });
+});
+
+test("empty menu guard understands Qt object models", () => {
+    assert.equal(H.hasMenuEntries(null), false);
+    assert.equal(H.hasMenuEntries(undefined), false);
+    assert.equal(H.hasMenuEntries({ values: [] }), false);
+    assert.equal(H.hasMenuEntries({ values: [{ isSeparator: true }] }), false);
+    assert.equal(H.hasMenuEntries({ values: [{ text: "Open" }] }), true);
+    assert.equal(H.hasMenuEntries([{ text: "Open" }]), true);
+    assert.equal(H.hasMenuEntries([]), false);
 });
 
 test("password reducer, duration and list sorting", () => {
