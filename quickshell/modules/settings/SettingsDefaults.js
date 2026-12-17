@@ -53,6 +53,11 @@ var launcher = {
 var dashboard = {
     enabled: true,
     openOnHover: true,
+    showDashboard: true,
+    showMedia: true,
+    showPerformance: true,
+    showWeather: true,
+    showClockSeconds: false,
     weather: {
         enabled: true,
         city: "",
@@ -66,6 +71,14 @@ var dashboard = {
         show: ["cpu", "gpu", "ram"],
         sparklines: true,
         barModule: false
+    },
+    performance: {
+        showCpu: true,
+        showGpu: true,
+        showMemory: true,
+        showStorage: true,
+        showNetwork: true,
+        showBattery: true
     }
 };
 

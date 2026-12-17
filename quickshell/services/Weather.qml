@@ -18,6 +18,7 @@ Singleton {
     readonly property bool enabled: Config.dashboard.weather.enabled
     readonly property string unit: Config.dashboard.weather.unit === "imperial" ? "imperial" : "metric"
     readonly property string tempUnit: root.unit === "imperial" ? "°F" : "°C"
+    readonly property string windUnit: root.unit === "imperial" ? "mph" : "km/h"
 
     readonly property var latValue: {
         const value = Config.dashboard.weather.lat;
@@ -244,11 +245,11 @@ Singleton {
         root.loading = true;
         let url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat
             + "&longitude=" + lon
-            + "&current=temperature_2m,apparent_temperature,weather_code"
-            + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-            + "&timezone=auto&forecast_days=5";
+            + "&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m"
+            + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
+            + "&timezone=auto&forecast_days=7";
         if (root.unit === "imperial")
-            url += "&temperature_unit=fahrenheit";
+            url += "&temperature_unit=fahrenheit&wind_speed_unit=mph";
         const xhr = new XMLHttpRequest();
         let finished = false;
 
@@ -305,7 +306,9 @@ Singleton {
             return;
         try {
             const data = JSON.parse(raw);
-            if (data && data.current && Array.isArray(data.daily)) {
+            // Schema 2 adds humidity/wind/sunrise/sunset and a 7-day forecast;
+            // ignore older caches so the next open fetches the new fields.
+            if (data && data.schema === 2 && data.current && Array.isArray(data.daily)) {
                 root.current = data.current;
                 root.daily = data.daily;
                 root.updatedAt = Number(data.updatedAt) || 0;
@@ -319,6 +322,7 @@ Singleton {
 
     function saveCache(): void {
         const payload = {
+            schema: 2,
             placeName: root.placeName,
             unit: root.unit,
             updatedAt: root.updatedAt,

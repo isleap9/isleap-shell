@@ -129,12 +129,29 @@ The shell never edits your main Hyprland config.
   prefix expands the drawer from 720 to 1040 px and shows a scrollable 4×2
   thumbnail grid (configurable columns/rows/aspect) with 2D arrow navigation,
   Enter to apply, Random card and a cached 4-color Matugen preview strip.
-- **Dashboard** (top edge; click the bar clock, hover the top frame edge when the bar is not on top, or run `qs ipc call drawers toggle dashboard`):
-  Open-Meteo weather (city geocoded once and stored as lat/lon, or enter
-  coordinates manually; metric/imperial; 5-day forecast; cached offline) and
-  system resource rings for CPU, GPU and RAM with a 60-second sparkline.
-  Polling only runs while the dashboard is open or the compact bar module is
-  enabled (`dashboard.resources.barModule`).
+- **Dashboard** (top edge; click the bar clock, hover the top frame edge when
+  the bar is not on top, or run `qs ipc call drawers toggle dashboard`):
+  a swipeable, four-tab drawer modelled on Caelestia's layout (fresh QML, no
+  code copied):
+  - **Dashboard** — profile card (avatar, OS logo, Hyprland chip, uptime),
+    small weather, folding clock (optional seconds), month calendar, resource
+    rings (CPU/GPU/RAM/storage, configurable) and a media mini card.
+  - **Media** — cover art with animated visualiser bars (decorative, not
+    audio-reactive), now playing details, seek bar, shuffle/prev/play/next/loop
+    and synced lyrics from LRCLIB (no API key; needs network, cached per track
+    for the session).
+  - **Performance** — CPU/GPU hero cards (name, usage ring, temperature bar,
+    optional 60 s sparkline), memory and storage rings (click the disk pill to
+    cycle mounts), network graph with speeds/totals and a battery tank on
+    laptops.
+  - **Weather** — Open-Meteo current conditions, sunrise/sunset, humidity,
+    feels like, wind and a 7-day forecast (city geocoded once and stored as
+    lat/lon; metric/imperial; cached offline).
+  Tabs and Performance widgets can be toggled in Settings → Dashboard; switch
+  tabs with `qs ipc call dashboard tab <dashboard|media|performance|weather>`
+  or `qs ipc call dashboard current`. Resource, storage, network and uptime
+  polling only runs while the dashboard is open (or the compact bar module is
+  enabled for CPU/RAM).
 - **Control center** (right, full height): Wi-Fi, Bluetooth, dark mode, night
   light, DND, game mode, volume/brightness sliders, MPRIS media card and
   notifications.
@@ -147,6 +164,7 @@ Useful IPC calls:
 qs ipc call drawers list
 qs ipc call drawers toggle launcher
 qs ipc call drawers toggle dashboard
+qs ipc call dashboard tab weather
 qs ipc call drawers toggle controlcenter
 qs ipc call drawers toggle power
 qs ipc call settings showPage dashboard
@@ -197,12 +215,18 @@ Include snippets for existing app configs:
   Appearance → Regenerate) and check
   `~/.local/state/isleap-shell/colors.json`. The shell falls back to the
   palette in `config/Appearance.qml` if the file is missing.
-- **GPU ring missing**: install `nvidia-utils` so `nvidia-smi` is on `PATH`;
-  the ring hides automatically when `nvidia-smi` fails or no NVIDIA GPU exists.
+- **GPU ring / GPU card missing**: install `nvidia-utils` so `nvidia-smi` is
+  on `PATH`; the GPU ring and Performance GPU card hide automatically when
+  `nvidia-smi` fails or no NVIDIA GPU exists.
 - **Weather says offline / empty**: check Settings → Dashboard for a city or
   coordinates and network access to `api.open-meteo.com`. The last successful
-  forecast is cached in `~/.local/state/isleap-shell/weather-cache.json` and
-  is shown with an “Offline” badge if refreshing fails.
+  forecast (schema 2, 7-day with humidity/wind/sunrise/sunset) is cached in
+  `~/.local/state/isleap-shell/weather-cache.json` and the last response is
+  kept when refreshing fails. Older cache files are ignored and refetched.
+- **No lyrics on the Media tab**: lyrics come from `lrclib.net` (a network
+  request is made when the Media tab opens); instrumental tracks show
+  “Instrumental track”, missing matches show “No lyrics found”. Cache is
+  in-memory per track for the session.
 - **Wallpaper picker empty**: choose the folder in Settings → Launcher →
   Wallpaper picker (default `~/Pictures/walls`; this machine is set to
   `~/Pictures/Wallpapers`). Thumbnails are decoded asynchronously at 480×300.

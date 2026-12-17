@@ -6,8 +6,8 @@ import qs.services
 import qs.modules.settings
 import "../SettingsDefaults.js" as Defaults
 
-// Dashboard settings: weather location, units and refresh interval, plus
-// system resource rings, polling interval, sparklines and bar module toggle.
+// Dashboard settings: tabs, clock seconds, weather location/units/refresh,
+// main-tab resource rings, polling interval and Performance tab widgets.
 ColumnLayout {
     id: root
 
@@ -16,6 +16,11 @@ ColumnLayout {
     function resetPage(): void {
         Config.dashboard.enabled = Defaults.dashboard.enabled;
         Config.dashboard.openOnHover = Defaults.dashboard.openOnHover;
+        Config.dashboard.showDashboard = Defaults.dashboard.showDashboard;
+        Config.dashboard.showMedia = Defaults.dashboard.showMedia;
+        Config.dashboard.showPerformance = Defaults.dashboard.showPerformance;
+        Config.dashboard.showWeather = Defaults.dashboard.showWeather;
+        Config.dashboard.showClockSeconds = Defaults.dashboard.showClockSeconds;
         Config.dashboard.weather.enabled = Defaults.dashboard.weather.enabled;
         Config.dashboard.weather.city = Defaults.dashboard.weather.city;
         Config.dashboard.weather.lat = Defaults.dashboard.weather.lat;
@@ -26,6 +31,12 @@ ColumnLayout {
         Config.dashboard.resources.show = Defaults.dashboard.resources.show.slice();
         Config.dashboard.resources.sparklines = Defaults.dashboard.resources.sparklines;
         Config.dashboard.resources.barModule = Defaults.dashboard.resources.barModule;
+        Config.dashboard.performance.showCpu = Defaults.dashboard.performance.showCpu;
+        Config.dashboard.performance.showGpu = Defaults.dashboard.performance.showGpu;
+        Config.dashboard.performance.showMemory = Defaults.dashboard.performance.showMemory;
+        Config.dashboard.performance.showStorage = Defaults.dashboard.performance.showStorage;
+        Config.dashboard.performance.showNetwork = Defaults.dashboard.performance.showNetwork;
+        Config.dashboard.performance.showBattery = Defaults.dashboard.performance.showBattery;
     }
 
     function hasMetric(name: string): bool {
@@ -34,7 +45,7 @@ ColumnLayout {
 
     function setMetric(name: string, enabled: bool): void {
         const current = Config.dashboard.resources.show ?? [];
-        const order = ["cpu", "gpu", "ram"];
+        const order = ["cpu", "gpu", "ram", "storage"];
         const next = order.filter(metric => metric === name ? enabled : current.includes(metric));
         Config.dashboard.resources.show = next;
     }
@@ -53,7 +64,7 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         title: "Dashboard"
-        subtitle: "Top-edge dashboard with weather and system resources."
+        subtitle: "Top-edge tabbed dashboard: Dashboard, Media, Performance and Weather."
 
         SettingRow {
             Layout.fillWidth: true
@@ -74,6 +85,61 @@ ColumnLayout {
             M3Switch {
                 checked: Config.dashboard.openOnHover
                 onToggled: checked => Config.dashboard.openOnHover = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Dashboard tab"
+            description: "Profile, small weather, folding clock, calendar, resource rings and media mini card."
+
+            M3Switch {
+                checked: Config.dashboard.showDashboard
+                onToggled: checked => Config.dashboard.showDashboard = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Media tab"
+            description: "Cover visualiser, now playing details, seek/transport controls and synced lyrics."
+
+            M3Switch {
+                checked: Config.dashboard.showMedia
+                onToggled: checked => Config.dashboard.showMedia = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Performance tab"
+            description: "CPU/GPU cards, memory, storage, network graph and battery tank."
+
+            M3Switch {
+                checked: Config.dashboard.showPerformance
+                onToggled: checked => Config.dashboard.showPerformance = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Weather tab"
+            description: "Current conditions, sunrise/sunset, humidity, feels like, wind and 7-day forecast."
+
+            M3Switch {
+                checked: Config.dashboard.showWeather
+                onToggled: checked => Config.dashboard.showWeather = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Clock seconds"
+            description: "Show seconds (with dots) on the main tab folding clock."
+
+            M3Switch {
+                checked: Config.dashboard.showClockSeconds
+                onToggled: checked => Config.dashboard.showClockSeconds = checked
             }
         }
     }
@@ -171,7 +237,7 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         title: "System resources"
-        subtitle: "CPU, GPU and RAM ring gauges with a 60-second load sparkline. Polling only runs while the dashboard is open or the bar module is on."
+        subtitle: "Rings on the main dashboard tab (CPU, GPU, RAM, storage). Storage, network speeds and uptime are sampled only while the dashboard is open."
 
         SettingRow {
             Layout.fillWidth: true
@@ -225,8 +291,19 @@ ColumnLayout {
 
         SettingRow {
             Layout.fillWidth: true
+            label: "Storage ring"
+            description: "Disk usage for the primary mount (click the disk pill on the Performance tab to switch disks)."
+
+            M3Switch {
+                checked: root.hasMetric("storage")
+                onToggled: checked => root.setMetric("storage", checked)
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
             label: "Sparklines"
-            description: "Thin 60-second CPU and GPU load history below the rings."
+            description: "Show the 60-second CPU/GPU load history on the Performance tab hero cards."
 
             M3Switch {
                 checked: Config.dashboard.resources.sparklines
@@ -242,6 +319,78 @@ ColumnLayout {
             M3Switch {
                 checked: Config.dashboard.resources.barModule
                 onToggled: checked => Config.dashboard.resources.barModule = checked
+            }
+        }
+    }
+
+    Card {
+        Layout.fillWidth: true
+        title: "Performance tab widgets"
+        subtitle: "Choose which cards appear on the Performance tab. GPU is hidden automatically when nvidia-smi is unavailable; the battery tank only appears on laptops."
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "CPU card"
+            description: "Usage ring, processor name, temperature and load bar."
+
+            M3Switch {
+                checked: Config.dashboard.performance.showCpu
+                onToggled: checked => Config.dashboard.performance.showCpu = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "GPU card"
+            description: "NVIDIA utilization, model name, temperature and load bar."
+
+            M3Switch {
+                checked: Config.dashboard.performance.showGpu
+                onToggled: checked => Config.dashboard.performance.showGpu = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Memory card"
+            description: "RAM ring with used / total GB."
+
+            M3Switch {
+                checked: Config.dashboard.performance.showMemory
+                onToggled: checked => Config.dashboard.performance.showMemory = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Storage card"
+            description: "Primary disk ring with used / total size and disk selector pill."
+
+            M3Switch {
+                checked: Config.dashboard.performance.showStorage
+                onToggled: checked => Config.dashboard.performance.showStorage = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Network card"
+            description: "Download/upload graph, current speeds and session totals from /proc/net/dev."
+
+            M3Switch {
+                checked: Config.dashboard.performance.showNetwork
+                onToggled: checked => Config.dashboard.performance.showNetwork = checked
+            }
+        }
+
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Battery tank"
+            description: "Vertical battery level card on laptops."
+
+            M3Switch {
+                checked: Config.dashboard.performance.showBattery
+                onToggled: checked => Config.dashboard.performance.showBattery = checked
             }
         }
     }

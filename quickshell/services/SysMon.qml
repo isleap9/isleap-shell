@@ -26,12 +26,14 @@ Singleton {
     readonly property int maxSamples: Math.max(2, Math.ceil(60000 / root.interval))
 
     property real cpuPercent: 0
+    property string cpuName: ""
     property real ramPercent: 0
     property real ramUsedGb: 0
     property real ramTotalGb: 0
     property real cpuTemp: -1
 
     property bool gpuAvailable: false
+    property string gpuName: ""
     property real gpuPercent: 0
     property real gpuTemp: -1
     property real gpuMemUsed: 0
@@ -44,6 +46,7 @@ Singleton {
     property bool polling: false
 
     readonly property string pollScript: `cpu=$(head -n 1 /proc/stat)
+cpu_name=$(awk -F': ' '/model name/ {print $2; exit}' /proc/cpuinfo 2>/dev/null)
 mem=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {print t, a}' /proc/meminfo)
 temp=""
 for d in /sys/class/hwmon/hwmon*; do
@@ -55,9 +58,10 @@ for d in /sys/class/hwmon/hwmon*; do
 done
 gpu=""
 if command -v nvidia-smi >/dev/null 2>&1; then
-  gpu=$(nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -n 1)
+  gpu=$(nvidia-smi --query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -n 1)
 fi
 printf 'CPU %s\\n' "$cpu"
+printf 'CPUNAME %s\\n' "$cpu_name"
 printf 'MEM %s\\n' "$mem"
 printf 'TEMP %s\\n' "$temp"
 printf 'GPU %s\\n' "$gpu"`
@@ -119,7 +123,11 @@ printf 'GPU %s\\n' "$gpu"`
 
         for (const raw of String(text || "").split("\n")) {
             const line = raw.trim();
-            if (line.startsWith("CPU ")) {
+            if (line.startsWith("CPUNAME ")) {
+                const name = line.slice(8).trim();
+                if (name.length > 0)
+                    root.cpuName = name;
+            } else if (line.startsWith("CPU ")) {
                 cpuLine = line.slice(4);
             } else if (line.startsWith("MEM ")) {
                 const parts = line.slice(4).trim().split(/\s+/);
@@ -158,13 +166,16 @@ printf 'GPU %s\\n' "$gpu"`
 
         if (gpuLine.length > 0) {
             const parts = gpuLine.split(",").map(part => part.trim());
-            if (parts.length >= 4) {
-                const util = Number(parts[0]);
-                const temp = Number(parts[1]);
-                const used = Number(parts[2]);
-                const total = Number(parts[3]);
+            if (parts.length >= 5) {
+                const name = parts[0];
+                const util = Number(parts[1]);
+                const temp = Number(parts[2]);
+                const used = Number(parts[3]);
+                const total = Number(parts[4]);
                 if ([util, temp, used, total].every(value => isFinite(value))) {
                     root.gpuAvailable = true;
+                    if (name.length > 0)
+                        root.gpuName = name;
                     root.gpuPercent = root.clampPercent(util);
                     root.gpuTemp = temp;
                     root.gpuMemUsed = used;

@@ -45,6 +45,10 @@ Singleton {
     readonly property bool canToggle: player ? !!player.canTogglePlaying : false
     readonly property bool canSeek: player ? !!player.canSeek : false
     readonly property real length: player ? (player.length || 0) : 0
+    readonly property bool shuffleSupported: player ? !!player.shuffleSupported : false
+    readonly property bool shuffle: player ? !!player.shuffle : false
+    readonly property bool loopSupported: player ? !!player.loopSupported : false
+    readonly property int loopState: player ? player.loopState : MprisLoopState.None
 
     property int tick: 0
 
@@ -63,8 +67,11 @@ Singleton {
 
     function formatTime(seconds): string {
         const total = Math.max(0, Math.floor(Number(seconds) || 0));
-        const minutes = Math.floor(total / 60);
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
         const secs = total % 60;
+        if (hours > 0)
+            return hours + ":" + String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
         return minutes + ":" + (secs < 10 ? "0" : "") + secs;
     }
 
@@ -94,6 +101,30 @@ Singleton {
             player.position = target * lengthValue;
         else
             player.seek(target * lengthValue - root.position);
+    }
+
+    function seekTo(seconds: real): void {
+        const lengthValue = root.length;
+        if (lengthValue <= 0)
+            return;
+        root.seek(Math.max(0, Math.min(1, seconds / lengthValue)));
+    }
+
+    function toggleShuffle(): void {
+        if (player && player.shuffleSupported)
+            player.shuffle = !player.shuffle;
+    }
+
+    // None -> Track -> Playlist -> None, matching the usual player order.
+    function cycleLoop(): void {
+        if (!player || !player.loopSupported)
+            return;
+        if (player.loopState === MprisLoopState.None)
+            player.loopState = MprisLoopState.Track;
+        else if (player.loopState === MprisLoopState.Track)
+            player.loopState = MprisLoopState.Playlist;
+        else
+            player.loopState = MprisLoopState.None;
     }
 
     // MPRIS position is not reactive by default; nudge it once a second while

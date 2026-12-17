@@ -107,6 +107,11 @@ Singleton {
             property JsonObject dashboard: JsonObject {
                 property bool enabled: true
                 property bool openOnHover: true
+                property bool showDashboard: true
+                property bool showMedia: true
+                property bool showPerformance: true
+                property bool showWeather: true
+                property bool showClockSeconds: false
 
                 property JsonObject weather: JsonObject {
                     property bool enabled: true
@@ -122,6 +127,15 @@ Singleton {
                     property list<string> show: ["cpu", "gpu", "ram"]
                     property bool sparklines: true
                     property bool barModule: false
+                }
+
+                property JsonObject performance: JsonObject {
+                    property bool showCpu: true
+                    property bool showGpu: true
+                    property bool showMemory: true
+                    property bool showStorage: true
+                    property bool showNetwork: true
+                    property bool showBattery: true
                 }
             }
 

@@ -18,6 +18,9 @@ Singleton {
     property string current: ""
     property string targetScreen: ""
     property string lastSection: "audio"
+    property string dashboardTab: "dashboard"
+
+    readonly property var dashboardTabs: ["dashboard", "media", "performance", "weather"]
 
     readonly property bool anyOpen: current !== ""
     readonly property bool launcherOpen: current === "launcher"
@@ -124,6 +127,12 @@ Singleton {
         return root.current === name;
     }
 
+    function setDashboardTab(id: string): void {
+        if (root.dashboardTabs.indexOf(id) === -1)
+            return;
+        root.dashboardTab = id;
+    }
+
     IpcHandler {
         target: "drawers"
 
@@ -145,6 +154,18 @@ Singleton {
 
         function isOpen(name: string): bool {
             return root.isOpen(name);
+        }
+    }
+
+    IpcHandler {
+        target: "dashboard"
+
+        function tab(id: string): void {
+            root.setDashboardTab(id);
+        }
+
+        function current(): string {
+            return root.dashboardTab;
         }
     }
 }
