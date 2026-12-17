@@ -1,0 +1,181 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
+import qs.components
+import qs.config
+import qs.services
+
+ColumnLayout {
+    id: root
+
+    property var stack: []
+
+    readonly property var trayItem: Popouts.trayItem
+    readonly property var currentMenu: root.stack.length > 0
+        ? root.stack[root.stack.length - 1]
+        : (root.trayItem ? root.trayItem.menu : null)
+
+    spacing: 4
+    implicitWidth: 300
+
+    function popSubmenu(): void {
+        if (root.stack.length === 0)
+            return;
+        root.stack = root.stack.slice(0, -1);
+        Popouts.setTrayDepth(root.stack.length);
+    }
+
+    function handleEscape(): bool {
+        if (root.stack.length > 0) {
+            root.popSubmenu();
+            return true;
+        }
+        return false;
+    }
+
+    function handleBackspace(): bool {
+        if (root.stack.length > 0) {
+            root.popSubmenu();
+            return true;
+        }
+        return false;
+    }
+
+    Component.onCompleted: Qt.callLater(() => {
+        if (!opener.children || opener.children.length === 0)
+            Popouts.close();
+    })
+
+    Connections {
+        target: Popouts
+
+        function onTrayItemChanged() {
+            if (Popouts.currentName === "traymenu") {
+                root.stack = [];
+                Popouts.setTrayDepth(0);
+            }
+        }
+
+        function onCurrentNameChanged() {
+            if (Popouts.currentName !== "traymenu") {
+                root.stack = [];
+                Popouts.setTrayDepth(0);
+            }
+        }
+    }
+
+    QsMenuOpener {
+        id: opener
+        menu: root.currentMenu
+    }
+
+    StyledRect {
+        Layout.fillWidth: true
+        visible: root.stack.length > 0
+        Layout.preferredHeight: visible ? implicitHeight : 0
+        implicitHeight: 36
+        radius: 18
+        color: Colors.secondary_container
+
+        RowLayout {
+            anchors.centerIn: parent
+            spacing: 6
+
+            MaterialIcon {
+                icon: "chevron_left"
+                size: 18
+                color: Colors.on_secondary_container
+            }
+
+            Text {
+                text: "Back"
+                color: Colors.on_secondary_container
+                font.family: Appearance.fonts.ui
+                font.pixelSize: Appearance.fonts.body
+            }
+        }
+
+        DashState {
+            anchors.fill: parent
+            radius: 18
+            color: Colors.on_secondary_container
+            onClicked: root.popSubmenu()
+        }
+    }
+
+    Repeater {
+        model: opener.children
+
+        delegate: Item {
+            id: menuRow
+
+            required property var modelData
+            readonly property var entry: menuRow.modelData
+            readonly property bool isSeparator: menuRow.entry ? menuRow.entry.isSeparator === true : false
+            readonly property bool hasIcon: !!(menuRow.entry && menuRow.entry.icon && String(menuRow.entry.icon).length > 0)
+
+            Layout.fillWidth: true
+            implicitHeight: menuRow.isSeparator ? 1 : 36
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 1
+                visible: menuRow.isSeparator
+                color: Colors.outline_variant
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                spacing: 8
+                visible: !menuRow.isSeparator
+
+                IconImage {
+                    visible: menuRow.hasIcon
+                    implicitSize: 18
+                    asynchronous: true
+                    source: menuRow.hasIcon ? menuRow.entry.icon : ""
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: menuRow.entry ? String(menuRow.entry.text || "").replace(/_(?!_)/g, "") : ""
+                    elide: Text.ElideRight
+                    color: menuRow.entry && menuRow.entry.enabled ? Colors.on_surface : Colors.outline
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: Appearance.fonts.body
+                }
+
+                MaterialIcon {
+                    visible: !!(menuRow.entry && menuRow.entry.hasChildren === true)
+                    icon: "chevron_right"
+                    size: 18
+                    color: Colors.on_surface_variant
+                }
+            }
+
+            DashState {
+                visible: !menuRow.isSeparator
+                anchors.fill: parent
+                radius: 18
+                color: Colors.on_surface
+                disabled: !menuRow.entry || menuRow.entry.enabled === false
+                onClicked: {
+                    const entry = menuRow.entry;
+                    if (!entry)
+                        return;
+                    if (entry.hasChildren) {
+                        root.stack = root.stack.concat([entry]);
+                        Popouts.setTrayDepth(root.stack.length);
+                    } else {
+                        entry.triggered();
+                        Popouts.close();
+                    }
+                }
+            }
+        }
+    }
+}

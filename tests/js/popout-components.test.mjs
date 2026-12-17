@@ -74,3 +74,19 @@ test("bluetooth and battery popouts are implemented and registered", () => {
     assert.match(host, /case "bluetooth"/);
     assert.match(host, /case "battery"/);
 });
+
+test("keyboard layout and tray menu popouts are implemented and registered", () => {
+    const kb = read("quickshell/modules/popouts/KbLayoutPopout.qml");
+    const tray = read("quickshell/modules/popouts/TrayMenuPopout.qml");
+    const host = read("quickshell/modules/popouts/PopoutHost.qml");
+    assert.match(kb, /switchToLayout/);
+    assert.match(kb, /XKB limitation: maximum 4 layouts allowed/);
+    assert.match(kb, /refreshLayouts/);
+    assert.match(tray, /QsMenuOpener/);
+    assert.match(tray, /popSubmenu/);
+    assert.match(tray, /handleBackspace/);
+    assert.match(host, /KbLayoutPopout/);
+    assert.match(host, /TrayMenuPopout/);
+    assert.match(host, /case "kblayout"/);
+    assert.match(host, /case "traymenu"/);
+});

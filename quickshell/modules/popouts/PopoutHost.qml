@@ -72,6 +72,10 @@ Item {
             return bluetoothComp;
         case "battery":
             return batteryComp;
+        case "kblayout":
+            return kblayoutComp;
+        case "traymenu":
+            return traymenuComp;
         default:
             return null;
         }
@@ -285,6 +289,16 @@ Item {
     Component {
         id: batteryComp
         BatteryPopout {}
+    }
+
+    Component {
+        id: kblayoutComp
+        KbLayoutPopout {}
+    }
+
+    Component {
+        id: traymenuComp
+        TrayMenuPopout {}
     }
 
     Component {
