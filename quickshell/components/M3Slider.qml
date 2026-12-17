@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import qs.components
@@ -10,6 +11,8 @@ import qs.components
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property real value: 0
     property string icon: ""
     property string label: ""
@@ -107,8 +110,8 @@ Item {
             visible: root.label.length > 0
             text: root.label
             color: root.current > 0.72 ? Colors.on_primary : Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             font.weight: Font.Medium
 
             Behavior on color {
@@ -121,8 +124,8 @@ Item {
             visible: root.showValue
             text: root.percent + "%"
             color: root.current > 0.68 ? Colors.on_primary : Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
             font.weight: Font.Medium
 
             Behavior on color {

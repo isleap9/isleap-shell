@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import qs.components
@@ -7,6 +8,8 @@ import qs.components
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string label: ""
     property bool selected: false
     property bool interactive: true
@@ -29,8 +32,8 @@ Item {
             anchors.centerIn: parent
             text: root.label
             color: root.selected ? Colors.on_secondary_container : Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
             font.weight: root.selected ? Font.Medium : Font.Normal
 
             Behavior on color {

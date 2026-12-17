@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 
@@ -6,6 +7,8 @@ import qs.services
 StyledRect {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string icon: ""
     property string label: ""
 
@@ -29,8 +32,8 @@ StyledRect {
         width: Math.max(0, parent.width - 20)
         text: root.label
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.caption
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.caption
         font.weight: Font.Medium
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter

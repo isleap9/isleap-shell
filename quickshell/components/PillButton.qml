@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.config
 import qs.services
@@ -9,6 +10,8 @@ import qs.components
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string text: ""
     property string icon: ""
     property bool filled: false
@@ -56,9 +59,9 @@ Item {
         Text {
             text: root.text
             color: root.filled ? Colors.on_primary : Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
-            font.weight: Appearance.fonts.weightMedium
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
+            font.weight: screenTokens.fonts.weightMedium
 
             Behavior on color {
                 CAnim {}

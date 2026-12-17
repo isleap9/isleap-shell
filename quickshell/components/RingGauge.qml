@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 
@@ -7,6 +8,8 @@ import qs.services
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property real value: 0
     property real thickness: 10
     property color progressColor: Colors.primary
@@ -73,8 +76,8 @@ Item {
         visible: root.showLabel
         text: root.label.length > 0 ? root.label : Math.round(root.displayedValue) + "%"
         color: root.textColor
-        font.family: Appearance.fonts.ui
+        font.family: screenTokens.fonts.ui
         font.pixelSize: root.labelSize
-        font.weight: Appearance.fonts.weightMedium
+        font.weight: screenTokens.fonts.weightMedium
     }
 }

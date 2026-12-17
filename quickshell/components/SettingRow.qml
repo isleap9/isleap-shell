@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.config
 import qs.services
@@ -8,6 +9,8 @@ import qs.services
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string label: ""
     property string description: ""
     property string icon: ""
@@ -54,9 +57,9 @@ Item {
                 Layout.fillWidth: true
                 text: root.label
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
-                font.weight: Appearance.fonts.weightRegular
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
+                font.weight: screenTokens.fonts.weightRegular
                 elide: Text.ElideRight
             }
 
@@ -65,8 +68,8 @@ Item {
                 visible: root.description.length > 0
                 text: root.description
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 wrapMode: Text.WordWrap
             }
         }

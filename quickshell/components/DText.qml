@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 
@@ -7,6 +8,8 @@ import qs.services
 Text {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property real size: 12
     property int weight: Font.Normal
     property bool italic: false
@@ -15,7 +18,7 @@ Text {
     color: Colors.on_surface
     textFormat: Text.PlainText
     renderType: Text.NativeRendering
-    font.family: Appearance.fonts.ui
+    font.family: screenTokens.fonts.ui
     font.pointSize: root.size
     font.weight: root.weight
     font.italic: root.italic

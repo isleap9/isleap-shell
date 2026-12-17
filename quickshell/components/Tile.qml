@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.config
 import qs.services
@@ -8,6 +9,8 @@ import qs.components
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property bool checked: false
     property string icon: ""
     property string label: ""
@@ -82,7 +85,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.label
                 color: root.checked ? Colors.on_primary_container : Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 13
                 font.weight: Font.Medium
                 elide: Text.ElideRight
@@ -98,7 +101,7 @@ Item {
                 visible: root.subtitle.length > 0
                 text: root.subtitle
                 color: root.checked ? Colors.on_primary_container : Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 11
                 elide: Text.ElideRight
                 maximumLineCount: 1

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -7,6 +8,8 @@ import qs.services
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var options: []
     property string value: ""
     property int segmentWidth: 88
@@ -89,9 +92,9 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     color: segment.active ? Colors.on_secondary_container : Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
-                    font.weight: segment.active ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
+                    font.weight: segment.active ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
 
                     Behavior on color {
                         CAnim {}

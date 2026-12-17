@@ -9,6 +9,8 @@ import qs.services
 Row {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var actions: []
     property string body: ""
     property bool expanded: false
@@ -16,7 +18,7 @@ Row {
 
     signal closeRequested(bool dismissNotification)
 
-    spacing: Appearance.spacing.xs
+    spacing: screenTokens.spacing.xs
     height: actionHeight
     opacity: root.expanded ? 1 : 0
     enabled: root.expanded

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import qs.components
@@ -7,6 +8,8 @@ import qs.components
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string icon: ""
     property int iconSize: 20
     property int diameter: 40
@@ -23,7 +26,7 @@ Item {
         id: background
         anchors.fill: parent
         color: root.background
-        radius: mouse.containsMouse ? Appearance.radii.iconHover : root.diameter / 2
+        radius: mouse.containsMouse ? screenTokens.radii.iconHover : root.diameter / 2
         scale: mouse.pressed ? 0.95 : 1.0
 
         Behavior on color {

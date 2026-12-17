@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.config
 import qs.services
@@ -8,6 +9,8 @@ import qs.components
 Item {
     id: root
 
+
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string title: ""
     property string subtitle: ""
     property int padding: 20
@@ -19,7 +22,7 @@ Item {
 
     StyledRect {
         anchors.fill: parent
-        radius: Appearance.radii.card
+        radius: screenTokens.radii.card
         color: Colors.surface_container_high
 
         Behavior on color {
@@ -43,9 +46,9 @@ Item {
                 visible: root.title.length > 0
                 text: root.title
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.sectionTitle
-                font.weight: Appearance.fonts.weightMedium
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.sectionTitle
+                font.weight: screenTokens.fonts.weightMedium
                 wrapMode: Text.WordWrap
             }
 
@@ -54,8 +57,8 @@ Item {
                 visible: root.subtitle.length > 0
                 text: root.subtitle
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.secondary
                 wrapMode: Text.WordWrap
             }
         }
