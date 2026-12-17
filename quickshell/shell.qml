@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.config
 import qs.services
+import qs.daemons
 import qs.modules
 import qs.modules.frame
 import qs.modules.settings
@@ -12,6 +13,9 @@ ShellRoot {
         Wallpaper.ensureStarted();
         Toaster;
         SessionManager;
+        BatteryMonitor;
+        IdleInhibit;
+        IdleMonitors;
     }
 
     Variants {
