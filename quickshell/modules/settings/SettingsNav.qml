@@ -179,13 +179,15 @@ ColumnLayout {
 
             Column {
                 id: navColumn
-                width: navFlick.width
+                // Reserve a gutter on the right so the scrollbar never overlaps
+                // the active pill or hover surfaces.
+                width: navFlick.width - 20
                 spacing: 2
 
                 SettingsSearchResults {
                     visible: opacity > 0.001
                     opacity: root.searching ? 1 : 0
-                    width: navFlick.width
+                    width: navColumn.width
                     results: root.searchResults
                     pages: root.pages
                     onResultSelected: pageId => root.resultSelected(pageId)
