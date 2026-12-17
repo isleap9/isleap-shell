@@ -49,6 +49,12 @@ State and user settings:
 - `~/.config/isleap-shell/config.json` — written and watched by
   `quickshell/config/Config.qml`. Missing keys use defaults; edits from the
   settings window apply live.
+- `~/.config/isleap-shell/tokens.json` — optional sparse overrides for the
+  internal shell design tokens (see “Shell tokens” below).
+- `~/.config/isleap-shell/monitors/<screen>/config.json` — optional sparse
+  per-monitor config overrides (see “Per-monitor configuration” below).
+- `~/.config/isleap-shell/monitors/<screen>/tokens.json` — optional sparse
+  per-monitor token overrides for radii, spacing and fonts.
 - `~/.config/isleap-shell/cli.json` — CLI-only settings (`toggles`,
   `resizer.rules`, `record.extraArgs`, `theme`/`wallpaper` postHooks).
 - `~/.config/isleap-shell/templates/` — optional Caelestia-style user templates
@@ -62,6 +68,121 @@ State and user settings:
   used when offline.
 - `~/.local/state/isleap-shell/launcher.json` — application launch
   frequencies used for launcher result ordering.
+
+### Per-monitor configuration
+
+Besides the global `config.json`, each connected screen (using its Hyprland
+monitor name such as `DP-1`) can override any per-monitor setting in its own
+sparse file:
+
+`~/.config/isleap-shell/monitors/<screen>/config.json`
+
+Only the keys you write need to be present; every other key inherits from the
+global `config.json`, key by key. Files are watched and applied live, and
+writes (for example through the `Config.forScreen(screen)` API used by future
+settings pages) stay sparse, create the monitor directory on first write, and
+preserve unrelated keys. Malformed JSON or a non-object root is ignored (the
+screen falls back to global values) and its writes are refused until fixed;
+wrong-typed entries in a valid file are ignored per key and preserved on
+unrelated writes. Empty `""` is the writable global root; invalid screen names
+(for example ones containing `/`, `\` or `..`) resolve read-only to globals
+and never touch files.
+
+Per-monitor overrides are supported for every setting except these global-only
+keys (matching Caelestia's global-only model):
+
+- Entire sections: `monitors`, `fileManager`, `theming`, `keybinds`,
+  `services`.
+- `appearance`: `mode`, `schemeType`, `schemeName`, `schemeFlavour`,
+  `contrast`, `wallpaper`, `wallpaperDir`, `avatar`, `customSeed`,
+  `animScale`, `curvePreset`, `transparency.*`.
+- `general`: `logo`, `language`, `apps.*`, `idle.*`, `battery.*`.
+- `bar`: `workspaces.workspaceIcons`, `workspaces.specialWorkspaceIcons`,
+  `workspaces.ignoredTags`, `workspaces.windowIcons`, `tray.iconSubs`,
+  `tray.hiddenIcons`.
+- `launcher`: `specialPrefix`, `enableDangerousActions`, `vimKeybinds`,
+  `favouriteApps`, `hiddenApps`, `prefixes.*`, `useFuzzy.*`, `actions`,
+  `wallpapers.dir`.
+- `dashboard`: `weather.*`, `mediaUpdateInterval`, `resources.intervalMs`.
+- `notifications`: `timeoutMs`, `doNotDisturb`, `expire`, `fullscreen`,
+  `fullscreenExpireTimeout`, `actionOnClick`.
+- `utilities`: `toasts.*`, `vpn.*`, `gameMode.*`.
+- `lock`: `enabled`, `enableFprint`, `maxFprintTries`, `enableFaceAuth`,
+  `faceAuthProvider`, `maxFaceAuthTries`, `triggerFaceAuthOnWake`,
+  `enableSessionControls`.
+- `nexus.networkRescanInterval`; `paths.lyricsDir`.
+
+`osd`, `session`, `sidebar`, `drawers` and `background` have no global-only
+keys. Global-only reads through a screen proxy return the global value and
+overlay writes to them are ignored. The shell resolves per-window screen
+config in pure QML (`QsWindow.window.screen.name`) — no compiled QML plugin or
+build step is required.
+
+Useful `Config` APIs: `Config.forScreen(screen)`,
+`Config.screenError(screen)`, `Config.resetScreenOption(screen, "section.key")`
+(removes one override so it inherits global again), `Config.resetScreen(screen)`
+(clears the monitor file) and `Config.isGlobalOnly("section.key")`. The
+existing settings window still edits the global `config.json` only; a
+per-monitor editor is planned for the Settings/Nexus slice. Global edits do
+not remove existing per-monitor overrides.
+
+### Shell tokens
+
+Internal design tokens (radii, spacing, typography and motion) can be
+overridden without editing QML. Global overrides live in
+`~/.config/isleap-shell/tokens.json`; per-monitor overrides for radii,
+spacing and fonts live in `monitors/<screen>/tokens.json`. Files are sparse
+JSON objects, watched live, and validated per key (invalid/unknown values fall
+back to the next layer or built-in default; malformed JSON/non-object root
+sets `Appearance.loadError`/`Appearance.screenError(screen)` and refuses writes
+rather than clobbering the file). All keys and built-in defaults:
+
+```json
+{
+  "radii": { "iconHover": 14, "small": 12, "medium": 16, "card": 24,
+             "cardLarge": 28, "drawer": 36, "flare": 28 },
+  "spacing": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "xxl": 32 },
+  "fonts": { "body": 14, "secondary": 13, "caption": 12, "sectionTitle": 16,
+             "pageTitle": 28, "clock": 168, "terminal": 14,
+             "weightLight": 300, "weightRegular": 400, "weightMedium": 500 },
+  "anim": {
+    "small": 200, "normal": 400, "large": 600, "extraLarge": 1000,
+    "fastSpatial": 350, "defaultSpatial": 500, "slowSpatial": 650,
+    "fastEffects": 150, "defaultEffects": 200, "slowEffects": 300,
+    "curves": {
+      "emphasized": [0.05, 0, 2.0/15.0, 0.06, 1.0/6.0, 0.4, 5.0/24.0, 0.82, 0.25, 1, 1, 1],
+      "emphasizedAccel": [0.3, 0, 0.8, 0.15, 1, 1],
+      "emphasizedDecel": [0.05, 0.7, 0.1, 1, 1, 1],
+      "standard": [0.2, 0, 0, 1, 1, 1],
+      "standardAccel": [0.3, 0, 1, 1, 1, 1],
+      "standardDecel": [0, 0, 0, 1, 1, 1],
+      "fastSpatial": [0.42, 1.67, 0.21, 0.9, 1, 1],
+      "defaultSpatial": [0.38, 1.21, 0.22, 1, 1, 1],
+      "slowSpatial": [0.39, 1.29, 0.35, 0.98, 1, 1],
+      "fastEffects": [0.31, 0.94, 0.34, 1, 1, 1],
+      "defaultEffects": [0.34, 0.8, 0.34, 1, 1, 1],
+      "slowEffects": [0.34, 0.88, 0.34, 1, 1, 1]
+    }
+  }
+}
+```
+
+- Curves are arrays of finite numbers of length ≥6 and a multiple of 6 (Qt
+  `BezierSpline` segment layout); the 12 names above correspond to the
+  `Appearance.anim.<name>Curve` properties. All `anim` keys (durations and
+  curves) are global-only: entries under `anim` in a per-monitor token file are
+  ignored.
+- Precedence: built-in defaults < global `tokens.json` < per-monitor
+  `tokens.json` (radii/spacing/fonts). `appearance.animScale` multiplies the
+  duration tokens as before; choosing a non-`material` `appearance.curvePreset`
+  (smooth/snappy/linear) still overrides the curve shape; `radii.frame` follows
+  the per-screen `appearance.frameRadius`; `fonts.ui`/`fonts.mono` follow the
+  per-screen `appearance.fontUi`/`fontMono`.
+- APIs: `Appearance.forScreen(screen)`, `Appearance.screenError(screen)`,
+  `Appearance.resetOption(screen, "radii.card")` and
+  `Appearance.resetScreen(screen)` (`""` targets the global `tokens.json` and
+  resets to built-in defaults), plus `Appearance.isGlobalOnly(path)`. Writes
+  are sparse and validated; there is no token settings page yet.
 
 The settings window is opened from the control center header or with
 `qs ipc call settings toggle`. Its sidebar groups pages under Appearance
