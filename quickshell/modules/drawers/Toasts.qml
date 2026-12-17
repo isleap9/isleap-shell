@@ -5,11 +5,13 @@ import QtQuick.Shapes
 import Quickshell
 import qs.config
 import qs.services
+import qs.components
 
-// Notification toast stack attached to one of the four frame corners,
-// chosen by Config.notifications.position. The whole stack shares a single
-// surface-colored drawer that grows out of the frame as toasts are added or
-// removed; individual toasts are container cards living inside it.
+// Notification popup stack attached to one of the four frame corners,
+// chosen by Config.notifications.position. The stack is a single
+// surface-colored panel that grows and shrinks smoothly with its cards; the
+// cards themselves follow the Caelestia notification style (dynamic height,
+// glass-like rounded containers, slide-in/out and swipe dismissal).
 Item {
     id: root
 
@@ -21,9 +23,9 @@ Item {
     property real cutoutBottom: 0
     property bool screenFocused: true
 
-    readonly property real toastWidth: 380
-    readonly property real toastHeight: 140
-    readonly property real gap: 8
+    readonly property real panelWidth: 430
+    readonly property real panelPadding: Appearance.spacing.lg
+    readonly property real edgePadding: 6
     readonly property real flareSize: Appearance.radii.flare
     readonly property int toastCount: Notifs.toasts.length
     readonly property bool showing: screenFocused && toastCount > 0
@@ -33,15 +35,16 @@ Item {
     readonly property bool alignTop: position.indexOf("top") !== -1
 
     readonly property real availableWidth: Math.max(0, cutoutRight - cutoutLeft)
-    readonly property real drawerWidth: Math.min(toastWidth, availableWidth)
-    readonly property real stackHeight: toastCount > 0
-        ? toastCount * (toastHeight + gap) - gap
+    readonly property real drawerWidth: Math.min(panelWidth, availableWidth)
+    readonly property real contentWidth: Math.max(0, drawerWidth - panelPadding - edgePadding)
+    readonly property real cutoutHeight: Math.max(0, cutoutBottom - cutoutTop)
+    readonly property real targetHeight: list.contentHeight > 0.01
+        ? list.contentHeight + panelPadding + edgePadding
         : 0
 
-    // Animated drawer size: grows/shrinks along the axis perpendicular to the
-    // attached frame edge as notifications are added or removed.
-    property real drawerHeight: stackHeight
-    property real openProgress: stackHeight > 0 ? 1 : 0
+    // Animated panel height driven by the ListView content height.
+    property real drawerHeight: targetHeight
+    property real openProgress: toastCount > 0 ? 1 : 0
 
     Behavior on drawerHeight {
         NumberAnimation {
@@ -65,7 +68,7 @@ Item {
     readonly property real drawerBottom: alignTop ? cutoutTop + drawerHeight : cutoutBottom
     readonly property real cornerRadius: Math.max(
         0,
-        Math.min(Appearance.radii.drawer, drawerHeight, drawerWidth / 2)
+        Math.min(Appearance.radii.cardLarge, drawerHeight, drawerWidth / 2)
     )
 
     visible: screenFocused
@@ -84,13 +87,13 @@ Item {
             return 0;
         if (alignTop)
             return cutoutTop;
-        return Math.max(cutoutTop, cutoutBottom - stackHeight - flareSize);
+        return Math.max(cutoutTop, cutoutBottom - targetHeight - flareSize);
     }
     readonly property real maskWidth: showing
         ? Math.min(drawerWidth + flareSize, Math.max(0, cutoutRight - maskX))
         : 0
     readonly property real maskHeight: showing
-        ? Math.min(stackHeight + flareSize, Math.max(0, cutoutBottom - maskY))
+        ? Math.min(targetHeight + flareSize, Math.max(0, cutoutBottom - maskY))
         : 0
 
     function px(v: real): string {
@@ -144,7 +147,7 @@ Item {
     readonly property var flareA: root.flares[0]
     readonly property var flareB: root.flares[1]
 
-    // ---- Shared drawer surface ----------------------------------------------
+    // ---- Shared panel surface -----------------------------------------------
     Shape {
         anchors.fill: parent
         visible: root.drawerHeight > 0.01 && root.drawerWidth > 0.01
@@ -159,11 +162,7 @@ Item {
             }
 
             Behavior on fillColor {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
         }
     }
@@ -185,25 +184,66 @@ Item {
         scale: root.openProgress
     }
 
-    // ---- Toast cards --------------------------------------------------------
-    Repeater {
-        model: ScriptModel {
-            values: Notifs.toasts
-        }
+    // ---- Cards ---------------------------------------------------------------
+    Item {
+        id: contentClip
 
-        delegate: ToastCard {
-            required property var modelData
-            required property int index
+        visible: root.drawerHeight > 0.01 && root.drawerWidth > 0.01
+        x: root.drawerX
+        y: root.drawerY
+        width: root.drawerWidth
+        height: root.drawerHeight
+        clip: true
 
-            notification: modelData
-            stackPos: Notifs.toasts.length - 1 - index
-            alignRight: root.alignRight
-            alignTop: root.alignTop
-            cutoutLeft: root.cutoutLeft
-            cutoutTop: root.cutoutTop
-            cutoutRight: root.cutoutRight
-            cutoutBottom: root.cutoutBottom
-            drawerWidth: root.drawerWidth
+        ListView {
+            id: list
+
+            anchors.top: root.alignTop ? parent.top : undefined
+            anchors.bottom: root.alignTop ? undefined : parent.bottom
+            anchors.left: parent.left
+            anchors.topMargin: root.edgePadding
+            anchors.bottomMargin: root.edgePadding
+            anchors.leftMargin: root.alignRight ? root.panelPadding : root.edgePadding
+            width: root.contentWidth
+            height: Math.max(1, root.cutoutHeight - root.panelPadding - root.edgePadding)
+
+            orientation: Qt.Vertical
+            verticalLayoutDirection: root.alignTop ? ListView.TopToBottom : ListView.BottomToTop
+            interactive: false
+            clip: false
+            spacing: Appearance.spacing.md
+            cacheBuffer: 2000
+
+            model: ScriptModel {
+                values: [...Notifs.toasts].reverse()
+            }
+
+            delegate: ToastCard {
+                required property var modelData
+                required property int index
+
+                width: list.width
+                notification: modelData
+                edgeSign: root.alignRight ? 1 : -1
+            }
+
+            move: Transition {
+                NumberAnimation {
+                    property: "y"
+                    duration: Appearance.anim.emphasized
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.anim.emphasizedCurve
+                }
+            }
+
+            displaced: Transition {
+                NumberAnimation {
+                    property: "y"
+                    duration: Appearance.anim.emphasized
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.anim.emphasizedCurve
+                }
+            }
         }
     }
 }

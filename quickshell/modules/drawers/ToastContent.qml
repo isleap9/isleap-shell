@@ -1,193 +1,323 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
+import Quickshell.Services.Notifications
 import qs.components
 import qs.config
 import qs.services
 
-// Content card inside a toast: icon with auto-dismiss progress ring, app
-// title/body, close button and notification actions.
+// One notification card in the Caelestia style: compact rounded container,
+// tonal icon/avatar with badge on the left, title + inline age next to it and
+// a one-line body preview. The chevron expands the card to show the app name,
+// full body and a row of pill actions (close, notification actions, copy).
 StyledRect {
     id: root
 
     required property var notification
-    property real dismissProgress: 0
+    property bool expanded: false
 
-    readonly property var actions: root.notification ? root.notification.actions : []
-    readonly property color ringTrack: Colors.outline_variant
-    readonly property color ringAccent: Colors.primary
+    readonly property var actions: root.notification
+        ? Array.from(root.notification.actions ?? []).filter(action => action.identifier !== "default")
+        : []
+    readonly property string appName: root.notification ? (root.notification.appName || "") : ""
+    readonly property string summary: root.notification
+        ? (root.notification.summary || root.notification.appName || "Notification")
+        : "Notification"
+    readonly property string body: root.notification ? (root.notification.body || "") : ""
+    readonly property int urgency: root.notification
+        ? root.notification.urgency
+        : NotificationUrgency.Normal
+    readonly property bool critical: root.urgency === NotificationUrgency.Critical
+    readonly property bool hasBody: root.body.length > 0
+
+    readonly property int padding: Appearance.spacing.md
+    readonly property int iconSize: 42
+    readonly property int textX: root.iconSize + Appearance.spacing.md
+    readonly property int chevronSize: 24
+    readonly property int bodyTopMargin: Appearance.spacing.xs
+    readonly property int actionsHeight: 32
+    readonly property int actionsGap: Appearance.spacing.sm
+
+    property date createdAt: new Date()
+    property int ageMins: 0
+    readonly property string timeStr: {
+        if (root.ageMins < 1)
+            return "now";
+        const h = Math.floor(root.ageMins / 60);
+        const d = Math.floor(h / 24);
+        if (d > 0)
+            return d + "d";
+        if (h > 0)
+            return h + "h";
+        return root.ageMins + "m";
+    }
+
+    readonly property real collapsedHeight: summaryRow.implicitHeight
+        + (root.hasBody ? bodyPreview.implicitHeight : 0)
+    readonly property real expandedHeight: appRow.implicitHeight
+        + Appearance.spacing.xs
+        + summaryRow.implicitHeight
+        + root.bodyTopMargin
+        + bodyText.implicitHeight
+        + root.actionsGap
+        + root.actionsHeight
 
     signal closeRequested(bool dismissNotification)
 
-    radius: Appearance.radii.card
-    color: Colors.surface_container
+    implicitHeight: Math.max(root.iconSize, root.expanded ? root.expandedHeight : root.collapsedHeight)
+        + root.padding * 2
+    height: implicitHeight
+    radius: Appearance.radii.medium
+    color: root.critical ? Colors.secondary_container : Colors.surface_container
+    antialiasing: true
+
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Appearance.anim.emphasized
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.emphasizedCurve
+        }
+    }
+
+    Behavior on color {
+        CAnim {}
+    }
+
+    Timer {
+        interval: 30000
+        running: true
+        repeat: true
+        onTriggered: root.ageMins = Math.max(0, Math.floor((Date.now() - root.createdAt.getTime()) / 60000))
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.MiddleButton
+        onClicked: root.closeRequested(true)
+    }
 
     Item {
-        id: iconBox
+        id: inner
+        anchors.fill: parent
+        anchors.margins: root.padding
 
-        x: 10
-        y: 10
-        width: 48
-        height: 48
-
-        Canvas {
-            id: ring
-            anchors.fill: parent
-
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.clearRect(0, 0, width, height);
-                const cx = width / 2;
-                const cy = height / 2;
-                const r = 22;
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = root.ringTrack;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.stroke();
-
-                const remaining = Math.max(0, 1 - root.dismissProgress);
-                if (remaining > 0.001) {
-                    ctx.strokeStyle = root.ringAccent;
-                    ctx.lineCap = "round";
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * remaining);
-                    ctx.stroke();
-                }
-            }
-
-            Connections {
-                target: root
-                function onDismissProgressChanged() {
-                    ring.requestPaint();
-                }
-            }
-        }
+        readonly property real textWidth: Math.max(0, width - root.textX)
+        readonly property real chevronX: width - root.chevronSize
 
         NotificationIcon {
-            anchors.centerIn: parent
-            width: 38
-            height: 38
-            diameter: 38
+            id: icon
+            x: 0
+            y: 0
+            width: root.iconSize
+            height: root.iconSize
+            diameter: root.iconSize
             notification: root.notification
         }
-    }
 
-    Text {
-        id: titleText
-        x: 68
-        y: 10
-        width: root.width - 68 - 36
-        text: root.notification
-            ? (root.notification.summary || root.notification.appName || "Notification")
-            : ""
-        color: Colors.on_surface
-        font.family: Appearance.fonts.ui
-        font.pixelSize: 15
-        font.weight: Font.Medium
-        elide: Text.ElideRight
-        textFormat: Text.PlainText
-    }
+        // ---- expanded app-name row ------------------------------------------
+        Row {
+            id: appRow
+            x: root.textX
+            y: 0
+            width: Math.max(0, inner.chevronX - root.textX - Appearance.spacing.sm)
+            spacing: Appearance.spacing.sm
+            opacity: root.expanded ? 1 : 0
+            visible: opacity > 0.001
 
-    Text {
-        id: bodyText
-        x: 68
-        y: titleText.y + titleText.implicitHeight + 2
-        width: titleText.width
-        visible: text.length > 0
-        text: root.notification ? (root.notification.body || "") : ""
-        color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: 13
-        wrapMode: Text.Wrap
-        maximumLineCount: root.actions.length > 0 ? 1 : 2
-        elide: Text.ElideRight
-        textFormat: Text.PlainText
-    }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Appearance.anim.standard
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.anim.standardCurve
+                }
+            }
 
-    Item {
-        id: closeButton
+            Text {
+                id: appNameText
+                width: Math.min(implicitWidth, Math.max(0, appRow.width - appTimeRow.width - appRow.spacing * 2))
+                text: root.appName
+                color: Colors.on_surface_variant
+                font.family: Appearance.fonts.ui
+                font.pixelSize: Appearance.fonts.caption
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+                maximumLineCount: 1
+                textFormat: Text.PlainText
+            }
 
-        x: root.width - 10 - 24
-        y: 8
-        width: 24
-        height: 24
-
-        StyledRect {
-            anchors.fill: parent
-            radius: 12
-            color: Colors.surface_container_high
-        }
-
-        MaterialIcon {
-            anchors.centerIn: parent
-            icon: "close"
-            size: 16
-            color: Colors.on_surface_variant
-        }
-
-        StateLayer {
-            radius: 12
-            hovered: closeMouse.containsMouse
-            pressed: closeMouse.pressed
-        }
-
-        MouseArea {
-            id: closeMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.closeRequested(true)
-        }
-    }
-
-    Row {
-        x: 68
-        y: root.height - 10 - 26
-        spacing: 6
-        visible: root.actions.length > 0
-
-        Repeater {
-            model: root.actions
-
-            delegate: StyledRect {
-                id: actionChip
-
-                required property var modelData
-
-                implicitWidth: actionLabel.implicitWidth + 20
-                implicitHeight: 26
-                radius: 13
-                color: Colors.surface_container_high
+            Row {
+                id: appTimeRow
+                spacing: Appearance.spacing.sm
 
                 Text {
-                    id: actionLabel
-                    anchors.centerIn: parent
-                    text: actionChip.modelData ? (actionChip.modelData.text || "") : ""
-                    color: Colors.on_surface
+                    text: "•"
+                    color: Colors.on_surface_variant
                     font.family: Appearance.fonts.ui
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
+                    font.pixelSize: Appearance.fonts.caption
                 }
 
-                StateLayer {
-                    radius: 13
-                    hovered: actionMouse.containsMouse
-                    pressed: actionMouse.pressed
+                Text {
+                    text: root.timeStr
+                    color: Colors.on_surface_variant
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: Appearance.fonts.caption
+                }
+            }
+        }
+
+        // ---- title row (collapsed: title + age, expanded: title only) -------
+        Row {
+            id: summaryRow
+            x: root.textX
+            y: root.expanded ? appRow.height + Appearance.spacing.xs : 0
+            width: Math.max(0, inner.chevronX - root.textX - Appearance.spacing.sm)
+            spacing: Appearance.spacing.sm
+
+            Behavior on y {
+                NumberAnimation {
+                    duration: Appearance.anim.emphasized
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.anim.emphasizedCurve
+                }
+            }
+
+            Text {
+                id: summaryText
+                width: {
+                    const reserved = root.expanded ? 0 : summaryTimeBlock.width + summaryRow.spacing * 2;
+                    return Math.min(implicitWidth, Math.max(0, summaryRow.width - reserved));
+                }
+                text: root.summary
+                color: Colors.on_surface
+                font.family: Appearance.fonts.ui
+                font.pixelSize: Appearance.fonts.body + 1
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+                maximumLineCount: 1
+                textFormat: Text.PlainText
+            }
+
+            Row {
+                id: summaryTimeBlock
+                visible: !root.expanded
+                spacing: Appearance.spacing.sm
+
+                Text {
+                    text: "•"
+                    color: Colors.on_surface_variant
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: Appearance.fonts.caption
                 }
 
-                MouseArea {
-                    id: actionMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (actionChip.modelData)
-                            actionChip.modelData.invoke();
-                        root.closeRequested(false);
+                Text {
+                    text: root.timeStr
+                    color: Colors.on_surface_variant
+                    font.family: Appearance.fonts.ui
+                    font.pixelSize: Appearance.fonts.caption
+                }
+            }
+        }
+
+        // ---- collapsed one-line body preview --------------------------------
+        Text {
+            id: bodyPreview
+            x: root.textX
+            y: summaryRow.y + summaryRow.height
+            width: Math.max(0, inner.textWidth - root.chevronSize - Appearance.spacing.sm)
+            visible: root.hasBody
+            text: root.body
+            color: Colors.on_surface_variant
+            font.family: Appearance.fonts.ui
+            font.pixelSize: Appearance.fonts.secondary
+            elide: Text.ElideRight
+            maximumLineCount: 1
+            textFormat: Text.PlainText
+            opacity: root.expanded ? 0 : 1
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Appearance.anim.standard
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.anim.standardCurve
+                }
+            }
+        }
+
+        // ---- expanded wrapped body ------------------------------------------
+        Text {
+            id: bodyText
+            x: root.textX
+            y: summaryRow.y + summaryRow.height + root.bodyTopMargin
+            width: Math.max(0, inner.textWidth - root.chevronSize - Appearance.spacing.sm)
+            text: root.body
+            visible: root.hasBody
+            color: Colors.on_surface_variant
+            font.family: Appearance.fonts.ui
+            font.pixelSize: Appearance.fonts.secondary
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            textFormat: Text.PlainText
+            opacity: root.expanded ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Appearance.anim.standard
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.anim.standardCurve
+                }
+            }
+        }
+
+        // ---- expanded action pills ------------------------------------------
+        NotifActionRow {
+            id: actionsRow
+            x: root.textX
+            y: bodyText.y + bodyText.implicitHeight + root.actionsGap
+            width: bodyText.width
+            expanded: root.expanded
+            actions: root.actions
+            body: root.body
+            onCloseRequested: dismiss => root.closeRequested(dismiss)
+        }
+
+        // ---- expand / collapse chevron --------------------------------------
+        Item {
+            id: expandButton
+            x: inner.chevronX
+            y: -Appearance.spacing.xs
+            width: root.chevronSize
+            height: root.chevronSize
+
+            MaterialIcon {
+                anchors.centerIn: parent
+                icon: "expand_more"
+                size: 22
+                color: Colors.on_surface
+                rotation: root.expanded ? 180 : 0
+
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: Appearance.anim.standard
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Appearance.anim.standardCurve
                     }
                 }
             }
+
+            StateLayer {
+                radius: root.chevronSize / 2
+                hovered: expandMouse.containsMouse
+                pressed: expandMouse.pressed
+            }
+
+            MouseArea {
+                id: expandMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.expanded = !root.expanded
+            }
         }
     }
+
 }
