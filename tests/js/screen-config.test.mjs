@@ -7,7 +7,7 @@ import { loadQmlLibrary } from "../lib/qml-library.mjs";
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/config");
 const S = loadQmlLibrary(path.join(dir, "ScreenConfig.js"), [
     "isValidScreenName", "isObjectPath", "isGlobalOnly", "parseLayerText",
-    "getAtPath", "setAtPath", "deleteAtPath", "sameKind", "resolveOverride", "makeRoot"
+    "getAtPath", "setAtPath", "deleteAtPath", "sameKind", "resolveOverride", "hasOverride", "makeRoot"
 ]);
 
 test("screen names reject traversal and empty", () => {
@@ -69,6 +69,22 @@ test("layer parse and override validation", () => {
     assert.deepEqual(S.resolveOverride(raw, "bar.edge", "left"), { hit: true, value: "top" });
     assert.equal(S.resolveOverride(raw, "bar.thickness", 64).hit, false);
     assert.equal(S.resolveOverride({ bar: 3 }, "bar.edge", "left").hit, false);
+});
+
+test("hasOverride reports effective overrides with matching JSON kind", () => {
+    assert.equal(S.hasOverride({ bar: { edge: "top" } }, "bar.edge", "left"), true);
+    assert.equal(S.hasOverride({ bar: { edge: "top" } }, "bar.edge", "left") === true, true);
+    assert.equal(S.hasOverride({ bar: { edge: 3 } }, "bar.edge", "left"), false);
+    assert.equal(S.hasOverride({ bar: { edge: "top" } }, "bar.missing", "left"), false);
+    assert.equal(S.hasOverride({}, "bar.edge", "left"), false);
+    assert.equal(S.hasOverride(null, "bar.edge", "left"), false);
+    assert.equal(S.hasOverride([], "bar.edge", "left"), false);
+    assert.equal(S.hasOverride({ bar: { thickness: 80 } }, "bar.thickness", 64), true);
+    assert.equal(S.hasOverride({ bar: { autoHide: true } }, "bar.autoHide", false), true);
+    assert.equal(S.hasOverride({ bar: { autoHide: true } }, "bar.autoHide", "false"), false);
+    assert.equal(S.hasOverride({ bar: { workspaces: { activeIndicator: false } } },
+        "bar.workspaces.activeIndicator", true), true);
+    assert.equal(S.hasOverride({ "bar.edge": "top" }, "bar.edge", "left"), false);
 });
 
 test("proxy reads/writes, global-only, wrong-type parents and read-only fallback", () => {

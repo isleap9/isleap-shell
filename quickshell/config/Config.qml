@@ -102,6 +102,43 @@ Singleton {
         return ScreenConfig.isGlobalOnly(String(dottedPath ?? ""));
     }
 
+    function readGlobalPath(dottedPath): var {
+        const path = String(dottedPath ?? "");
+        if (path.length === 0)
+            return undefined;
+        const parts = path.split(".");
+        let current = adapter;
+        for (let i = 0; i < parts.length; i++) {
+            if (parts[i].length === 0 || current === null || typeof current !== "object")
+                return undefined;
+            try {
+                current = current[parts[i]];
+            } catch (error) {
+                return undefined;
+            }
+            if (typeof current === "undefined")
+                return undefined;
+        }
+        return typeof current === "function" ? undefined : current;
+    }
+
+    function hasScreenOverride(screenName: string, dottedPath: string): bool {
+        if (typeof screenName !== "string" || screenName.length === 0)
+            return false;
+        if (!ScreenConfig.isValidScreenName(screenName))
+            return false;
+        const path = String(dottedPath ?? "");
+        if (path.length === 0 || ScreenConfig.isGlobalOnly(path) || ScreenConfig.isObjectPath(path))
+            return false;
+        const layer = root._screenLayers[screenName];
+        if (!layer || String(layer.loadError ?? "").length > 0)
+            return false;
+        const globalValue = root.readGlobalPath(path);
+        if (typeof globalValue === "undefined")
+            return false;
+        return ScreenConfig.hasOverride(layer.overrides, path, globalValue);
+    }
+
     FileView {
         id: configFile
         path: root.configPath

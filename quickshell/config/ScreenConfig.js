@@ -162,6 +162,10 @@ function resolveOverride(overrides, path, globalValue) {
     return { hit: true, value: value };
 }
 
+function hasOverride(overrides, path, globalValue) {
+    return resolveOverride(overrides, path, globalValue).hit;
+}
+
 function makeRoot(globalRoot, layer) {
     function makeProxy(base, path) {
         const children = {};
