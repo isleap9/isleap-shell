@@ -130,3 +130,28 @@ test("keyboard focus, dashboard close drag and OSD band gating are wired", () =>
     assert.doesNotMatch(sensors, /DragHandler\s*\{/);
     assert.match(sensors, /function hoverBlockedByOsd[\s\S]{0,400}Drawers\.current === ""/);
 });
+
+test("deferred minor fixes are wired", () => {
+    const vis = read("quickshell/modules/drawers/dashboard/widgets/CoverVisualiser.qml");
+    const mini = read("quickshell/modules/drawers/dashboard/widgets/MediaMiniCard.qml");
+    const power = read("quickshell/modules/drawers/PowerMenu.qml");
+    const dashboard = read("quickshell/modules/drawers/Dashboard.qml");
+    const osd = read("quickshell/modules/drawers/Osd.qml");
+    const panel = read("quickshell/modules/drawers/OsdPanel.qml");
+    const body = read("quickshell/modules/drawers/NotifBody.qml");
+    const rules = read("quickshell/services/DrawerRules.js");
+    assert.match(vis, /readonly property bool useCava/);
+    assert.match(vis, /if \(!root\.useCava\)/);
+    assert.doesNotMatch(mini, /blockLoading:\s*true/);
+    assert.doesNotMatch(power, /blockLoading:\s*true/);
+    assert.match(dashboard, /FileView\s*\{/);
+    assert.match(dashboard, /mediaGifFile/);
+    assert.match(dashboard, /onMediaGifConfiguredChanged|onMediaGifExistsChanged/);
+    assert.match(power, /DrawerRules\.commandList/);
+    assert.match(rules, /function commandList/);
+    assert.match(osd, /Behavior on fullHeight/);
+    assert.match(panel, /Behavior on implicitHeight/);
+    assert.match(panel, /Behavior on opacity/);
+    assert.match(body, /enabled: root\.expanded/);
+    assert.match(body, /enabled: !root\.expanded/);
+});

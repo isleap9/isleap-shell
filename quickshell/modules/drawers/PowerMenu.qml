@@ -56,13 +56,13 @@ Item {
 
     FileView {
         id: sessionGifFile
-        path: root.sessionGifPath
-        blockLoading: true
+        path: root.active ? root.sessionGifPath : ""
+        blockLoading: false
         printErrors: false
         property bool exists: false
+        onPathChanged: exists = false
         onLoaded: exists = true
         onLoadFailed: exists = false
-        onFileChanged: reload()
     }
 
     function moveFocus(delta: int): void {
@@ -88,7 +88,7 @@ Item {
             SessionManager.lock();
             return;
         }
-        const cmd = action.command ? Array.from(action.command).map(value => String(value)) : [];
+        const cmd = DrawerRules.commandList(action.command);
         if (cmd.length > 0 && !SessionManager.exec(cmd))
             Quickshell.execDetached(cmd);
     }

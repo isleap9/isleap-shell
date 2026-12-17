@@ -7,7 +7,7 @@ import { loadQmlLibrary } from "../lib/qml-library.mjs";
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../quickshell/services");
 const D = loadQmlLibrary(path.join(dir, "DrawerRules.js"), [
     "dashboardHoverEnabled", "dashboardDrag", "sessionCloseDrag",
-    "inOsdBand", "drawerHoverBlockedByOsdBand", "catcherHandlesDrawer"
+    "inOsdBand", "drawerHoverBlockedByOsdBand", "catcherHandlesDrawer", "commandList"
 ]);
 
 test("dashboard hover requires all flags", () => {
@@ -33,6 +33,14 @@ test("key catcher handles only drawers without their own key handling", () => {
     assert.equal(D.catcherHandlesDrawer("power"), false);
     assert.equal(D.catcherHandlesDrawer("dashboard"), true);
     assert.equal(D.catcherHandlesDrawer("controlcenter"), true);
+});
+
+test("command lists reject strings and accept arrays/array-likes", () => {
+    assert.deepEqual(D.commandList(["systemctl", "reboot"]), ["systemctl", "reboot"]);
+    assert.deepEqual(D.commandList({ 0: "a", 1: "b", length: 2 }), ["a", "b"]);
+    assert.deepEqual(D.commandList("systemctl reboot"), []);
+    assert.deepEqual(D.commandList(null), []);
+    assert.deepEqual(D.commandList(42), []);
 });
 
 test("shared-edge OSD band precedence", () => {

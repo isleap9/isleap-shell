@@ -19,6 +19,8 @@ Item {
     readonly property real spacing: 12
     readonly property real maxMagnitude: (width - root.coverSize) / 2 - root.spacing
     readonly property bool playing: Player.playing && root.paneActive
+    readonly property bool useCava: Audio.cava.available
+        && Array.isArray(Audio.cava.values) && Audio.cava.values.length > 0
 
     implicitWidth: 300
 
@@ -58,8 +60,6 @@ Item {
             const half = root.coverSize / 2;
             const strokeWidth = 360 / root.barCount - 8 / 4;
             const coverRot = cover.rotationAngle * Math.PI / 180;
-            const values = Audio.cava.values;
-            const useCava = Audio.cava.available && Array.isArray(values) && values.length > 0;
 
             ctx.strokeStyle = Colors.primary;
             ctx.lineWidth = strokeWidth;
@@ -69,7 +69,7 @@ Item {
                 const localAngle = (i / root.barCount) * Math.PI * 2;
                 let value = 0.01;
                 if (root.playing) {
-                    if (useCava) {
+                    if (root.useCava) {
                         const raw = Number(Audio.cava.values[i % Audio.cava.values.length]);
                         value = isFinite(raw) ? Math.max(0.01, Math.min(1, raw)) : 0.01;
                     } else {
@@ -129,7 +129,7 @@ Item {
         repeat: true
         running: root.playing
         onTriggered: {
-            if (!Audio.cava.available)
+            if (!root.useCava)
                 root.phase += 0.055;
             canvas.requestPaint();
         }

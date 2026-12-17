@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import qs.components
 import qs.config
 import qs.services
@@ -34,6 +35,9 @@ Item {
         const tab = root.tabs[Math.min(root.currentTab, root.tabCount - 1)];
         return tab ? tab.id : "";
     }
+    readonly property string mediaGifPath: AssetPaths.resolvePath(Config.paths.mediaGif, Quickshell.env("HOME"))
+    readonly property bool mediaGifConfigured: root.active && root.activeTabId === "dashboard"
+        && root.mediaGifPath !== "" && mediaGifFile.exists
 
     implicitWidth: root.tabCount > 0 ? view.implicitWidth + 32 : 360
     implicitHeight: root.tabCount > 0 ? 6 + tabsItem.implicitHeight + 16 + view.implicitHeight + 16 : 140
@@ -73,6 +77,10 @@ Item {
         root.showTab("media");
     }
 
+    function syncBeatTracker(): void {
+        BeatTracker.active = root.mediaGifConfigured;
+    }
+
     function syncServices(): void {
         const on = root.active && root.tabCount > 0;
         SysMon.dashboardActive = on;
@@ -81,8 +89,7 @@ Item {
         SystemInfo.dashboardActive = on;
         Weather.dashboardActive = on;
         Lyrics.active = on && root.activeTabId === "media";
-        BeatTracker.active = on && root.activeTabId === "dashboard"
-            && AssetPaths.assetUrl(Config.paths.mediaGif, Quickshell.env("HOME")) !== "";
+        root.syncBeatTracker();
         if (on && root.activeTabId === "weather")
             Weather.ensureFresh(false);
     }
@@ -91,6 +98,18 @@ Item {
         root.syncServices();
         if (root.active && root.tabCount > 0)
             Weather.ensureFresh(false);
+    }
+    onMediaGifConfiguredChanged: root.syncBeatTracker()
+
+    FileView {
+        id: mediaGifFile
+        path: root.active && root.activeTabId === "dashboard" ? root.mediaGifPath : ""
+        blockLoading: false
+        printErrors: false
+        property bool exists: false
+        onPathChanged: exists = false
+        onLoaded: exists = true
+        onLoadFailed: exists = false
     }
     onActiveTabIdChanged: root.syncServices()
     onTabsChanged: {

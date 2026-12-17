@@ -5,7 +5,7 @@ import qs.config
 import qs.services
 
 // Stacked volume, microphone and brightness sliders shown inside the OSD
-// drawer. Rows collapse when their feature is disabled or unavailable.
+// drawer. Optional rows animate their height/opacity when toggled.
 ColumnLayout {
     id: root
 
@@ -22,27 +22,73 @@ ColumnLayout {
         onMoved: value => Audio.setVolume(value * (Config.services.maxVolume || 1))
     }
 
-    M3Slider {
+    Item {
+        id: sourceRow
+
+        readonly property bool expanded: OsdState.showSource
+
         Layout.fillWidth: true
-        Layout.preferredHeight: 52
-        visible: OsdState.showSource
-        icon: Audio.micIcon
-        showValue: true
-        interactive: Audio.sourceAvailable
-        stepSize: Math.max(0.01, Config.services.audioIncrement)
-        value: Math.max(0, Math.min(1, OsdState.sourceVolume))
-        onMoved: value => Audio.setSourceVolume(value)
+        implicitHeight: expanded ? 52 : 0
+        visible: expanded || opacity > 0.001
+        opacity: expanded ? 1 : 0
+        clip: true
+
+        Behavior on implicitHeight {
+            Anim {
+                type: Anim.DefaultSpatial
+            }
+        }
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        M3Slider {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 52
+            icon: Audio.micIcon
+            showValue: true
+            interactive: Audio.sourceAvailable
+            stepSize: Math.max(0.01, Config.services.audioIncrement)
+            value: Math.max(0, Math.min(1, OsdState.sourceVolume))
+            onMoved: value => Audio.setSourceVolume(value)
+        }
     }
 
-    M3Slider {
+    Item {
+        id: brightnessRow
+
+        readonly property bool expanded: OsdState.showBrightness
+
         Layout.fillWidth: true
-        Layout.preferredHeight: 52
-        visible: OsdState.showBrightness
-        icon: "brightness_" + Math.max(1, Math.min(7, Math.round(OsdState.brightness * 6) + 1))
-        showValue: true
-        interactive: Brightness.available
-        stepSize: Math.max(0.01, Config.services.brightnessIncrement)
-        value: Math.max(0, Math.min(1, OsdState.brightness))
-        onMoved: value => Brightness.setPercent(Math.round(value * 100))
+        implicitHeight: expanded ? 52 : 0
+        visible: expanded || opacity > 0.001
+        opacity: expanded ? 1 : 0
+        clip: true
+
+        Behavior on implicitHeight {
+            Anim {
+                type: Anim.DefaultSpatial
+            }
+        }
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        M3Slider {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 52
+            icon: "brightness_" + Math.max(1, Math.min(7, Math.round(OsdState.brightness * 6) + 1))
+            showValue: true
+            interactive: Brightness.available
+            stepSize: Math.max(0.01, Config.services.brightnessIncrement)
+            value: Math.max(0, Math.min(1, OsdState.brightness))
+            onMoved: value => Brightness.setPercent(Math.round(value * 100))
+        }
     }
 }

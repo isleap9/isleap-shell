@@ -27,6 +27,7 @@ Item {
         id: bodyPreview
         width: root.width
         visible: root.hasBody
+        enabled: !root.expanded
         text: root.body
         color: Colors.on_surface_variant
         font.family: Appearance.fonts.ui
@@ -47,6 +48,7 @@ Item {
         id: bodyText
         width: root.width
         visible: root.hasBody
+        enabled: root.expanded
         text: root.body
         color: Colors.on_surface_variant
         font.family: Appearance.fonts.ui

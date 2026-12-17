@@ -30,13 +30,13 @@ StyledRect {
 
     FileView {
         id: mediaGifFile
-        path: root.mediaGifPath
-        blockLoading: true
+        path: root.paneActive ? root.mediaGifPath : ""
+        blockLoading: false
         printErrors: false
         property bool exists: false
+        onPathChanged: exists = false
         onLoaded: exists = true
         onLoadFailed: exists = false
-        onFileChanged: reload()
     }
 
     Item {

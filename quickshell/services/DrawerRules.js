@@ -41,3 +41,16 @@ function catcherHandlesDrawer(name) {
     const value = String(name === undefined || name === null ? "" : name);
     return value !== "" && value !== "launcher" && value !== "power";
 }
+
+function commandList(value) {
+    if (Array.isArray(value))
+        return value.map(entry => String(entry));
+    if (value && typeof value === "object" && typeof value.length === "number") {
+        const out = [];
+        const length = Math.max(0, Math.floor(Number(value.length) || 0));
+        for (let i = 0; i < length; i++)
+            out.push(String(value[i]));
+        return out;
+    }
+    return [];
+}

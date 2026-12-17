@@ -36,7 +36,13 @@ Item {
     readonly property bool shown: screenFocused && Config.osd.enabled && progress > 0.0001
     readonly property real fullWidth: 300
     readonly property int rowCount: Math.max(1, OsdState.visibleRowCount)
-    readonly property real fullHeight: 24 + rowCount * 52 + Math.max(0, rowCount - 1) * 10
+    property real fullHeight: 24 + rowCount * 52 + Math.max(0, rowCount - 1) * 10
+
+    Behavior on fullHeight {
+        Anim {
+            type: Anim.DefaultSpatial
+        }
+    }
 
     readonly property real fullX: edge === "right"
         ? cutoutRight - fullWidth
