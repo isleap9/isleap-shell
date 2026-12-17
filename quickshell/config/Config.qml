@@ -57,6 +57,8 @@ Singleton {
                 property string edge: "left"
                 property int thickness: 64
                 property bool autoHide: false
+                property bool showOnHover: true
+                property int dragThreshold: 20
                 property list<string> modules: [
                     "launcher",
                     "workspaces",
@@ -72,6 +74,52 @@ Singleton {
                 property int workspaceCount: 5
                 property string clockFormat: "24h"
                 property bool showDate: false
+
+                property JsonObject workspaces: JsonObject {
+                    property bool activeIndicator: true
+                    property bool activeTrail: true
+                    property bool occupiedBg: false
+                    property bool showUnoccupied: true
+                    property bool perMonitor: true
+                    property bool showWindows: true
+                    property int maxWindowIcons: 3
+                }
+
+                property JsonObject activeWindow: JsonObject {
+                    property bool showTitle: true
+                    property bool showOnHover: false
+                    property bool compact: false
+                    property bool inverted: false
+                }
+
+                property JsonObject tray: JsonObject {
+                    property bool background: true
+                    property bool recolour: false
+                    property bool compact: false
+                }
+
+                property JsonObject clock: JsonObject {
+                    property bool background: false
+                    property bool showIcon: true
+                    property bool showSeconds: false
+                }
+
+                property list<string> statusIcons: [
+                    "lockStatus",
+                    "network",
+                    "bluetooth",
+                    "audio",
+                    "battery",
+                    "microphone",
+                    "kbLayout"
+                ]
+                property list<string> statusDisabled: ["microphone", "kbLayout"]
+
+                property JsonObject scrollActions: JsonObject {
+                    property bool workspaces: true
+                    property bool volume: true
+                    property bool brightness: true
+                }
             }
 
             property JsonObject monitors: JsonObject {
@@ -124,7 +172,7 @@ Singleton {
 
                 property JsonObject resources: JsonObject {
                     property int intervalMs: 2000
-                    property list<string> show: ["cpu", "gpu", "ram"]
+                    property list<string> show: ["cpu", "ram", "storage"]
                     property bool sparklines: true
                     property bool barModule: false
                 }

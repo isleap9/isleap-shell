@@ -14,6 +14,17 @@ Singleton {
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property int percent: Math.round(volume * 100)
 
+    readonly property PwNode source: Pipewire.defaultAudioSource
+    readonly property bool sourceAvailable: !!source
+    readonly property bool sourceMuted: !!source?.audio?.muted
+    readonly property real sourceVolume: source?.audio?.volume ?? 0
+
+    readonly property string micIcon: {
+        if (!sourceAvailable || sourceMuted || sourceVolume <= 0.001)
+            return "mic_off";
+        return "mic";
+    }
+
     readonly property string outputName: sink
         ? (sink.description || sink.nickname || sink.name || "Audio output")
         : "No audio output"
@@ -40,6 +51,8 @@ Singleton {
             const list = [];
             if (root.sink)
                 list.push(root.sink);
+            if (root.source)
+                list.push(root.source);
             for (const node of root.sinks) {
                 if (!list.includes(node))
                     list.push(node);

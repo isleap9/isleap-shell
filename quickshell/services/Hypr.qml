@@ -58,6 +58,43 @@ Singleton {
         return screen ? Hyprland.monitorFor(screen) : null;
     }
 
+    function workspaceById(id: int): var {
+        const workspaces = Hyprland.workspaces?.values ?? [];
+        for (const workspace of workspaces) {
+            if (workspace && workspace.id === id)
+                return workspace;
+        }
+        return null;
+    }
+
+    function toplevelsForWorkspace(id: int): var {
+        const workspace = workspaceById(id);
+        if (!workspace)
+            return [];
+        return workspace.toplevels?.values ?? [];
+    }
+
+    function isWorkspaceOccupied(id: int): bool {
+        return toplevelsForWorkspace(id).length > 0;
+    }
+
+    function toplevelAppId(toplevel): string {
+        if (!toplevel)
+            return "";
+        return toplevel.wayland?.appId || toplevel.lastIpcObject?.class || "";
+    }
+
+    function appIconForId(appId: string): string {
+        if (!appId)
+            return "";
+        // Accessing the model keeps bindings live while desktop entries load.
+        const count = DesktopEntries.applications.values.length;
+        if (count === 0)
+            return "";
+        const entry = DesktopEntries.heuristicLookup(appId) || DesktopEntries.byId(appId) || null;
+        return entry?.icon || "";
+    }
+
     function workspaceIdFor(screen): int {
         const monitor = monitorFor(screen);
         return monitor?.activeWorkspace?.id ?? focusedWorkspace?.id ?? 1;

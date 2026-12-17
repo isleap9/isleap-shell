@@ -121,9 +121,19 @@ The shell never edits your main Hyprland config.
 
 ## Features
 
-- **Frame + bar** on any edge, switchable live. Modules: launcher, workspaces,
-  active window, spacer, system tray, optional resource rings, status capsule,
-  clock and power. Configure order and visibility in Settings → Bar.
+- **Frame + bar** on any edge, switchable live, with Caelestia-style
+  customization in Settings → Bar. Modules: launcher, workspaces, active
+  window, spacer, system tray, optional resource rings, status capsule, clock
+  and power, reorderable and toggleable. Behaviour: persistent or auto-hide
+  (reveal on hover or drag past a configurable threshold). Workspaces: pills,
+  dots or numbers, active indicator and trail, occupied background, show
+  unoccupied slots, per-monitor filtering and app icons of open windows.
+  Active window: optional title, show-on-hover, compact and inverted layouts.
+  Tray: background, recolour and compact expand-on-hover mode. Clock: format,
+  date, seconds, icon and pill background. Status capsule: reorderable icons
+  (lock keys, keyboard layout, network, Bluetooth, speakers, microphone,
+  battery). Scroll actions: workspaces, volume (first half of the bar) and
+  brightness (second half).
 - **Launcher** (bottom): apps, `>` actions, `=` calculator, `:` emoji,
   clipboard chip and a wallpaper picker. The Wallpapers chip or `:w` / `wall`
   prefix expands the drawer from 720 to 1040 px and shows a scrollable 4×2

@@ -16,12 +16,46 @@ var bar = {
     edge: "left",
     thickness: 64,
     autoHide: false,
+    showOnHover: true,
+    dragThreshold: 20,
     modules: ["launcher", "workspaces", "activeWindow", "spacer", "tray", "status", "clock", "power"],
     disabled: [],
     workspaceStyle: "pills",
     workspaceCount: 5,
     clockFormat: "24h",
-    showDate: false
+    showDate: false,
+    workspaces: {
+        activeIndicator: true,
+        activeTrail: true,
+        occupiedBg: false,
+        showUnoccupied: true,
+        perMonitor: true,
+        showWindows: true,
+        maxWindowIcons: 3
+    },
+    activeWindow: {
+        showTitle: true,
+        showOnHover: false,
+        compact: false,
+        inverted: false
+    },
+    tray: {
+        background: true,
+        recolour: false,
+        compact: false
+    },
+    clock: {
+        background: false,
+        showIcon: true,
+        showSeconds: false
+    },
+    statusIcons: ["lockStatus", "network", "bluetooth", "audio", "battery", "microphone", "kbLayout"],
+    statusDisabled: ["microphone", "kbLayout"],
+    scrollActions: {
+        workspaces: true,
+        volume: true,
+        brightness: true
+    }
 };
 
 var monitors = {

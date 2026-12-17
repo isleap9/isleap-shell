@@ -21,6 +21,7 @@ Item {
 
     property bool launcherOpen: false
     property bool revealBar: false
+    property bool dragArmed: false
     property point statusAnchor: Qt.point(width / 2, height / 2)
 
     signal sectionRequested(string section)
@@ -195,11 +196,87 @@ Item {
             }
         }
 
+        // Drag-away gesture reveals the auto-hidden bar when show-on-hover is
+        // off. Coordinates are local to the strip, so dragging past the bar's
+        // outer edge yields negative (or beyond-size) values.
+        MouseArea {
+            id: dragRevealArea
+            anchors.fill: parent
+            enabled: Config.bar.autoHide && !Config.bar.showOnHover && root.autoHidden
+            preventStealing: true
+            property point pressPos: Qt.point(0, 0)
+
+            onPressed: event => pressPos = Qt.point(event.x, event.y)
+            onPositionChanged: event => {
+                if (!pressed)
+                    return;
+                const threshold = Math.max(0, Config.bar.dragThreshold);
+                let away = false;
+                if (root.edge === "left")
+                    away = event.x - pressPos.x > threshold;
+                else if (root.edge === "right")
+                    away = pressPos.x - event.x > threshold;
+                else if (root.edge === "top")
+                    away = event.y - pressPos.y > threshold;
+                else
+                    away = pressPos.y - event.y > threshold;
+                if (away) {
+                    root.dragArmed = false;
+                    root.revealBar = true;
+                }
+            }
+        }
+
         // Hover detector over the whole bar strip. HoverHandler does not grab
         // presses, so modules underneath keep receiving clicks and wheel events.
         HoverHandler {
             id: stripHover
-            onHoveredChanged: root.revealBar = hovered
+            onHoveredChanged: {
+                if (!Config.bar.autoHide) {
+                    root.revealBar = false;
+                    root.dragArmed = false;
+                    return;
+                }
+                if (Config.bar.showOnHover) {
+                    root.revealBar = hovered;
+                    root.dragArmed = false;
+                    return;
+                }
+                if (hovered) {
+                    root.dragArmed = true;
+                } else if (root.dragArmed) {
+                    root.revealBar = false;
+                    root.dragArmed = false;
+                }
+            }
+        }
+
+        // Scroll actions on the strip: first half adjusts volume, second half
+        // adjusts brightness (when enabled in Config.bar.scrollActions).
+        WheelHandler {
+            id: barScroll
+            enabled: Config.bar.scrollActions.volume || Config.bar.scrollActions.brightness
+            onWheel: event => {
+                const delta = event.angleDelta.y;
+                if (delta === 0)
+                    return;
+                const along = root.vertical ? event.y : event.x;
+                const extent = root.vertical ? root.stripHeight : root.stripWidth;
+                const firstHalf = along < extent / 2;
+                if (firstHalf && Config.bar.scrollActions.volume) {
+                    if (delta > 0)
+                        Audio.increment(0.05);
+                    else
+                        Audio.decrement(0.05);
+                    event.accepted = true;
+                } else if (!firstHalf && Config.bar.scrollActions.brightness) {
+                    if (delta > 0)
+                        Brightness.increment(5);
+                    else
+                        Brightness.decrement(5);
+                    event.accepted = true;
+                }
+            }
         }
     }
 
@@ -222,7 +299,9 @@ Item {
 
     Component {
         id: activeWindowComp
-        ActiveWindow {}
+        ActiveWindow {
+            vertical: root.vertical
+        }
     }
 
     Component {
