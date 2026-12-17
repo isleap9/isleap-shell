@@ -12,6 +12,8 @@ const T = loadQmlLibrary(path.join(dir, "Tokens.js"), [
 const defaults = T.getDefaults();
 
 test("token defaults mirror Appearance values and all 12 curves", () => {
+    assert.equal(Object.isFrozen(defaults), true);
+    assert.equal(Object.isFrozen(defaults.anim.curves.standard), true);
     assert.equal(defaults.radii.card, 24);
     assert.equal(defaults.spacing.md, 12);
     assert.equal(defaults.fonts.clock, 168);
@@ -52,6 +54,15 @@ test("token value validation and resolution precedence", () => {
     assert.equal(T.resolveValue("anim.small", g, s, true), 250);
     assert.deepEqual(T.setAtPath({}, "radii.card", 20), { radii: { card: 20 } });
     assert.deepEqual(T.deleteAtPath({ radii: { card: 20 } }, "radii.card"), {});
+});
+
+test("token root can share the global anim proxy across screens", () => {
+    const config = { appearance: { frameRadius: 28, fontUi: "Rubik", fontMono: "JetBrains Mono", animScale: 1, curvePreset: "material" } };
+    const globalLayer = { overrides: {}, writeOverrides(n) { this.written = n; this.overrides = n; } };
+    const globalRoot = T.makeRoot(globalLayer, globalLayer, config);
+    const screenRoot = T.makeRoot(globalLayer, { overrides: {}, writeOverrides() {} }, config, globalRoot.anim);
+    assert.equal(screenRoot.anim, globalRoot.anim);
+    assert.equal(screenRoot.anim.small, 200);
 });
 
 test("token root resolves per-screen overrides, config values, anim scale/presets and writes", () => {

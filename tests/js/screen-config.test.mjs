@@ -12,7 +12,8 @@ const S = loadQmlLibrary(path.join(dir, "ScreenConfig.js"), [
 
 test("screen names reject traversal and empty", () => {
     for (const ok of ["DP-1", "eDP-1", "HDMI-A-1", "DP_2", "DP.1"]) assert.equal(S.isValidScreenName(ok), true, ok);
-    for (const bad of ["", ".", "..", "../DP-1", "DP/1", "DP\\1", "DP..1", " DP-1"]) assert.equal(S.isValidScreenName(bad), false, bad);
+    for (const bad of ["", ".", "..", "../DP-1", "DP/1", "DP\\1", "DP..1", " DP-1",
+        null, undefined, 1, true, {}, []]) assert.equal(S.isValidScreenName(bad), false, String(bad));
     assert.equal(S.isObjectPath("bar.workspaces"), true);
     assert.equal(S.isObjectPath("bar.edge"), false);
     assert.equal(S.isObjectPath("bogus"), false);
@@ -100,6 +101,14 @@ test("proxy reads/writes, global-only, wrong-type parents and read-only fallback
     const before = JSON.stringify(layer.written);
     cfg.bar.bogus = 1; // unknown key ignored
     assert.equal(JSON.stringify(layer.written), before);
+
+    const objectPathLayer = { overrides: {}, loadError: "", writeOverrides(n) { this.written = n; this.overrides = n; } };
+    const objectPath = S.makeRoot(globalRoot, objectPathLayer);
+    objectPath.bar = 3;
+    assert.equal(objectPathLayer.written, undefined);
+    assert.equal(JSON.stringify(objectPathLayer.overrides), "{}");
+    objectPath.bar = { edge: "top" };
+    assert.deepEqual(objectPathLayer.written, { bar: { edge: "top" } });
 
     const wrongParentLayer = { overrides: { bar: 3 }, loadError: "", writeOverrides(n) { this.written = n; } };
     const wrongParent = S.makeRoot(globalRoot, wrongParentLayer);

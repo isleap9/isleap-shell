@@ -14,6 +14,14 @@ test("Keybinds exposes sidebar and utilities drawer actions", () => {
     assert.match(src, /id:\s*"showall"[\s\S]*?args:\s*"shell drawers toggle controlcenter"/);
 });
 
+test("README shell tokens example is valid JSON", () => {
+    const src = read("README.md");
+    const match = src.match(/All keys and built-in defaults:\n\n```json\n([\s\S]*?)\n```/);
+    assert.ok(match, "tokens example block not found");
+    const parsed = JSON.parse(match[1]);
+    assert.equal(parsed.anim.curves.emphasized.length, 12);
+});
+
 test("README documents sidebar, utilities and background parity features", () => {
     const src = read("README.md");
     for (const needle of [

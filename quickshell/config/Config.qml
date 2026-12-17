@@ -53,37 +53,36 @@ Singleton {
     }
 
     function forScreen(screenName): var {
-        const name = String(screenName === undefined || screenName === null ? "" : screenName);
-        if (name.length === 0)
+        if (typeof screenName === "string" && screenName.length === 0)
             return adapter;
-        if (root._screenProxies[name])
-            return root._screenProxies[name];
-        let proxy;
-        if (!ScreenConfig.isValidScreenName(name)) {
-            proxy = ScreenConfig.makeRoot(adapter, null);
-        } else {
-            const layer = root._ensureScreenLayer(name);
-            proxy = ScreenConfig.makeRoot(adapter, layer);
+        if (!ScreenConfig.isValidScreenName(screenName)) {
+            if (root._screenProxies._invalid)
+                return root._screenProxies._invalid;
+            const fallback = ScreenConfig.makeRoot(adapter, null);
+            root._screenProxies._invalid = fallback;
+            return fallback;
         }
-        root._screenProxies[name] = proxy;
+        if (root._screenProxies[screenName])
+            return root._screenProxies[screenName];
+        const layer = root._ensureScreenLayer(screenName);
+        const proxy = ScreenConfig.makeRoot(adapter, layer);
+        root._screenProxies[screenName] = proxy;
         return proxy;
     }
 
     function screenError(screenName): string {
-        const name = String(screenName === undefined || screenName === null ? "" : screenName);
-        if (name.length === 0)
+        if (typeof screenName === "string" && screenName.length === 0)
             return root.loadError;
-        if (!ScreenConfig.isValidScreenName(name))
+        if (!ScreenConfig.isValidScreenName(screenName))
             return "invalid screen name";
-        const layer = root._screenLayers[name];
+        const layer = root._screenLayers[screenName];
         return layer ? String(layer.loadError ?? "") : "";
     }
 
     function resetScreenOption(screenName, dottedPath): void {
-        const name = String(screenName === undefined || screenName === null ? "" : screenName);
-        if (name.length === 0 || !ScreenConfig.isValidScreenName(name))
+        if (!ScreenConfig.isValidScreenName(screenName))
             return;
-        const layer = root._screenLayers[name];
+        const layer = root._screenLayers[screenName];
         if (!layer || String(layer.loadError ?? "").length > 0)
             return;
         const current = layer.overrides && typeof layer.overrides === "object" ? layer.overrides : {};
@@ -91,10 +90,9 @@ Singleton {
     }
 
     function resetScreen(screenName): void {
-        const name = String(screenName === undefined || screenName === null ? "" : screenName);
-        if (name.length === 0 || !ScreenConfig.isValidScreenName(name))
+        if (!ScreenConfig.isValidScreenName(screenName))
             return;
-        const layer = root._screenLayers[name];
+        const layer = root._screenLayers[screenName];
         if (!layer || String(layer.loadError ?? "").length > 0)
             return;
         layer.writeOverrides({});

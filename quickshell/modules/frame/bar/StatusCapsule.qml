@@ -134,7 +134,7 @@ StyledRect {
                 required property var modelData
                 required property int index
 
-                readonly property string popoutName: Helpers.statusPopoutName(statusCell.modelData.id, Config)
+                readonly property string popoutName: Helpers.statusPopoutName(statusCell.modelData.id, root.screenCfg)
                 readonly property bool interactive: popoutName.length > 0
 
                 width: root.vertical ? root.cellSize : (statusCell.modelData.width ?? root.cellSize)

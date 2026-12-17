@@ -76,39 +76,40 @@ Singleton {
     }
 
     function forScreen(screenName): var {
-        const name = String(screenName === undefined || screenName === null ? "" : screenName);
-        if (name.length === 0)
+        if (typeof screenName === "string" && screenName.length === 0)
             return root._globalRoot;
-        if (root._screenRoots[name])
-            return root._screenRoots[name];
-        let entry;
-        if (!ScreenConfig.isValidScreenName(name)) {
-            entry = Tokens.makeRoot(tokenLayer, null, Config.forScreen(""));
-        } else {
-            const layer = root._ensureTokenLayer(name);
-            entry = Tokens.makeRoot(tokenLayer, layer, Config.forScreen(name));
+        if (!ScreenConfig.isValidScreenName(screenName)) {
+            if (root._screenRoots._invalid)
+                return root._screenRoots._invalid;
+            const fallback = Tokens.makeRoot(tokenLayer, null, Config.forScreen(""), root._globalRoot.anim);
+            root._screenRoots._invalid = fallback;
+            return fallback;
         }
-        root._screenRoots[name] = entry;
+        if (root._screenRoots[screenName])
+            return root._screenRoots[screenName];
+        const layer = root._ensureTokenLayer(screenName);
+        const entry = Tokens.makeRoot(tokenLayer, layer, Config.forScreen(screenName), root._globalRoot.anim);
+        root._screenRoots[screenName] = entry;
         return entry;
     }
 
     function screenError(screenName): string {
-        const name = String(screenName === undefined || screenName === null ? "" : screenName);
-        if (name.length === 0)
+        if (typeof screenName === "string" && screenName.length === 0)
             return root.loadError;
-        if (!ScreenConfig.isValidScreenName(name))
+        if (!ScreenConfig.isValidScreenName(screenName))
             return "invalid screen name";
-        const layer = root._screenLayers[name];
+        const layer = root._screenLayers[screenName];
         return layer ? String(layer.loadError ?? "") : "";
     }
 
     function resetOption(screenName, dottedPath): void {
-        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        if (typeof screenName !== "string")
+            return;
         let layer = tokenLayer;
-        if (name.length > 0) {
-            if (!ScreenConfig.isValidScreenName(name))
+        if (screenName.length > 0) {
+            if (!ScreenConfig.isValidScreenName(screenName))
                 return;
-            layer = root._screenLayers[name];
+            layer = root._screenLayers[screenName];
             if (!layer)
                 return;
         }
@@ -119,12 +120,13 @@ Singleton {
     }
 
     function resetScreen(screenName): void {
-        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        if (typeof screenName !== "string")
+            return;
         let layer = tokenLayer;
-        if (name.length > 0) {
-            if (!ScreenConfig.isValidScreenName(name))
+        if (screenName.length > 0) {
+            if (!ScreenConfig.isValidScreenName(screenName))
                 return;
-            layer = root._screenLayers[name];
+            layer = root._screenLayers[screenName];
             if (!layer)
                 return;
         }

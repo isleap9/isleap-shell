@@ -73,6 +73,7 @@ test("DrawerOverlays and Frame wire utilities, sidebar, status toasts and bottom
     assert.match(sensors, /Drawers\.utilitiesWidth/);
     assert.match(sensors, /launcherCornerWidth/);
     assert.match(sensors, /Math\.max\(0, root\.cutoutWidth - root\.launcherCornerWidth\)/);
+    assert.match(frame, /Drawers\.openOn\("launcher", root\.modelData\.name\)/);
 });
 
 test("Toasts bottomLift keeps top positions intact and hides the bottom flare when lifted", () => {

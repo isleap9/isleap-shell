@@ -55,10 +55,9 @@ function isGlobalOnly(path) {
 }
 
 function isValidScreenName(name) {
-    const value = String(name ?? "");
-    if (value.length === 0 || value.indexOf("..") !== -1)
+    if (typeof name !== "string" || name.length === 0 || name.indexOf("..") !== -1)
         return false;
-    return /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value);
+    return /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name);
 }
 
 function pathParts(path) {
@@ -210,9 +209,11 @@ function makeRoot(globalRoot, layer) {
                 } catch (error) {
                     globalValue = undefined;
                 }
-                if (!isObjectPath(fullPath)) {
-                    if (typeof globalValue === "undefined" || !sameKind(globalValue, value))
+                if (isObjectPath(fullPath)) {
+                    if (!isPlainObject(value))
                         return true;
+                } else if (typeof globalValue === "undefined" || !sameKind(globalValue, value)) {
+                    return true;
                 }
                 const current = isPlainObject(layer.overrides) ? layer.overrides : {};
                 layer.writeOverrides(setAtPath(current, fullPath, value));

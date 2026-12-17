@@ -235,7 +235,7 @@ PanelWindow {
         repeat: false
         onTriggered: {
             if (screenCfg.drawers.openOnHover && Drawers.current === "")
-                Drawers.open("launcher");
+                Drawers.openOn("launcher", root.modelData.name);
         }
     }
 

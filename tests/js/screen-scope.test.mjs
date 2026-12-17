@@ -47,7 +47,7 @@ test("shared components use screen-resolved per-monitor tokens", () => {
 function assertNoDirectConfig(dir) {
     for (const file of walk(dir)) {
         const src = codeOnly(read(file));
-        assert.doesNotMatch(src, /\bConfig\.(?!forScreen\b)/, `${file} reads global Config directly`);
+        assert.doesNotMatch(src, /\bConfig\b(?!\s*\.\s*forScreen\b)/, `${file} reads global Config directly`);
     }
 }
 

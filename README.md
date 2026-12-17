@@ -152,7 +152,7 @@ rather than clobbering the file). All keys and built-in defaults:
     "fastSpatial": 350, "defaultSpatial": 500, "slowSpatial": 650,
     "fastEffects": 150, "defaultEffects": 200, "slowEffects": 300,
     "curves": {
-      "emphasized": [0.05, 0, 2.0/15.0, 0.06, 1.0/6.0, 0.4, 5.0/24.0, 0.82, 0.25, 1, 1, 1],
+      "emphasized": [0.05, 0, 0.13333333333333333, 0.06, 0.16666666666666666, 0.4, 0.20833333333333334, 0.82, 0.25, 1, 1, 1],
       "emphasizedAccel": [0.3, 0, 0.8, 0.15, 1, 1],
       "emphasizedDecel": [0.05, 0.7, 0.1, 1, 1, 1],
       "standard": [0.2, 0, 0, 1, 1, 1],

@@ -22,7 +22,7 @@ Item {
 
     signal popoutRequested(string name, real x, real y)
 
-    readonly property string popoutMode: Helpers.activeWindowPopoutMode(Config)
+    readonly property string popoutMode: Helpers.activeWindowPopoutMode(root.screenCfg)
 
     readonly property bool showTitle: screenCfg.bar.activeWindow.showTitle
     readonly property bool titleVisible: root.showTitle

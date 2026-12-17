@@ -26,7 +26,7 @@ Item {
     readonly property int maxVisibleRows: Math.max(1, screenCfg.launcher.maxResults || 4)
     readonly property var categories: ["All", "Apps", "Actions", "Clipboard", "Wallpapers"]
     readonly property string searchText: searchField.text
-    readonly property var parsedQuery: Search.parseQuery(searchField.text, Config)
+    readonly property var parsedQuery: Search.parseQuery(searchField.text, root.screenCfg)
     readonly property bool wallpaperMode: root.parsedQuery.mode === "wallpaper"
         || (root.category === "Wallpapers" && root.parsedQuery.mode === "auto")
     readonly property string wallpaperQuery: root.parsedQuery.mode === "wallpaper"
@@ -148,7 +148,7 @@ Item {
     }
 
     function setCategory(name: string): void {
-        if (Search.parseQuery(searchField.text, Config).mode !== "auto")
+        if (Search.parseQuery(searchField.text, root.screenCfg).mode !== "auto")
             searchField.clear();
         category = name;
         selectedIndex = 0;

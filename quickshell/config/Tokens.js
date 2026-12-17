@@ -31,6 +31,17 @@ var defaults = {
         }
     }
 };
+
+function deepFreeze(value) {
+    if (value === null || typeof value !== "object")
+        return value;
+    Object.freeze(value);
+    for (const key of Object.keys(value))
+        deepFreeze(value[key]);
+    return value;
+}
+deepFreeze(defaults);
+
 var radiiKeys = ["iconHover", "small", "medium", "card", "cardLarge", "drawer", "flare"];
 var spacingKeys = ["xs", "sm", "md", "lg", "xl", "xxl"];
 var sizeFontKeys = ["body", "secondary", "caption", "sectionTitle", "pageTitle", "clock", "terminal"];
@@ -158,7 +169,7 @@ function applyPreset(curve, preset) {
     }
 }
 
-function makeRoot(globalLayer, layer, configRoot) {
+function makeRoot(globalLayer, layer, configRoot, sharedAnim) {
     function readConfig(name) {
         const appearance = configRoot ? configRoot.appearance : null;
         return appearance ? appearance[name] : undefined;
@@ -239,6 +250,8 @@ function makeRoot(globalLayer, layer, configRoot) {
             if (typeof prop !== "string")
                 return undefined;
             if (prop === "anim") {
+                if (sharedAnim)
+                    return sharedAnim;
                 if (!sections.anim)
                     sections.anim = makeAnimProxy();
                 return sections.anim;
