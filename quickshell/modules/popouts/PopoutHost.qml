@@ -37,7 +37,8 @@ Item {
     readonly property var placed: Geometry.place({
         width: root.width, height: root.height, edge: Config.bar.edge,
         barThickness: Config.bar.thickness, frameThickness: Config.appearance.frameThickness,
-        cardWidth: root.shellW, cardHeight: root.shellH, anchorX: Popouts.anchorX, anchorY: Popouts.anchorY
+        cardWidth: root.shellW, cardHeight: root.shellH, anchorX: Popouts.anchorX, anchorY: Popouts.anchorY,
+        snap: Appearance.radii.flare * 4
     })
     readonly property string edge: Config.bar.edge
     readonly property real cutL: edge === "left" ? Config.bar.thickness : Config.appearance.frameThickness

@@ -10,6 +10,23 @@ function clamp(value, min, max) {
     return Math.max(min, Math.min(Math.max(min, max), value));
 }
 
+// If the popup would sit within `snap` px of a perpendicular frame edge,
+// snap it flush to that edge so it merges with the frame instead of leaving
+// a thin gap.
+function snapToEdge(value, min, max, snap) {
+    const pos = clamp(value, min, max);
+    const distance = Math.max(0, Number(snap) || 0);
+    if (distance <= 0)
+        return pos;
+    const dMin = pos - min;
+    const dMax = max - pos;
+    if (dMin <= distance && dMin <= dMax)
+        return min;
+    if (dMax <= distance)
+        return max;
+    return pos;
+}
+
 function place(opts) {
     const o = opts || {};
     const width = Math.max(0, Number(o.width) || 0);
@@ -17,6 +34,7 @@ function place(opts) {
     const edge = o.edge || "left";
     const barThickness = Math.max(0, Number(o.barThickness) || 0);
     const frameThickness = Math.max(0, Number(o.frameThickness) || 0);
+    const snap = Math.max(0, Number(o.snap) || 0);
 
     const edgeLeft = edge === "left" ? barThickness : frameThickness;
     const edgeRight = edge === "right" ? barThickness : frameThickness;
@@ -39,7 +57,7 @@ function place(opts) {
         const x = edge === "left" ? cutoutLeft : cutoutRight - cardWidth;
         const minY = cutoutTop;
         const maxY = cutoutBottom - cardHeight;
-        const y = clamp(anchorY - cardHeight / 2, minY, maxY);
+        const y = snapToEdge(anchorY - cardHeight / 2, minY, maxY, snap);
         return { x: x, y: y, width: cardWidth, height: cardHeight };
     }
 
@@ -50,7 +68,7 @@ function place(opts) {
     const y = edge === "top" ? cutoutTop : cutoutBottom - cardHeight;
     const minX = cutoutLeft;
     const maxX = cutoutRight - cardWidth;
-    const x = clamp(anchorX - cardWidth / 2, minX, maxX);
+    const x = snapToEdge(anchorX - cardWidth / 2, minX, maxX, snap);
     return { x: x, y: y, width: cardWidth, height: cardHeight };
 }
 
