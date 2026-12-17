@@ -56,3 +56,21 @@ test("network and wireless password popouts are implemented and registered", () 
     assert.match(host, /case "network"/);
     assert.match(host, /case "wirelesspassword"/);
 });
+
+test("bluetooth and battery popouts are implemented and registered", () => {
+    const bluetooth = read("quickshell/modules/popouts/BluetoothPopout.qml");
+    const row = read("quickshell/modules/popouts/BluetoothDeviceRow.qml");
+    const battery = read("quickshell/modules/popouts/BatteryPopout.qml");
+    const host = read("quickshell/modules/popouts/PopoutHost.qml");
+    assert.match(bluetooth, /setDiscovering/);
+    assert.match(bluetooth, /Open settings/);
+    assert.match(row, /device\.forget|forget\(\)/);
+    assert.match(row, /Bluetooth\.isLoading/);
+    assert.match(battery, /PowerProfiles\.profile/);
+    assert.match(battery, /formatDuration/);
+    assert.match(battery, /PerformanceDegradationReason/);
+    assert.match(host, /BluetoothPopout/);
+    assert.match(host, /BatteryPopout/);
+    assert.match(host, /case "bluetooth"/);
+    assert.match(host, /case "battery"/);
+});

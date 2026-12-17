@@ -68,6 +68,10 @@ Item {
             return networkComp;
         case "wirelesspassword":
             return wirelesspasswordComp;
+        case "bluetooth":
+            return bluetoothComp;
+        case "battery":
+            return batteryComp;
         default:
             return null;
         }
@@ -271,6 +275,16 @@ Item {
     Component {
         id: wirelesspasswordComp
         WirelessPasswordPopout {}
+    }
+
+    Component {
+        id: bluetoothComp
+        BluetoothPopout {}
+    }
+
+    Component {
+        id: batteryComp
+        BatteryPopout {}
     }
 
     Component {
