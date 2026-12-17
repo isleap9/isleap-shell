@@ -56,7 +56,7 @@ QtObject {
                 continue;
             const identifier = String(action.identifier ?? "");
             const text = String(action.text ?? "");
-            let invoke = null;
+            let invoke = function() {};
             if (typeof action.invoke === "function") {
                 invoke = function() {
                     try {

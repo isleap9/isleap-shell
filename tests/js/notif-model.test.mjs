@@ -211,12 +211,25 @@ test("Notifs restores persisted entries without a live notification and without 
     assert.match(restoreEntry, /popup:\s*false/);
     assert.match(restoreEntry, /closed:\s*false/);
     assert.match(restoreEntry, /actions\s*:/);
-    assert.doesNotMatch(restoreEntry, /\binvoke\s*:/);
 
     const restore = fnBody(src, "restore");
     assert.match(restore, /NotifStorage\.parsePersisted/);
     assert.match(restore, /root\.entries\s*=/);
     assert.match(restore, /root\.sync\(\)/);
+});
+
+test("restored actions are callable no-ops while live actions route to invoke", () => {
+    const notifs = read("quickshell/services/Notifs.qml");
+    const restoreEntry = fnBody(notifs, "restoreEntry");
+    assert.match(restoreEntry, /invoke\s*:\s*function\s*\(\s*\)\s*\{\s*\}/);
+    assert.doesNotMatch(restoreEntry, /\.invoke\s*\(/);
+
+    const entry = read("quickshell/services/NotifEntry.qml");
+    const copy = fnBody(entry, "copyActions");
+    assert.doesNotMatch(copy, /let\s+invoke\s*=\s*null/);
+    assert.match(copy, /let\s+invoke\s*=\s*function\s*\(\s*\)\s*\{\s*\}/);
+    assert.match(copy, /action\.invoke\s*\(\s*\)/);
+    assert.match(copy, /out\.push\(\{\s*identifier:\s*identifier,\s*text:\s*text,\s*invoke:\s*invoke\s*\}\)/);
 });
 
 test("Notifs.toasts is oldest-first and removeToast hides the popup while keeping history", () => {

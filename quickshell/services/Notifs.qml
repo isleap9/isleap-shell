@@ -113,7 +113,8 @@ Singleton {
                 continue;
             actions.push({
                 identifier: String(item.identifier ?? ""),
-                text: String(item.text ?? "")
+                text: String(item.text ?? ""),
+                invoke: function() {}
             });
         }
         return root.makeEntry({
