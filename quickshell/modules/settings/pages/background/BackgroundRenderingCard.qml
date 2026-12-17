@@ -14,7 +14,7 @@ Card {
     readonly property var cfg: SettingsScope.config
 
     title: "Wallpaper rendering"
-    subtitle: "In-shell rendering draws the wallpaper on this monitor only when both the background layer (background.enabled) and In-shell wallpaper are enabled. Disabling either falls back to awww for still images and the legacy video window for video and GIF wallpapers. The selected wallpaper stays global (appearance.wallpaper)."
+    subtitle: "In-shell rendering draws the wallpaper on this monitor only when both the background layer (background.enabled) and In-shell wallpaper are enabled. Disabling either falls back to awww for still images and the legacy video window for video and GIF wallpapers. The selected wallpaper stays global (appearance.wallpaper). Global wallpaper selection and the global rendering controls live in Settings → Wallpaper."
 
     SettingRow {
         Layout.fillWidth: true

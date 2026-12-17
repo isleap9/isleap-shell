@@ -4,8 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { loadQmlLibrary } from "../lib/qml-library.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const BackgroundLayout = loadQmlLibrary(path.join(root, "quickshell/services/BackgroundLayout.js"), ["clockAnchor"]);
 
 const pagesRel = "quickshell/modules/settings/SettingsPages.js";
 const loaderRel = "quickshell/modules/settings/SettingsPageLoader.qml";
@@ -271,11 +273,40 @@ test("BackgroundPage covers background, clock and visualiser keys with exact ran
     const clockPositions = vm.runInNewContext("[" + bracketAfter(src, "property var clockPositions") + "]", {});
     assert.deepEqual(clockPositions.map(option => option.value), [
         "top-left", "top-center", "top-right",
-        "center-left", "center", "center-right",
+        "middle-left", "middle-center", "middle-right",
         "bottom-left", "bottom-center", "bottom-right"
     ]);
-    for (const option of clockPositions)
-        assert.ok(typeof option.label === "string" && option.label.length > 0, `${option.value}: missing label`);
+    assert.deepEqual(clockPositions.map(option => option.label), [
+        "Top left", "Top center", "Top right",
+        "Middle left", "Middle center", "Middle right",
+        "Bottom left", "Bottom center", "Bottom right"
+    ]);
+
+    // Every offered position must resolve to its intended clock anchor, not
+    // the bottom-right fallback used for unknown position strings.
+    const cutout = { x: 64, y: 12, right: 1908, bottom: 1068, width: 1844, height: 1056 };
+    const fallback = BackgroundLayout.clockAnchor("not-a-position", cutout, 200, 100, 24);
+    for (const option of clockPositions) {
+        const parts = option.value.split("-");
+        const vertical = parts[0];
+        const horizontal = parts[1];
+        assert.ok(["top", "middle", "bottom"].includes(vertical), `${option.value}: invalid vertical anchor`);
+        assert.ok(["left", "center", "right"].includes(horizontal), `${option.value}: invalid horizontal anchor`);
+        const expectedX = horizontal === "left"
+            ? cutout.x + 24
+            : horizontal === "center"
+                ? cutout.x + (cutout.width - 200) / 2
+                : cutout.right - 200 - 24;
+        const expectedY = vertical === "top"
+            ? cutout.y + 24
+            : vertical === "middle"
+                ? cutout.y + (cutout.height - 100) / 2
+                : cutout.bottom - 100 - 24;
+        const anchor = BackgroundLayout.clockAnchor(option.value, cutout, 200, 100, 24);
+        assert.deepEqual(anchor, { x: expectedX, y: expectedY }, `${option.value}: unexpected clock anchor`);
+        if (option.value !== "bottom-right")
+            assert.notDeepEqual(anchor, fallback, `${option.value}: fell back to bottom-right`);
+    }
 
     const positionRow = rowBlock(src, "background.desktopClock.position");
     assert.match(positionRow, /SettingDropdown\s*\{/);
@@ -309,6 +340,12 @@ test("BackgroundPage scopes wallpaper rendering rows with the engine helper opti
     assert.match(src, /WallpaperTransition\.options/);
     assert.match(src, /WallpaperTransition\.normalize\(\s*cfg\.background\.wallpaperTransition\s*\)/);
     assert.match(src, /import\s+["'][^"']*WallpaperTransition\.js["']\s+as\s+WallpaperTransition/);
+
+    const rendering = read("quickshell/modules/settings/pages/background/BackgroundRenderingCard.qml");
+    assert.match(rendering, /Settings\s*→\s*Wallpaper/, "missing pointer to Settings → Wallpaper");
+    assert.match(rendering, /global rendering controls/i);
+    assert.match(rendering, /both the background layer \(background\.enabled\) and In-shell wallpaper are enabled/);
+    assert.match(rendering, /falls back to awww for still images and the legacy video window/);
 });
 
 test("SidebarPage covers sidebar keys and scoped empty-state image path", () => {

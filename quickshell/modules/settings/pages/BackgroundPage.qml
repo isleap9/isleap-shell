@@ -19,9 +19,9 @@ ColumnLayout {
         { value: "top-left", label: "Top left" },
         { value: "top-center", label: "Top center" },
         { value: "top-right", label: "Top right" },
-        { value: "center-left", label: "Center left" },
-        { value: "center", label: "Center" },
-        { value: "center-right", label: "Center right" },
+        { value: "middle-left", label: "Middle left" },
+        { value: "middle-center", label: "Middle center" },
+        { value: "middle-right", label: "Middle right" },
         { value: "bottom-left", label: "Bottom left" },
         { value: "bottom-center", label: "Bottom center" },
         { value: "bottom-right", label: "Bottom right" }
