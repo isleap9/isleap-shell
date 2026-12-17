@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+# isleap — command-line control for the isleap Quickshell shell.
+#
+# Thin wrapper over the shell's IPC handlers, config.json and the existing
+# matugen/awww scripts. Command implementations live in isleap-commands.sh;
+# run `isleap --help` for the command list.
+
+set -uo pipefail
+
+SCRIPT_PATH=$(readlink -f "${BASH_SOURCE[0]}")
+SCRIPT_DIR=$(dirname -- "$SCRIPT_PATH")
+REPO_ROOT=$(dirname -- "$SCRIPT_DIR")
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/isleap-shell"
+CONFIG="$CONFIG_DIR/config.json"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/isleap-shell"
+MATUGEN_RUN="$REPO_ROOT/scripts/matugen-run.sh"
+
+DRAWERS=(launcher dashboard controlcenter power audio network bluetooth battery)
+DASHBOARD_TABS=(dashboard media performance weather)
+SETTINGS_PAGES=(appearance bar monitors drawers dashboard launcher notifications
+    wallpaper animations keybinds services about)
+SCHEMES=(scheme-tonal-spot scheme-vibrant scheme-expressive scheme-fidelity
+    scheme-content scheme-neutral scheme-monochrome scheme-rainbow
+    scheme-fruit-salad scheme-smart)
+IMAGE_RE='\.(png|jpe?g|webp|bmp|gif|jfif|avif)$'
+
+die() {
+    printf 'isleap: %s\n' "$*" >&2
+    exit 1
+}
+
+usage_error() {
+    printf 'isleap: %s\n' "$*" >&2
+    printf "Run 'isleap --help' for usage.\n" >&2
+    exit 2
+}
+
+in_list() {
+    local needle=$1 item
+    shift
+    for item in "$@"; do
+        [[ $item == "$needle" ]] && return 0
+    done
+    return 1
+}
+
+shell_running() {
+    local out
+    out=$(qs list -j 2>/dev/null) || return 1
+    [[ $out == \[* ]] || return 1
+    jq -e 'length > 0' >/dev/null 2>&1 <<<"$out"
+}
+
+require_shell() {
+    shell_running || die "the shell is not running (start it with: qs -n -d)"
+}
+
+# qs ipc call exits 0 even when the call failed, so inspect the output too.
+ipc() {
+    local out rc
+    out=$(qs ipc call "$@" 2>&1)
+    rc=$?
+    if (( rc != 0 )); then
+        printf '%s\n' "$out" >&2
+        return 1
+    fi
+    case "$out" in
+    "Target not found."* | "Function not found."* | "Not ready to accept queries yet."* | \
+        "Too few arguments"* | "Too many arguments"* | "Invalid argument"*)
+        printf 'isleap: shell IPC error: %s\n' "$out" >&2
+        return 1
+        ;;
+    esac
+    [[ -n $out ]] && printf '%s\n' "$out"
+    return 0
+}
+
+config_get() {
+    [[ -f $CONFIG ]] || return 0
+    jq -r "$1" "$CONFIG" 2>/dev/null
+}
+
+# config_set <jq filter> [jq options...] — atomic write so the shell never
+# reads a half-written config.json.
+config_set() {
+    local filter=$1 tmp
+    shift
+    mkdir -p "$CONFIG_DIR" || die "cannot create $CONFIG_DIR"
+    tmp=$(mktemp "$CONFIG_DIR/.config.json.XXXXXX") || die "cannot write to $CONFIG_DIR"
+    if [[ -f $CONFIG ]]; then
+        if ! jq "$@" "$filter" "$CONFIG" >"$tmp"; then
+            rm -f "$tmp"
+            die "failed to update $CONFIG"
+        fi
+    else
+        if ! jq -n "$@" "$filter" >"$tmp"; then
+            rm -f "$tmp"
+            die "failed to update $CONFIG"
+        fi
+    fi
+    chmod 644 "$tmp" 2>/dev/null || true
+    mv -f "$tmp" "$CONFIG" || {
+        rm -f "$tmp"
+        die "failed to replace $CONFIG"
+    }
+}
+
+expand_tilde() {
+    local path=$1
+    if [[ $path == "~" ]]; then
+        printf '%s' "$HOME"
+    elif [[ $path == "~/"* ]]; then
+        printf '%s/%s' "$HOME" "${path#\~/}"
+    else
+        printf '%s' "$path"
+    fi
+}
+
+cmd_status() {
+    (($# == 0)) || usage_error "status: too many arguments"
+    local running=no pid="" ipc_state=unavailable list
+    if list=$(qs list -j 2>/dev/null) && [[ $list == \[* ]] &&
+        jq -e 'length > 0' >/dev/null 2>&1 <<<"$list"; then
+        running=yes
+        pid=$(jq -r '.[0].pid // empty' <<<"$list")
+        if ipc drawers list >/dev/null 2>&1; then ipc_state=ok; else ipc_state=unavailable; fi
+    fi
+    local wallpaper
+    wallpaper=$(config_get '.appearance.wallpaper // ""')
+    if [[ $running == yes ]]; then
+        printf 'shell: running%s\n' "${pid:+ (pid $pid)}"
+    else
+        printf 'shell: stopped\n'
+    fi
+    printf 'ipc: %s\n' "$ipc_state"
+    printf 'config: %s\n' "$CONFIG"
+    printf 'state: %s/colors.json\n' "$STATE_DIR"
+    printf 'wallpaper: %s\n' "${wallpaper:-(none)}"
+    printf 'theme: %s, %s, contrast %s\n' \
+        "$(config_get '.appearance.mode // "dark"')" \
+        "$(config_get '.appearance.schemeType // "scheme-tonal-spot"')" \
+        "$(config_get '.appearance.contrast // 0')"
+}
+
+usage() {
+    cat <<'EOF'
+isleap — control the isleap Quickshell shell from the command line
+
+Usage: isleap <command> [args]
+
+Drawers
+  toggle <drawer>      Toggle a drawer (launcher, dashboard, controlcenter, power,
+                       audio, network, bluetooth, battery)
+  open <drawer>        Open a drawer
+  close                Close any open drawer
+  drawers              List drawer names
+
+Dashboard & settings
+  dashboard [tab [id]] Show the current dashboard tab or switch to
+                       dashboard|media|performance|weather
+  settings [toggle|open|close]
+  settings page <id>   Open settings on a page (appearance, bar, monitors, drawers,
+                       dashboard, launcher, notifications, wallpaper, animations,
+                       keybinds, services, about)
+
+Notifications
+  notifs [count|list|clear]
+  notifs dnd [on|off|toggle]   Show or change do-not-disturb
+
+Appearance
+  wallpaper [get]      Print the current wallpaper
+  wallpaper set <path> Set the wallpaper and regenerate colors
+  wallpaper random     Pick a random wallpaper from the wallpaper folder
+  theme                Print mode, scheme and contrast
+  theme dark|light     Switch Matugen mode
+  theme scheme <name>  Set the scheme type (e.g. tonal-spot, vibrant, smart)
+  theme contrast <n>   Set contrast between -1 and 1
+
+Session & media
+  lock                 Lock the session with hyprlock
+  brightness up|down [pct]   Change brightness (default 5%)
+  media play-pause|next|prev|stop
+
+Other
+  status               Show shell/IPC state and current appearance
+  version              Print the isleap CLI version
+  -h, --help           Show this help
+EOF
+}
+
+# shellcheck source=scripts/isleap-commands.sh
+source "$SCRIPT_DIR/isleap-commands.sh"
+
+cmd=${1:-help}
+if (($# > 0)); then shift; fi
+case "$cmd" in
+help | -h | --help) usage ;;
+version | --version) printf 'isleap 1.0.0\n' ;;
+toggle | open) drawer_action "$cmd" "$@" ;;
+close) cmd_close "$@" ;;
+drawers) cmd_drawer_list "$@" ;;
+dashboard) cmd_dashboard "$@" ;;
+settings) cmd_settings "$@" ;;
+notifs) cmd_notifs "$@" ;;
+wallpaper) cmd_wallpaper "$@" ;;
+theme) cmd_theme "$@" ;;
+lock) cmd_lock "$@" ;;
+brightness) cmd_brightness "$@" ;;
+media) cmd_media "$@" ;;
+status) cmd_status "$@" ;;
+*)
+    printf 'isleap: unknown command: %s\n' "$cmd" >&2
+    printf "Run 'isleap --help' for usage.\n" >&2
+    exit 2
+    ;;
+esac
