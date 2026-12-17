@@ -4,12 +4,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "WallpaperOwnership.js" as WallpaperOwnership
 
-// Wallpaper + scheme pipeline. Sets the wallpaper with awww (starting the
-// daemon if it is not running) and regenerates ~/.local/state/isleap-shell/colors.json
-// and app themes through the isleap CLI scheme engine whenever the wallpaper,
-// mode, scheme, variant or contrast changes. Debounced so sliders don't spawn a
-// process per pixel, and serialized so runs never overlap.
+// Wallpaper selection + scheme pipeline. Delegates awww fallback ownership to
+// WallpaperAwww for the in-shell renderer and regenerates
+// ~/.local/state/isleap-shell/colors.json and app themes through the isleap
+// CLI scheme engine whenever the wallpaper, mode, scheme, variant or contrast
+// changes. Debounced so sliders don't spawn a process per pixel, and
+// serialized so runs never overlap.
 Singleton {
     id: root
 
@@ -21,7 +23,7 @@ Singleton {
             return configured;
         return Quickshell.env("HOME") + "/Pictures/Wallpapers";
     }
-    readonly property string folderUrl: "file://" + encodeURI(folder)
+    readonly property string folderUrl: WallpaperOwnership.pathToUrl(folder)
     readonly property string sourceUrl: {
         if (wallpaper.length === 0)
             return "";
@@ -48,9 +50,20 @@ Singleton {
     property bool busy: false
     property bool pending: false
     property int lastExitCode: 0
-    property string appliedWallpaper: ""
-    property string queuedWallpaper: ""
-    property int daemonAttempts: 0
+
+    readonly property var screenEntries: {
+        const screens = Quickshell.screens || [];
+        const entries = [];
+        for (let i = 0; i < screens.length; i++) {
+            const screenName = String(screens[i].name ?? "");
+            if (screenName.length === 0)
+                continue;
+            const background = Config.forScreen(screenName).background;
+            entries.push({ name: screenName, inShell: WallpaperOwnership.inShellActive(background) });
+        }
+        return entries;
+    }
+    readonly property var fallbackOutputs: WallpaperOwnership.desiredAwwwOutputs(root.screenEntries, root.wallpaper)
 
     property var folderImages: []
     property bool listing: false
@@ -58,7 +71,7 @@ Singleton {
     property bool folderReady: false
 
     function urlFor(path: string): string {
-        return "file://" + encodeURI(path);
+        return WallpaperOwnership.pathToUrl(path);
     }
 
     function refreshFolder(): void {
@@ -89,24 +102,7 @@ Singleton {
         if (path.length === 0)
             return;
         Config.appearance.wallpaper = path;
-        applyWallpaper(path, true);
         schedule();
-    }
-
-    function applyWallpaper(path, force): void {
-        if (!path || path.length === 0)
-            return;
-        if (!force && path === root.appliedWallpaper)
-            return;
-        root.appliedWallpaper = path;
-        if (/\.(mp4|mkv|webm|mov|avi|gif)$/i.test(path)) {
-            root.queuedWallpaper = "";
-            root.daemonAttempts = 0;
-            return;
-        }
-        root.queuedWallpaper = path;
-        if (!awwwQuery.running)
-            awwwQuery.running = true;
     }
 
     function schedule(): void {
@@ -118,6 +114,7 @@ Singleton {
     // Referenced from shell.qml so the pipeline starts even before the settings
     // window (or any settings page touching Wallpaper) is instantiated.
     function ensureStarted(): void {
+        awww.requestSync();
         if (root.wallpaper.length > 0)
             root.schedule();
     }
@@ -158,10 +155,8 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (root.wallpaper.length > 0) {
-            root.applyWallpaper(root.wallpaper, true);
+        if (root.wallpaper.length > 0)
             root.schedule();
-        }
         root.refreshFolder();
     }
 
@@ -169,7 +164,6 @@ Singleton {
         target: Config.appearance
 
         function onWallpaperChanged() {
-            root.applyWallpaper(root.wallpaper, false);
             root.schedule();
         }
 
@@ -215,39 +209,6 @@ Singleton {
         onTriggered: root.regenerate()
     }
 
-    Timer {
-        id: daemonTimer
-        interval: 450
-        repeat: false
-        onTriggered: {
-            if (root.queuedWallpaper.length > 0 && !awwwQuery.running)
-                awwwQuery.running = true;
-        }
-    }
-
-    Process {
-        id: awwwQuery
-        command: ["awww", "query"]
-        onExited: (exitCode, exitStatus) => {
-            const path = root.queuedWallpaper;
-            root.queuedWallpaper = "";
-            if (path.length === 0)
-                return;
-            if (exitCode === 0) {
-                root.daemonAttempts = 0;
-                Quickshell.execDetached(["awww", "img", path]);
-                return;
-            }
-            if (root.daemonAttempts < 3) {
-                if (root.daemonAttempts === 0)
-                    Quickshell.execDetached(["awww-daemon"]);
-                root.daemonAttempts += 1;
-                root.queuedWallpaper = path;
-                daemonTimer.restart();
-            }
-        }
-    }
-
     Process {
         id: matugenProc
         command: []
@@ -284,4 +245,11 @@ Singleton {
             }
         }
     }
+
+    WallpaperAwww {
+        id: awww
+        path: root.wallpaper
+        outputs: root.fallbackOutputs
+    }
+
 }

@@ -18,9 +18,9 @@ var pages = [
         perScreen: false,
         section: "Appearance",
         title: "Wallpaper",
-        subtitle: "Current wallpaper, library folder and picking",
+        subtitle: "Current wallpaper, library, in-shell rendering and transitions",
         icon: "wallpaper",
-        keywords: "wallpaper current image gallery folder picker library awww regenerate palette",
+        keywords: "wallpaper current image gallery folder picker library awww regenerate palette in-shell engine render transition crossfade fade zoom wipe fallback",
         implemented: true
     },
     {
