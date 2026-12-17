@@ -57,8 +57,8 @@ Item {
         id: exitAnim
         target: root
         property: "x"
-        to: root.exitSign * root.slideDistance * 1.4
-        type: Anim.Emphasized
+        to: root.exitSign * root.slideDistance
+        type: Anim.StandardSmall
         onFinished: root.finishClose()
     }
 

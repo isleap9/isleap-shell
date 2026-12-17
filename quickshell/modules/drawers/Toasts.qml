@@ -46,25 +46,29 @@ Item {
     property real drawerHeight: targetHeight
     property real openProgress: toastCount > 0 ? 1 : 0
 
+    // Clamp geometry so the panel never overshoots below zero while closing.
+    readonly property real panelHeight: Math.max(0, root.drawerHeight)
+    readonly property real reveal: Math.max(0, Math.min(1, root.openProgress))
+
     Behavior on drawerHeight {
         Anim {
-            type: Anim.DefaultSpatial
+            type: Anim.Emphasized
         }
     }
 
     Behavior on openProgress {
         Anim {
-            type: Anim.DefaultSpatial
+            type: Anim.Emphasized
         }
     }
 
     readonly property real drawerX: alignRight ? cutoutRight - drawerWidth : cutoutLeft
     readonly property real drawerRight: drawerX + drawerWidth
-    readonly property real drawerY: alignTop ? cutoutTop : cutoutBottom - drawerHeight
-    readonly property real drawerBottom: alignTop ? cutoutTop + drawerHeight : cutoutBottom
+    readonly property real drawerY: alignTop ? cutoutTop : cutoutBottom - panelHeight
+    readonly property real drawerBottom: alignTop ? cutoutTop + panelHeight : cutoutBottom
     readonly property real cornerRadius: Math.max(
         0,
-        Math.min(Appearance.radii.cardLarge, drawerHeight, drawerWidth / 2)
+        Math.min(Appearance.radii.cardLarge, panelHeight, drawerWidth / 2)
     )
 
     visible: screenFocused
@@ -146,7 +150,7 @@ Item {
     // ---- Shared panel surface -----------------------------------------------
     Shape {
         anchors.fill: parent
-        visible: root.drawerHeight > 0.01 && root.drawerWidth > 0.01
+        visible: root.panelHeight > 0.01 && root.drawerWidth > 0.01
 
         ShapePath {
             fillColor: Colors.surface
@@ -165,31 +169,31 @@ Item {
 
     // ---- Flares at the frame junctions --------------------------------------
     Flare {
-        visible: root.drawerHeight > 0.01 && root.openProgress > 0.001
+        visible: root.panelHeight > 0.01 && root.reveal > 0.001
         fillCorner: root.flareA.corner
         x: root.flareA.x
         y: root.flareA.y
-        scale: root.openProgress
+        scale: root.reveal
     }
 
     Flare {
-        visible: root.drawerHeight > 0.01 && root.openProgress > 0.001
+        visible: root.panelHeight > 0.01 && root.reveal > 0.001
         fillCorner: root.flareB.corner
         x: root.flareB.x
         y: root.flareB.y
-        scale: root.openProgress
+        scale: root.reveal
     }
 
     // ---- Cards ---------------------------------------------------------------
     Item {
         id: contentClip
 
-        visible: root.drawerHeight > 0.01 && root.drawerWidth > 0.01
-        opacity: Math.min(1, Math.max(0, root.openProgress))
+        visible: root.panelHeight > 0.01 && root.drawerWidth > 0.01
+        opacity: root.reveal
         x: root.drawerX
         y: root.drawerY
         width: root.drawerWidth
-        height: root.drawerHeight
+        height: root.panelHeight
         clip: true
 
         ListView {
