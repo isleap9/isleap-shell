@@ -1,0 +1,68 @@
+.pragma library
+
+// Pure placement math for floating bar popouts: one card at a time next to
+// the bar edge, centered on the anchor along that edge and clamped inside the
+// screen cutout. Returns finite values even for zero-size screens.
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(Math.max(min, max), value));
+}
+
+function place(opts) {
+    const o = opts || {};
+    const width = Number(o.width) || 0;
+    const height = Number(o.height) || 0;
+    const edge = o.edge || "left";
+    const barThickness = Math.max(0, Number(o.barThickness) || 0);
+    const frameThickness = Math.max(0, Number(o.frameThickness) || 0);
+    const margin = Math.max(0, Number(o.margin) || 0);
+
+    const edgeLeft = edge === "left" ? barThickness : frameThickness;
+    const edgeRight = edge === "right" ? barThickness : frameThickness;
+    const edgeTop = edge === "top" ? barThickness : frameThickness;
+    const edgeBottom = edge === "bottom" ? barThickness : frameThickness;
+
+    const cutoutLeft = edgeLeft;
+    const cutoutTop = edgeTop;
+    const cutoutRight = width - edgeRight;
+    const cutoutBottom = height - edgeBottom;
+
+    const availWidth = Math.max(0, cutoutRight - cutoutLeft - margin * 2);
+    const availHeight = Math.max(0, cutoutBottom - cutoutTop - margin * 2);
+    const cardWidth = Math.max(0, Math.min(Number(o.cardWidth) || 0, availWidth));
+    const cardHeight = Math.max(0, Math.min(Number(o.cardHeight) || 0, availHeight));
+    const anchorX = Number(o.anchorX) || 0;
+    const anchorY = Number(o.anchorY) || 0;
+
+    if (edge === "left" || edge === "right") {
+        const x = edge === "left"
+            ? cutoutLeft + margin
+            : cutoutRight - margin - cardWidth;
+        const minY = cutoutTop + margin;
+        const maxY = cutoutBottom - margin - cardHeight;
+        const y = clamp(anchorY - cardHeight / 2, minY, maxY);
+        return { x: x, y: y, width: cardWidth, height: cardHeight };
+    }
+
+    const y = edge === "top"
+        ? cutoutTop + margin
+        : cutoutBottom - margin - cardHeight;
+    const minX = cutoutLeft + margin;
+    const maxX = cutoutRight - margin - cardWidth;
+    const x = clamp(anchorX - cardWidth / 2, minX, maxX);
+    return { x: x, y: y, width: cardWidth, height: cardHeight };
+}
+
+function centered(opts) {
+    const o = opts || {};
+    const width = Number(o.width) || 0;
+    const height = Number(o.height) || 0;
+    const itemWidth = Number(o.itemWidth) || 0;
+    const itemHeight = Number(o.itemHeight) || 0;
+    return {
+        x: (width - itemWidth) / 2,
+        y: (height - itemHeight) / 2,
+        width: itemWidth,
+        height: itemHeight
+    };
+}
