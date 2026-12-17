@@ -110,10 +110,6 @@ Singleton {
         return { mode: mode, rest: parsed.query };
     }
 
-    function calcResults(expression: string, limit: int): var {
-        return LauncherLegacy.calcResults(expression, limit);
-    }
-
     function emojiResults(query: string, limit: int): var {
         return LauncherLegacy.emojiResults(query, limit);
     }
@@ -128,7 +124,7 @@ Singleton {
         if (parsed.mode === "actions")
             return LauncherActions.search(parsed.query, Config.launcher.useFuzzy.actions, max);
         if (parsed.mode === "calc")
-            return LauncherLegacy.calcResults(parsed.query, max);
+            return [];
         if (parsed.mode === "emoji")
             return LauncherLegacy.emojiResults(parsed.query, max);
 

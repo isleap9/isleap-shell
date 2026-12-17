@@ -38,6 +38,19 @@ test("launcher actions service and wiring", () => {
     assert.match(launcher, /autocompleteRequested/);
 });
 
+test("calculator service and row behaviour", () => {
+    const calc = read("quickshell/services/Qalculate.qml");
+    const launcher = read("quickshell/modules/drawers/Launcher.qml");
+    const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");
+    assert.match(calc, /QalcParse\.qalcCommand|qalcCommand/);
+    assert.match(calc, /requestId|_requestId/);
+    assert.match(calc, /Calc\.evaluate/);
+    assert.match(calc, /pending/);
+    assert.match(launcher, /Qalculate\.evaluate/);
+    assert.match(results, /Open in calculator/);
+    assert.match(results, /clipboardText/);
+});
+
 test("launcher is split into focused components", () => {
     const main = read("quickshell/modules/drawers/Launcher.qml");
     const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");

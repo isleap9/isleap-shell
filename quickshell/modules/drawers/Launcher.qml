@@ -40,8 +40,35 @@ Item {
             return Apps.search(parsed.query, parsed.field, parsed.terminalOnly, 1000);
         if (parsed.mode === "actions")
             return LauncherActions.search(parsed.query, Config.launcher.useFuzzy.actions, 1000);
-        if (parsed.mode === "calc")
-            return LauncherLegacy.calcResults(parsed.query, 1000);
+        if (parsed.mode === "calc") {
+            const trimmed = parsed.query.trim();
+            const empty = trimmed === "";
+            const errorText = Qalculate.error ? (Qalculate.errorText || Qalculate.result || "Invalid expression") : "";
+            const resultText = empty
+                ? "Type an expression to calculate"
+                : (Qalculate.error
+                    ? errorText
+                    : (Qalculate.result !== ""
+                        ? Qalculate.result
+                        : (Qalculate.pending ? "Calculating..." : "")));
+            return [{
+                kind: "calc",
+                id: "calc:" + trimmed,
+                appId: "",
+                name: resultText,
+                description: trimmed,
+                icon: "function",
+                iconImage: "",
+                emoji: "",
+                copyText: Qalculate.rawResult,
+                payload: null,
+                rawResult: Qalculate.rawResult,
+                expression: trimmed,
+                calcError: Qalculate.error,
+                calcEmpty: empty,
+                calcPending: Qalculate.pending
+            }];
+        }
         if (parsed.mode === "emoji")
             return LauncherLegacy.emojiResults(parsed.query, 1000);
         if (parsed.mode === "scheme" || parsed.mode === "variant")
@@ -78,6 +105,11 @@ Item {
         else if (selectedIndex < 0)
             selectedIndex = 0;
         Qt.callLater(() => resultsView.ensureSelected());
+    }
+
+    onParsedQueryChanged: {
+        if (root.parsedQuery.mode === "calc")
+            Qalculate.evaluate(root.parsedQuery.query);
     }
 
     onActiveChanged: {

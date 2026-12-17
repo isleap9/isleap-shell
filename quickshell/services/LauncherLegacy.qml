@@ -6,35 +6,13 @@ import qs.config
 import "LauncherSearch.js" as Search
 import "LauncherEmoji.js" as EmojiData
 
-// Temporary legacy result providers (calculator, emoji, wallpapers) kept
-// working while the dedicated launcher services are built. Removed once
-// Qalculate, Schemes, Clipboard and the wallpaper grid own all launcher modes.
+// Temporary legacy result providers (emoji, wallpapers) kept working while
+// the dedicated launcher services are built. Removed once Schemes, Clipboard
+// and the wallpaper grid own all launcher modes.
 Singleton {
     id: root
 
     readonly property var emojis: EmojiData.emojis()
-
-    function calcResults(expression: string, limit: int): var {
-        const trimmed = expression.trim();
-        if (!trimmed)
-            return [];
-        const value = Calc.evaluate(trimmed);
-        if (value === null)
-            return [];
-        const formatted = Calc.format(value);
-        return [{
-            kind: "calc",
-            id: "calc:" + trimmed,
-            appId: "",
-            name: formatted,
-            description: trimmed,
-            icon: "calculate",
-            iconImage: "",
-            emoji: "",
-            copyText: formatted,
-            payload: null
-        }].slice(0, limit);
-    }
 
     function emojiResults(query: string, limit: int): var {
         const needle = query.trim();
