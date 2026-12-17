@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "ScreenConfig.js" as ScreenConfig
 
 // Global user settings, synced with ~/.config/isleap-shell/config.json.
 // Missing keys keep the defaults declared below; edits from QML are written
@@ -36,6 +37,76 @@ Singleton {
 
     property bool loaded: false
     property string loadError: ""
+
+    property var _screenLayers: ({})
+    property var _screenProxies: ({})
+
+    function _ensureScreenLayer(name: string): var {
+        if (root._screenLayers[name])
+            return root._screenLayers[name];
+        const layerPath = root.configDir + "/monitors/" + name + "/config.json";
+        const layer = screenLayerComponent.createObject(root, { path: layerPath });
+        if (!layer)
+            return null;
+        const next = Object.assign({}, root._screenLayers);
+        next[name] = layer;
+        root._screenLayers = next;
+        return layer;
+    }
+
+    function forScreen(screenName): var {
+        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        if (name.length === 0)
+            return adapter;
+        if (root._screenProxies[name])
+            return root._screenProxies[name];
+        let proxy;
+        if (!ScreenConfig.isValidScreenName(name)) {
+            proxy = ScreenConfig.makeRoot(adapter, null);
+        } else {
+            const layer = root._ensureScreenLayer(name);
+            proxy = ScreenConfig.makeRoot(adapter, layer);
+        }
+        const next = Object.assign({}, root._screenProxies);
+        next[name] = proxy;
+        root._screenProxies = next;
+        return proxy;
+    }
+
+    function screenError(screenName): string {
+        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        if (name.length === 0)
+            return root.loadError;
+        if (!ScreenConfig.isValidScreenName(name))
+            return "invalid screen name";
+        const layer = root._screenLayers[name];
+        return layer ? String(layer.loadError ?? "") : "";
+    }
+
+    function resetScreenOption(screenName, dottedPath): void {
+        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        if (name.length === 0 || !ScreenConfig.isValidScreenName(name))
+            return;
+        const layer = root._screenLayers[name];
+        if (!layer || String(layer.loadError ?? "").length > 0)
+            return;
+        const current = layer.overrides && typeof layer.overrides === "object" ? layer.overrides : {};
+        layer.writeOverrides(ScreenConfig.deleteAtPath(current, String(dottedPath ?? "")));
+    }
+
+    function resetScreen(screenName): void {
+        const name = String(screenName === undefined || screenName === null ? "" : screenName);
+        if (name.length === 0 || !ScreenConfig.isValidScreenName(name))
+            return;
+        const layer = root._screenLayers[name];
+        if (!layer || String(layer.loadError ?? "").length > 0)
+            return;
+        layer.writeOverrides({});
+    }
+
+    function isGlobalOnly(dottedPath): bool {
+        return ScreenConfig.isGlobalOnly(String(dottedPath ?? ""));
+    }
 
     FileView {
         id: configFile
@@ -563,6 +634,13 @@ Singleton {
                 property string lyricsBackend: "auto"
             }
         }
+    }
+
+    // Lazily created per-screen overlays: SparseJsonLayer.qml owns each
+    // monitors/<screen>/config.json file.
+    Component {
+        id: screenLayerComponent
+        SparseJsonLayer {}
     }
 
     // Create config.json with defaults if it does not exist yet.

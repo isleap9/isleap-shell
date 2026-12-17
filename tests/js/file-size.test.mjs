@@ -55,7 +55,8 @@ const files = [
     "quickshell/modules/frame/bar/SpecialWorkspaces.qml",
     "quickshell/modules/frame/bar/Workspaces.qml",
     "quickshell/modules/frame/bar/workspaces/WorkspaceCell.qml",
-    "quickshell/config/ScreenConfig.js"
+    "quickshell/config/ScreenConfig.js",
+    "quickshell/config/SparseJsonLayer.qml"
 ];
 
 function walkQml(dir, out = []) {
