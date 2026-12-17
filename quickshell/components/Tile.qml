@@ -4,7 +4,7 @@ import qs.config
 import qs.services
 import qs.components
 
-// 64 px pill toggle tile used in the control center's 2x3 grid.
+// 64 px pill toggle tile used in the control center's 2-column grid.
 Item {
     id: root
 

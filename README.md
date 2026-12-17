@@ -250,8 +250,8 @@ The shell never edits your main Hyprland config.
   default view, preview panel, hidden files and sort order
   (`fileManager` in `config.json`).
 - **Control center** (right, full height): Wi-Fi, Bluetooth, dark mode, night
-  light, DND, game mode, volume/brightness sliders, MPRIS media card and
-  notifications.
+  light, DND, game mode, caffeine (keep awake), volume/brightness sliders,
+  MPRIS media card and notifications.
 - **Toasts + OSD**, **power menu**, **focused status popups** and **settings
   window**.
 

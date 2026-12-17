@@ -17,6 +17,10 @@ Singleton {
         root.inhibitingSince = root.inhibitIdle ? Date.now() : 0;
     }
 
+    function toggle(): void {
+        root.inhibitIdle = !root.inhibitIdle;
+    }
+
     IdleInhibitor {
         enabled: root.inhibitIdle
         window: PanelWindow {
@@ -35,7 +39,7 @@ Singleton {
         }
 
         function toggle(): void {
-            root.inhibitIdle = !root.inhibitIdle;
+            root.toggle();
         }
 
         function enable(): void {

@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import qs.components
 import qs.config
+import qs.daemons
 import qs.services
 
-// 2x3 grid of toggle tiles wired to the live system services.
+// 2-column grid of toggle tiles wired to the live system services.
 GridLayout {
     id: root
 
@@ -76,5 +77,16 @@ GridLayout {
         label: "Game mode"
         interactive: GameMode.available
         onToggled: GameMode.toggle()
+    }
+
+    Tile {
+        Layout.fillWidth: true
+        Layout.preferredWidth: 100
+        Layout.preferredHeight: 64
+        checked: IdleInhibit.active
+        icon: "coffee"
+        label: "Caffeine"
+        subtitle: IdleInhibit.active ? "Staying awake" : "Prevent sleep"
+        onToggled: IdleInhibit.toggle()
     }
 }
