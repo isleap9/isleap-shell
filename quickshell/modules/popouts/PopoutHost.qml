@@ -10,6 +10,9 @@ import "../../services/PopoutHelpers.js" as Helpers
 // detached window-info scrim. Its mask region is added to the frame window.
 Item {
     id: root
+    readonly property string windowScreenName: root.screenName
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     anchors.fill: parent
     z: 30
     property string screenName: ""
@@ -35,16 +38,16 @@ Item {
         width: root.width, height: root.height, itemWidth: root.winfoWidth, itemHeight: root.winfoHeight
     })
     readonly property var placed: Geometry.place({
-        width: root.width, height: root.height, edge: Config.bar.edge,
-        barThickness: Config.bar.thickness, frameThickness: Config.appearance.frameThickness,
+        width: root.width, height: root.height, edge: screenCfg.bar.edge,
+        barThickness: screenCfg.bar.thickness, frameThickness: screenCfg.appearance.frameThickness,
         cardWidth: root.shellW, cardHeight: root.shellH, anchorX: Popouts.anchorX, anchorY: Popouts.anchorY,
-        snap: Appearance.radii.flare * 4
+        snap: screenTokens.radii.flare * 4
     })
-    readonly property string edge: Config.bar.edge
-    readonly property real cutL: edge === "left" ? Config.bar.thickness : Config.appearance.frameThickness
-    readonly property real cutR: root.width - (edge === "right" ? Config.bar.thickness : Config.appearance.frameThickness)
-    readonly property real cutT: edge === "top" ? Config.bar.thickness : Config.appearance.frameThickness
-    readonly property real cutB: root.height - (edge === "bottom" ? Config.bar.thickness : Config.appearance.frameThickness)
+    readonly property string edge: screenCfg.bar.edge
+    readonly property real cutL: edge === "left" ? screenCfg.bar.thickness : screenCfg.appearance.frameThickness
+    readonly property real cutR: root.width - (edge === "right" ? screenCfg.bar.thickness : screenCfg.appearance.frameThickness)
+    readonly property real cutT: edge === "top" ? screenCfg.bar.thickness : screenCfg.appearance.frameThickness
+    readonly property real cutB: root.height - (edge === "bottom" ? screenCfg.bar.thickness : screenCfg.appearance.frameThickness)
     // Animate growth from the bar/anchor while keeping the clamped side fixed
     // to its frame edge, so the popout stays connected for the whole animation.
     readonly property var animGeom: {
@@ -196,7 +199,7 @@ Item {
                 y: root.edge === "bottom" ? shell.height - height - 12 : 12
                 width: Math.max(0, shell.width - 24)
                 height: Math.max(0, shell.height - 24)
-                radius: Appearance.radii.cardLarge
+                radius: screenTokens.radii.cardLarge
                 color: Colors.surface_container
             }
             Item {

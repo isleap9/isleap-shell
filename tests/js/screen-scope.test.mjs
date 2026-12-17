@@ -94,3 +94,9 @@ test("core drawers resolve per-screen config and tokens", () => {
         assert.doesNotMatch(codeOnly(read(file)), /Appearance\.(?:fonts|radii|spacing)\./, `${file} uses global tokens`);
     }
 });
+
+test("popouts resolve per-screen config and tokens", () => {
+    assertNoDirectTokens("quickshell/modules/popouts");
+    assertNoDirectConfig("quickshell/modules/popouts");
+    assert.ok(read("quickshell/modules/popouts/PopoutHost.qml").includes("Config.forScreen"));
+});

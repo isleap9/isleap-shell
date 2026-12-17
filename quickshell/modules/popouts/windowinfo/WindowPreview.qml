@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -9,6 +10,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var client: null
     property real screenWidth: 1920
     property real screenHeight: 1080
@@ -63,17 +65,17 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 text: "No active client"
                 color: Colors.outline
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 28
-                font.weight: Appearance.fonts.weightMedium
+                font.weight: screenTokens.fonts.weightMedium
             }
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: "Try switching to a window"
                 color: Colors.outline
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
             }
         }
 
@@ -104,8 +106,8 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
         text: {
             const client = root.client;
             if (!client)

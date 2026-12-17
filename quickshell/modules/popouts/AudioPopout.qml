@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -8,6 +9,7 @@ import "common"
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     spacing: 8
     implicitWidth: 320
 
@@ -37,8 +39,8 @@ ColumnLayout {
         visible: Audio.sinks.length === 0
         text: Audio.available ? "No output devices found" : "No audio output available"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     PopoutHeading {
@@ -68,8 +70,8 @@ ColumnLayout {
         visible: Audio.sources.length === 0
         text: "No input devices found"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     PopoutHeading {

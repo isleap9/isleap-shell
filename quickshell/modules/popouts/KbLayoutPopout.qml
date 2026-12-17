@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.components
@@ -9,12 +10,18 @@ import "../../services/KbLayoutParse.js" as KbParse
 ColumnLayout {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     spacing: 8
     implicitWidth: 320
 
     Component.onCompleted: {
         Keyboard.refreshLayouts();
-        if (Keyboard.layouts.length > 4 && Config.utilities.toasts.kbLimit)
+        if (Keyboard.layouts.length > 4 && screenCfg.utilities.toasts.kbLimit)
             Toaster.toast("Keyboard layout limit", "XKB supports only 4 layouts at a time", "warning");
     }
 
@@ -22,9 +29,9 @@ ColumnLayout {
         Layout.fillWidth: true
         text: "Keyboard layouts"
         color: Colors.on_surface
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.body
-        font.weight: Appearance.fonts.weightMedium
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.body
+        font.weight: screenTokens.fonts.weightMedium
     }
 
     ListView {
@@ -66,8 +73,8 @@ ColumnLayout {
                 elide: Text.ElideRight
                 opacity: layoutRow.isDisabled ? 0.4 : 1
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
             }
 
             HoverHandler {
@@ -105,9 +112,9 @@ ColumnLayout {
             text: Keyboard.activeLayoutLabel
             elide: Text.ElideRight
             color: Colors.primary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
-            font.weight: Appearance.fonts.weightMedium
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
+            font.weight: screenTokens.fonts.weightMedium
         }
     }
 
@@ -116,7 +123,7 @@ ColumnLayout {
         visible: Keyboard.layouts.length === 0
         text: "Keyboard layouts unavailable"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 }

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -7,6 +8,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property string text: ""
     property string icon: ""
     property string trailingIcon: ""
@@ -50,9 +52,9 @@ Item {
             text: root.text
             elide: Text.ElideRight
             color: root.selected ? Colors.primary : Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
-            font.weight: root.selected ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
+            font.weight: root.selected ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
         }
 
         MaterialIcon {

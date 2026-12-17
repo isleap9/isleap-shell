@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -8,6 +9,7 @@ import "common"
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     spacing: 8
     implicitWidth: 300
 
@@ -48,8 +50,8 @@ ColumnLayout {
         visible: Bluetooth.available
         text: root.countText()
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     Text {
@@ -57,8 +59,8 @@ ColumnLayout {
         visible: !Bluetooth.available
         text: "Bluetooth unavailable"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     Repeater {

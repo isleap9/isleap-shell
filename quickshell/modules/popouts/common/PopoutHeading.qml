@@ -1,14 +1,16 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 
 Text {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     color: Colors.on_surface
-    font.family: Appearance.fonts.ui
-    font.pixelSize: Appearance.fonts.body
-    font.weight: Appearance.fonts.weightMedium
+    font.family: screenTokens.fonts.ui
+    font.pixelSize: screenTokens.fonts.body
+    font.weight: screenTokens.fonts.weightMedium
     verticalAlignment: Text.AlignVCenter
     elide: Text.ElideRight
 }

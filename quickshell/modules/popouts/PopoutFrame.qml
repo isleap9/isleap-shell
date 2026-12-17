@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Shapes
 import qs.components
 import qs.config
@@ -12,15 +13,21 @@ import qs.modules.drawers
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property real shellX: 0
     property real shellY: 0
     property real shellWidth: 0
     property real shellHeight: 0
     property real presence: 1
 
-    readonly property string edge: Config.bar.edge
-    readonly property int frameThickness: Config.appearance.frameThickness
-    readonly property int barThickness: Config.bar.thickness
+    readonly property string edge: screenCfg.bar.edge
+    readonly property int frameThickness: screenCfg.appearance.frameThickness
+    readonly property int barThickness: screenCfg.bar.thickness
     readonly property real cutoutX: root.edge === "left" ? root.barThickness : root.frameThickness
     readonly property real cutoutY: root.edge === "top" ? root.barThickness : root.frameThickness
     readonly property real cutoutRight: root.width - (root.edge === "right" ? root.barThickness : root.frameThickness)
@@ -48,7 +55,7 @@ Item {
         const y0 = root.shellY - (root.touchTop ? 1 : 0);
         const x1 = root.shellX + root.shellWidth + (root.touchRight ? 1 : 0);
         const y1 = root.shellY + root.shellHeight + (root.touchBottom ? 1 : 0);
-        const r = Math.max(0, Math.min(Appearance.radii.drawer, root.shellWidth, root.shellHeight));
+        const r = Math.max(0, Math.min(screenTokens.radii.drawer, root.shellWidth, root.shellHeight));
         const rtl = root.touchLeft || root.touchTop ? 0 : r;
         const rtr = root.touchRight || root.touchTop ? 0 : r;
         const rbr = root.touchRight || root.touchBottom ? 0 : r;
@@ -70,7 +77,7 @@ Item {
     }
 
     readonly property var flares: {
-        const R = Appearance.radii.flare;
+        const R = screenTokens.radii.flare;
         const x0 = root.shellX;
         const y0 = root.shellY;
         const x1 = x0 + root.shellWidth;

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -7,6 +8,7 @@ import qs.services
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var client: null
     property bool moveToWsExpanded: false
 
@@ -24,8 +26,8 @@ ColumnLayout {
             text: "Move to workspace"
             elide: Text.ElideRight
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
         }
 
         StyledRect {
@@ -175,8 +177,8 @@ ColumnLayout {
             anchors.centerIn: parent
             text: button.text
             color: button.textColor
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
         }
     }
 }

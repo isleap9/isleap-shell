@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -7,6 +8,7 @@ import qs.services
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var client: null
 
     readonly property var ipc: root.client && root.client.lastIpcObject ? root.client.lastIpcObject : ({})
@@ -23,9 +25,9 @@ ColumnLayout {
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         horizontalAlignment: Text.AlignHCenter
         color: Colors.on_surface
-        font.family: Appearance.fonts.ui
+        font.family: screenTokens.fonts.ui
         font.pixelSize: 18
-        font.weight: Appearance.fonts.weightMedium
+        font.weight: screenTokens.fonts.weightMedium
     }
 
     Text {
@@ -36,8 +38,8 @@ ColumnLayout {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         color: Colors.tertiary
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.body
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.body
     }
 
     Rectangle {
@@ -176,8 +178,8 @@ ColumnLayout {
             text: detail.text
             elide: Text.ElideRight
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
         }
     }
 }

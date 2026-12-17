@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -8,6 +9,7 @@ import "common"
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     spacing: 8
 
     PopoutHeading {
@@ -21,8 +23,8 @@ ColumnLayout {
             ? "1 device available"
             : Nmcli.ethernetDevices.length + " devices available"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     Repeater {
@@ -54,9 +56,9 @@ ColumnLayout {
                     text: deviceRow.device?.name || "Unknown"
                     elide: Text.ElideRight
                     color: deviceRow.device?.connected ? Colors.primary : Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.body
-                    font.weight: deviceRow.device?.connected ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.body
+                    font.weight: deviceRow.device?.connected ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
                 }
 
                 Item {

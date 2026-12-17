@@ -10,6 +10,7 @@ import "../../services/PopoutHelpers.js" as Helpers
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var stack: []
     // Keep the last shown tray item/menu while the popout fades out: Popouts.close()
     // clears Popouts.trayItem immediately, and following that would empty the menu
@@ -128,8 +129,8 @@ ColumnLayout {
             Text {
                 text: "Back"
                 color: Colors.on_secondary_container
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
             }
         }
 
@@ -182,8 +183,8 @@ ColumnLayout {
                     text: menuRow.entry ? String(menuRow.entry.text || "").replace(/_(?!_)/g, "") : ""
                     elide: Text.ElideRight
                     color: menuRow.entry && menuRow.entry.enabled ? Colors.on_surface : Colors.outline
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.body
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.body
                 }
 
                 MaterialIcon {

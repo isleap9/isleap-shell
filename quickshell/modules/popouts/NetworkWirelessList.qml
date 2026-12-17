@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -11,6 +12,7 @@ import "common"
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     spacing: 8
 
     PopoutHeading {
@@ -32,8 +34,8 @@ ColumnLayout {
             ? "1 network available"
             : Nmcli.networks.length + " networks available"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     Text {
@@ -41,8 +43,8 @@ ColumnLayout {
         visible: !Nmcli.available
         text: "NetworkManager unavailable"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     Repeater {
@@ -80,9 +82,9 @@ ColumnLayout {
                     text: networkRow.net?.ssid ?? ""
                     elide: Text.ElideRight
                     color: networkRow.net?.active ? Colors.primary : Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.body
-                    font.weight: networkRow.net?.active ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.body
+                    font.weight: networkRow.net?.active ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
                 }
 
                 Item {
@@ -158,8 +160,8 @@ ColumnLayout {
             Text {
                 text: "Rescan networks"
                 color: Colors.on_primary_container
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
             }
 
             Behavior on opacity {

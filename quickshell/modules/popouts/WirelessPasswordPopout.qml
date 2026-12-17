@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -8,6 +9,7 @@ import "../../services/PopoutHelpers.js" as Helpers
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     spacing: 12
     implicitWidth: 400
 
@@ -51,9 +53,9 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         text: "Enter password"
         color: Colors.on_surface
-        font.family: Appearance.fonts.ui
+        font.family: screenTokens.fonts.ui
         font.pixelSize: 16
-        font.weight: Appearance.fonts.weightMedium
+        font.weight: screenTokens.fonts.weightMedium
     }
 
     Text {
@@ -63,8 +65,8 @@ ColumnLayout {
         elide: Text.ElideRight
         text: "Network: " + (root.network && root.network.ssid ? root.network.ssid : "Unknown network")
         color: Colors.outline
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     Text {
@@ -77,8 +79,8 @@ ColumnLayout {
             ? "Connection failed. Please check your password and try again."
             : (root.connecting ? "Connecting..." : "")
         color: root.hasError ? Colors.error : Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     FocusScope {
@@ -146,8 +148,8 @@ ColumnLayout {
             visible: root.buffer.length === 0
             text: "Password"
             color: Colors.outline
-            font.family: Appearance.fonts.mono
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.mono
+            font.pixelSize: screenTokens.fonts.body
         }
 
         Row {
@@ -193,9 +195,9 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: "Cancel"
                 color: Colors.on_secondary_container
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
-                font.weight: Appearance.fonts.weightMedium
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
+                font.weight: screenTokens.fonts.weightMedium
             }
 
             DashState {
@@ -222,9 +224,9 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: root.connecting ? "Connecting..." : "Connect"
                 color: Colors.on_primary
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
-                font.weight: Appearance.fonts.weightMedium
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
+                font.weight: screenTokens.fonts.weightMedium
             }
 
             DashState {

@@ -133,7 +133,7 @@ test("popout host grows from the bar/anchor with clamped edges fixed", () => {
     const host = read("quickshell/modules/popouts/PopoutHost.qml");
     const frame = read("quickshell/modules/popouts/PopoutFrame.qml");
     assert.match(host, /readonly property var animGeom:/);
-    assert.match(host, /snap:\s*Appearance\.radii\.flare \* 4/);
+    assert.match(host, /snap:\s*screenTokens\.radii\.flare \* 4/);
     assert.match(host, /const w = Math\.min\(g\.width \* p, root\.cutR - root\.cutL\)/);
     assert.match(host, /y = root\.cutB - h/);
     assert.match(frame, /scale: root\.presence/);

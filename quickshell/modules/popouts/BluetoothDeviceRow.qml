@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import "common"
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property var device: null
 
     readonly property bool loading: Bluetooth.isLoading(root.device)
@@ -30,8 +32,8 @@ Item {
             text: root.device?.name || root.device?.deviceName || root.device?.address || "Bluetooth device"
             elide: Text.ElideRight
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
         }
 
         MaterialIcon {

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Services.UPower
 import qs.components
@@ -9,6 +10,7 @@ import "../../services/PopoutHelpers.js" as Helpers
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     spacing: 12
     implicitWidth: 250
 
@@ -82,8 +84,8 @@ ColumnLayout {
         Layout.fillWidth: true
         text: root.remainingText()
         color: Colors.on_surface
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.body
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.body
     }
 
     Text {
@@ -91,8 +93,8 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         text: root.statusText()
         color: Colors.on_surface
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.body
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.body
     }
 
     StyledRect {
@@ -120,9 +122,9 @@ ColumnLayout {
                 Text {
                     text: "Performance degraded"
                     color: Colors.on_error
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.sectionTitle
-                    font.weight: Appearance.fonts.weightMedium
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.sectionTitle
+                    font.weight: screenTokens.fonts.weightMedium
                 }
 
                 MaterialIcon {
@@ -136,8 +138,8 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.degradationText(PowerProfiles.degradationReason)
                 color: Colors.on_error
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
             }
         }
     }

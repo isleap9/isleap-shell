@@ -10,6 +10,7 @@ import qs.services
 ColumnLayout {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     spacing: 8
     implicitWidth: 400
 
@@ -32,8 +33,8 @@ ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             text: "No active window"
             color: Colors.outline
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
         }
     }
 
@@ -80,9 +81,9 @@ ColumnLayout {
                     text: root.client?.title ?? ""
                     elide: Text.ElideRight
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.body
-                    font.weight: Appearance.fonts.weightMedium
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.body
+                    font.weight: screenTokens.fonts.weightMedium
                 }
 
                 Text {
@@ -90,8 +91,8 @@ ColumnLayout {
                     text: root.client?.lastIpcObject?.class ?? ""
                     elide: Text.ElideRight
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
                 }
             }
 
