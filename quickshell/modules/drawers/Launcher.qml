@@ -33,6 +33,8 @@ Item {
 
     readonly property var results: {
         const revision = Apps.applications.length; // re-evaluate once desktop entries load
+        const schemeRevision = Schemes.schemes.length + Schemes.currentName.length
+            + Schemes.currentFlavour.length + Schemes.currentVariant.length;
         if (root.wallpaperMode)
             return [];
         const parsed = root.parsedQuery;
@@ -44,35 +46,24 @@ Item {
             const trimmed = parsed.query.trim();
             const empty = trimmed === "";
             const errorText = Qalculate.error ? (Qalculate.errorText || Qalculate.result || "Invalid expression") : "";
-            const resultText = empty
-                ? "Type an expression to calculate"
-                : (Qalculate.error
-                    ? errorText
-                    : (Qalculate.result !== ""
-                        ? Qalculate.result
+            const resultText = empty ? "Type an expression to calculate"
+                : (Qalculate.error ? errorText
+                    : (Qalculate.result !== "" ? Qalculate.result
                         : (Qalculate.pending ? "Calculating..." : "")));
             return [{
-                kind: "calc",
-                id: "calc:" + trimmed,
-                appId: "",
-                name: resultText,
-                description: trimmed,
-                icon: "function",
-                iconImage: "",
-                emoji: "",
-                copyText: Qalculate.rawResult,
-                payload: null,
-                rawResult: Qalculate.rawResult,
-                expression: trimmed,
-                calcError: Qalculate.error,
-                calcEmpty: empty,
+                kind: "calc", id: "calc:" + trimmed, appId: "", name: resultText,
+                description: trimmed, icon: "function", iconImage: "", emoji: "",
+                copyText: Qalculate.rawResult, payload: null, rawResult: Qalculate.rawResult,
+                expression: trimmed, calcError: Qalculate.error, calcEmpty: empty,
                 calcPending: Qalculate.pending
             }];
         }
         if (parsed.mode === "emoji")
             return LauncherLegacy.emojiResults(parsed.query, 1000);
-        if (parsed.mode === "scheme" || parsed.mode === "variant")
-            return [];
+        if (parsed.mode === "scheme")
+            return Schemes.searchSchemes(parsed.query, Config.launcher.useFuzzy.schemes, 1000);
+        if (parsed.mode === "variant")
+            return Schemes.searchVariants(parsed.query, Config.launcher.useFuzzy.variants, 1000);
         switch (root.category) {
         case "Actions":
             return LauncherActions.search(root.searchText, Config.launcher.useFuzzy.actions, 1000);
@@ -86,11 +77,8 @@ Item {
     readonly property int listHeight: rowsCount * rowHeight
     readonly property int contentHeight: root.wallpaperMode ? wallpaperGrid.implicitHeight : root.listHeight
     readonly property bool overflow: results.length > root.maxVisibleRows
-    readonly property string emptyText: {
-        if (root.parsedQuery.mode === "calc")
-            return "Type an expression, e.g. 12 * (3 + 4)";
-        return "No results";
-    }
+    readonly property string emptyText: root.parsedQuery.mode === "calc"
+        ? "Type an expression, e.g. 12 * (3 + 4)" : "No results"
 
     readonly property int chipsBlock: Config.launcher.showChips ? root.groupGap + root.chipsHeight : 0
 
@@ -107,9 +95,15 @@ Item {
         Qt.callLater(() => resultsView.ensureSelected());
     }
 
+    property string _pickerMode: ""
+
     onParsedQueryChanged: {
-        if (root.parsedQuery.mode === "calc")
+        const mode = root.parsedQuery.mode;
+        if (mode === "calc")
             Qalculate.evaluate(root.parsedQuery.query);
+        if ((mode === "scheme" || mode === "variant") && mode !== root._pickerMode)
+            Schemes.refresh();
+        root._pickerMode = mode;
     }
 
     onActiveChanged: {
@@ -184,6 +178,14 @@ Item {
             LauncherActions.execute(result.payload);
             return;
         }
+        if (result.kind === "scheme") {
+            Schemes.applyScheme(result);
+            return;
+        }
+        if (result.kind === "variant") {
+            Schemes.applyVariant(result);
+            return;
+        }
         if (Apps.activate(result))
             Drawers.close();
     }
@@ -197,6 +199,13 @@ Item {
             searchField.focusInput();
             root.selectedIndex = 0;
         }
+        function onCloseRequested(): void {
+            Drawers.close();
+        }
+    }
+
+    Connections {
+        target: Schemes
         function onCloseRequested(): void {
             Drawers.close();
         }

@@ -51,6 +51,22 @@ test("calculator service and row behaviour", () => {
     assert.match(results, /clipboardText/);
 });
 
+test("scheme and variant pickers are wired", () => {
+    const schemes = read("quickshell/services/Schemes.qml");
+    const launcher = read("quickshell/modules/drawers/Launcher.qml");
+    const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");
+    assert.match(schemes, /SchemeParse\.parseList/);
+    assert.match(schemes, /SchemeParse\.parseCurrent/);
+    assert.match(schemes, /SchemeParse\.variantsList/);
+    assert.match(schemes, /"scheme", "set"/);
+    assert.match(schemes, /"variant"/);
+    assert.match(launcher, /Schemes\.refresh/);
+    assert.match(launcher, /Schemes\.searchSchemes/);
+    assert.match(launcher, /Schemes\.searchVariants/);
+    assert.match(results, /kind === "scheme"|case "scheme"/);
+    assert.match(results, /currentCheck|check/);
+});
+
 test("launcher is split into focused components", () => {
     const main = read("quickshell/modules/drawers/Launcher.qml");
     const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");

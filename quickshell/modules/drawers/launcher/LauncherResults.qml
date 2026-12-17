@@ -113,6 +113,8 @@ Item {
             LauncherResultRow {
                 anchors.fill: parent
                 visible: row.modelData.kind !== "calc"
+                    && row.modelData.kind !== "scheme"
+                    && row.modelData.kind !== "variant"
                 modelData: row.modelData
                 selected: row.selected
                 onHovered: root.indexHovered(row.index)
@@ -127,6 +129,16 @@ Item {
                 openLabel: "Open in calculator"
                 onHovered: root.indexHovered(row.index)
                 onCopyRequested: root.copyCalc(row.modelData)
+            }
+
+            LauncherSchemeRow {
+                anchors.fill: parent
+                visible: row.modelData.kind === "scheme" || row.modelData.kind === "variant"
+                rowData: row.modelData
+                selected: row.selected
+                check: !!row.modelData.current
+                onHovered: root.indexHovered(row.index)
+                onActivated: root.activated(row.index)
             }
         }
     }
