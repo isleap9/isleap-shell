@@ -151,7 +151,7 @@ Item {
 
             Item {
                 x: 68
-                width: row.width - 68 - 100
+                width: row.width - 68 - (row.modelData.favourite ? 126 : 100)
                 height: nameText.implicitHeight + descriptionText.implicitHeight + 2
                 anchors.verticalCenter: parent.verticalCenter
 
@@ -224,6 +224,16 @@ Item {
                         color: Colors.on_surface_variant
                     }
                 }
+            }
+
+            MaterialIcon {
+                visible: !!row.modelData.favourite
+                anchors.right: parent.right
+                anchors.rightMargin: 96
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "favorite"
+                size: 18
+                color: Colors.primary
             }
 
             StateLayer {

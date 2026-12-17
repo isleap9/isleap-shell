@@ -16,6 +16,15 @@ const files = [
     "quickshell/services/Popouts.qml",
     "quickshell/services/Brightness.qml",
     "quickshell/services/Vpn.qml",
+    "quickshell/services/Apps.qml",
+    "quickshell/services/LauncherState.qml",
+    "quickshell/services/LauncherLegacy.qml",
+    "quickshell/services/LauncherSearch.js",
+    "quickshell/services/LauncherActions.js",
+    "quickshell/services/LauncherEmoji.js",
+    "quickshell/services/ClipboardParse.js",
+    "quickshell/services/SchemeParse.js",
+    "quickshell/services/QalcParse.js",
     "quickshell/modules/frame/bar/GapMarkers.qml",
     "quickshell/modules/frame/bar/SpecialWorkspaces.qml",
     "quickshell/modules/frame/bar/Workspaces.qml",
@@ -46,6 +55,14 @@ test("foundation service files stay within the ~300-line guideline", () => {
 test("popout module files stay within the ~300-line guideline", () => {
     const popoutDir = path.join(root, "quickshell/modules/popouts");
     for (const file of walkQml(popoutDir)) {
+        const lines = lineCount(file);
+        assert.ok(lines <= 300, `${path.relative(root, file)}: ${lines} lines`);
+    }
+});
+
+test("launcher module files stay within the ~300-line guideline", () => {
+    const launcherDir = path.join(root, "quickshell/modules/drawers/launcher");
+    for (const file of walkQml(launcherDir)) {
         const lines = lineCount(file);
         assert.ok(lines <= 300, `${path.relative(root, file)}: ${lines} lines`);
     }

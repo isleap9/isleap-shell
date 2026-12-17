@@ -4,6 +4,7 @@ import QtQuick
 import qs.components
 import qs.config
 import qs.services
+import "../../services/LauncherSearch.js" as Search
 import "launcher"
 
 // Launcher content: result list on top, filter chips, search field at bottom.
@@ -22,26 +23,44 @@ Item {
     readonly property int maxVisibleRows: Math.max(1, Config.launcher.maxResults || 4)
     readonly property var categories: ["All", "Apps", "Actions", "Clipboard", "Wallpapers"]
     readonly property string searchText: searchField.text
-    readonly property var prefixInfo: Apps.prefixInfo(root.searchText)
-    readonly property bool wallpaperMode: root.prefixInfo.mode === "wallpaper"
-        || (root.category === "Wallpapers" && root.prefixInfo.mode === "")
-    readonly property string wallpaperQuery: root.prefixInfo.mode === "wallpaper"
-        ? root.prefixInfo.rest
-        : (root.category === "Wallpapers" ? root.searchText : "")
+    readonly property var parsedQuery: Search.parseQuery(searchField.text, Config)
+    readonly property bool wallpaperMode: root.parsedQuery.mode === "wallpaper"
+        || (root.category === "Wallpapers" && root.parsedQuery.mode === "auto")
+    readonly property string wallpaperQuery: root.parsedQuery.mode === "wallpaper"
+        ? root.parsedQuery.query
+        : (root.category === "Wallpapers" && root.parsedQuery.mode === "auto" ? root.searchText : "")
     readonly property int expandedWidth: 1040
 
     readonly property var results: {
         const revision = Apps.applications.length; // re-evaluate once desktop entries load
         if (root.wallpaperMode)
             return [];
-        return Apps.resultsFor(root.searchText, root.category, 1000);
+        const parsed = root.parsedQuery;
+        if (parsed.mode === "apps")
+            return Apps.search(parsed.query, parsed.field, parsed.terminalOnly, 1000);
+        if (parsed.mode === "actions")
+            return LauncherLegacy.actionResults(parsed.query, 1000);
+        if (parsed.mode === "calc")
+            return LauncherLegacy.calcResults(parsed.query, 1000);
+        if (parsed.mode === "emoji")
+            return LauncherLegacy.emojiResults(parsed.query, 1000);
+        if (parsed.mode === "scheme" || parsed.mode === "variant")
+            return [];
+        switch (root.category) {
+        case "Actions":
+            return LauncherLegacy.actionResults(root.searchText, 1000);
+        case "Clipboard":
+            return [];
+        default:
+            return Apps.search(root.searchText, "", false, 1000);
+        }
     }
     readonly property int rowsCount: Math.max(1, Math.min(results.length, root.maxVisibleRows))
     readonly property int listHeight: rowsCount * rowHeight
     readonly property int contentHeight: root.wallpaperMode ? wallpaperGrid.implicitHeight : root.listHeight
     readonly property bool overflow: results.length > root.maxVisibleRows
     readonly property string emptyText: {
-        if (root.searchText.startsWith(Config.launcher.prefixes.calc ?? "="))
+        if (root.parsedQuery.mode === "calc")
             return "Type an expression, e.g. 12 * (3 + 4)";
         return "No results";
     }
@@ -86,9 +105,9 @@ Item {
     }
 
     function setCategory(name: string): void {
-        category = name;
-        if (name !== "Wallpapers" && root.wallpaperPrefixActive())
+        if (Search.parseQuery(searchField.text, Config).mode !== "auto")
             searchField.clear();
+        category = name;
         selectedIndex = 0;
         if (name === "Wallpapers") {
             Wallpapers.refresh();
@@ -98,7 +117,7 @@ Item {
     }
 
     function wallpaperPrefixActive(): bool {
-        return root.prefixInfo.mode === "wallpaper";
+        return root.parsedQuery.mode === "wallpaper";
     }
 
     function moveGrid(dx: int, dy: int): void {

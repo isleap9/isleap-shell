@@ -7,6 +7,25 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = rel => fs.readFileSync(path.join(root, rel), "utf8");
 
+test("launcher state persists frequencies and apps use search rules", () => {
+    const state = read("quickshell/services/LauncherState.qml");
+    const apps = read("quickshell/services/Apps.qml");
+    const launcher = read("quickshell/modules/drawers/Launcher.qml");
+    assert.match(state, /launcher\.json/);
+    assert.match(state, /parseFrequencies/);
+    assert.match(state, /formatFrequencies/);
+    assert.match(state, /increment\(/);
+    assert.match(apps, /hiddenApps/);
+    assert.match(apps, /favouriteApps/);
+    assert.match(apps, /matchesRegexList/);
+    assert.match(apps, /scoreFields/);
+    assert.match(apps, /LauncherState/);
+    assert.match(apps, /runInTerminal/);
+    assert.match(apps, /terminalCommand/);
+    assert.match(launcher, /parseQuery/);
+    assert.match(launcher, /Apps\.search/);
+});
+
 test("launcher is split into focused components", () => {
     const main = read("quickshell/modules/drawers/Launcher.qml");
     const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");
