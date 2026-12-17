@@ -3,7 +3,7 @@
 
 set -l __isleap_drawers launcher dashboard controlcenter power audio network bluetooth battery
 set -l __isleap_tabs dashboard media performance weather
-set -l __isleap_pages appearance bar monitors drawers dashboard launcher files notifications wallpaper animations keybinds services about
+set -l __isleap_pages appearance bar monitors drawers dashboard launcher files notifications wallpaper animations keybinds cli services about
 set -l __isleap_variants tonalspot vibrant expressive fidelity fruitsalad monochrome neutral rainbow content
 set -l __isleap_shell_ext drawers mpris wallpaper notifs settings dashboard files status
 

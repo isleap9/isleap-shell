@@ -93,6 +93,9 @@ def build_parser() -> argparse.ArgumentParser:
     set_parser.add_argument("-v", "--variant", choices=core.SCHEME_VARIANTS, help="the variant to switch to")
     set_parser.set_defaults(handler=scheme.cmd_set)
 
+    catalog_parser = scheme_sub.add_parser("catalog", help=argparse.SUPPRESS)
+    catalog_parser.set_defaults(handler=scheme.cmd_catalog)
+
     apply_parser = scheme_sub.add_parser("apply", help=argparse.SUPPRESS)
     apply_parser.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
     apply_parser.set_defaults(handler=scheme.cmd_apply)

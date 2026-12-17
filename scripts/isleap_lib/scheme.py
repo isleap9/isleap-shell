@@ -471,5 +471,18 @@ def cmd_set(args) -> None:
     theme.apply_colours(scheme.colours, scheme.name, scheme.flavour, scheme.mode, scheme.variant)
 
 
+def cmd_catalog(_args) -> None:
+    schemes = []
+    for name in get_scheme_names():
+        flavours = []
+        for flavour in get_scheme_flavours(name):
+            modes = get_scheme_modes(name, flavour)
+            if modes:
+                flavours.append({"name": flavour, "modes": modes})
+        if flavours:
+            schemes.append({"name": name, "flavours": flavours})
+    print(json.dumps({"schemes": schemes, "variants": core.MATUGEN_VARIANTS}))
+
+
 def cmd_apply(_args) -> None:
     apply_from_config()

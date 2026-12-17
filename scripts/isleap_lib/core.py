@@ -47,6 +47,7 @@ SETTINGS_PAGES = [
     "wallpaper",
     "animations",
     "keybinds",
+    "cli",
     "services",
     "about",
 ]
