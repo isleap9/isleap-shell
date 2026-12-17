@@ -12,7 +12,9 @@ Flow {
     required property var entry
 
     readonly property var actions: {
-        if (!root.entry)
+        // Restored entries persist actions without a live invoke target; hide
+        // app action pills so they degrade to close/copy only.
+        if (!root.entry || !root.entry.notification)
             return [];
         let source = [];
         try {

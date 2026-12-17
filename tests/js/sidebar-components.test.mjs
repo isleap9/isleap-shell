@@ -106,6 +106,9 @@ test("NotifRow.qml locks entries and renders collapsed/expanded markdown bodies 
 test("NotifActionRow.qml filters actions and wires close, invoke and copy buttons", () => {
     const src = read(`${sidebarDir}/NotifActionRow.qml`);
     assert.match(src, /required\s+property\s+var\s+entry\b/);
+    // Restored entries have no live notification: app actions are hidden while
+    // the unconditional close/copy pills remain available.
+    assert.match(src, /if\s*\(\s*!root\.entry\s*\|\|\s*!root\.entry\.notification\s*\)[\s\S]*?return\s*\[\]\s*;/);
     assert.match(src, /identifier\s*!==\s*"default"/);
     assert.match(src, /\.invokeAction\s*\(/);
     assert.match(src, /\.close\s*\(\)/);
