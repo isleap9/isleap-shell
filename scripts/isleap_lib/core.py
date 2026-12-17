@@ -88,18 +88,13 @@ DEFAULT_CLI_CONFIG: dict = {
         "communication": {
             "discord": {
                 "enable": True,
-                "match": [
-                    {"class": "discord"},
-                    {"class": "Discord"},
-                    {"class": "vesktop"},
-                    {"class": "Vesktop"},
-                    {"class": "whatsapp"},
-                    {"class": "WhatsApp"},
-                    {"class": "telegram"},
-                    {"class": "Telegram"},
-                    {"class": "Signal"},
-                    {"class": "org.telegram.desktop"},
-                ],
+                "match": [{"class": "discord"}],
+                "command": ["discord"],
+                "move": True,
+            },
+            "whatsapp": {
+                "enable": True,
+                "match": [{"class": "whatsapp"}],
                 "move": True,
             },
         },
@@ -109,17 +104,22 @@ DEFAULT_CLI_CONFIG: dict = {
                 "match": [
                     {"class": "Spotify"},
                     {"initialTitle": "Spotify"},
-                    {"class": "feishin"},
-                    {"class": "Feishin"},
+                    {"initialTitle": "Spotify Free"},
                 ],
+                "command": ["spicetify", "watch", "-s"],
+                "move": True,
+            },
+            "feishin": {
+                "enable": True,
+                "match": [{"class": "feishin"}],
                 "move": True,
             },
         },
         "sysmon": {
             "btop": {
                 "enable": True,
-                "match": [{"class": "btop", "title": "btop"}],
-                "command": ["kitty", "--class", "btop", "btop"],
+                "match": [{"class": "btop", "title": "btop", "workspace": {"name": "special:sysmon"}}],
+                "command": ["foot", "-a", "btop", "-T", "btop", "fish", "-C", "exec btop"],
             },
         },
         "todo": {
@@ -134,7 +134,27 @@ DEFAULT_CLI_CONFIG: dict = {
     "record": {"extraArgs": []},
     "resizer": {"rules": []},
     "wallpaper": {"postHook": ""},
-    "theme": {"postHook": ""},
+    "theme": {
+        "enableTerm": True,
+        "enableHypr": True,
+        "enableDiscord": True,
+        "enableSpicetify": True,
+        "enablePandora": True,
+        "enableFuzzel": True,
+        "enableBtop": True,
+        "enableNvtop": True,
+        "enableHtop": True,
+        "enableGtk": True,
+        "enableQt": True,
+        "enableWarp": True,
+        "enableChromium": True,
+        "enableZed": True,
+        "enableCava": True,
+        "iconTheme": "",
+        "iconThemeLight": "",
+        "iconThemeDark": "",
+        "postHook": "",
+    },
 }
 
 DEFAULT_RESIZER_RULES = [

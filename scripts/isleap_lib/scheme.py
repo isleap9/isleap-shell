@@ -289,8 +289,10 @@ class Scheme:
             variant = self.variant
             # `smart` here is the Matugen scheme-smart variant chosen in the
             # shell settings; CLI wallpaper changes resolve Caelestia-style
-            # smart mode/variant before calling update_colours.
-            self.colours = generate_dynamic(wallpaper, mode, variant, self._contrast())
+            # smart mode/variant before calling update_colours. Matugen works
+            # on the cached thumbnail, which also handles video wallpapers.
+            thumb = imaging.thumbnail(Path(wallpaper))
+            self.colours = generate_dynamic(thumb, mode, variant, self._contrast())
         else:
             self.colours = read_colours_file(self._colours_path())
         if save:

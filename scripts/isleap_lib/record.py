@@ -53,6 +53,27 @@ def _notify_id(title: str, body: str) -> str:
     return (proc.stdout or "").strip()
 
 
+def _close_notification() -> None:
+    try:
+        notif_id = RECORDING_NOTIF_PATH.read_text().strip()
+    except OSError:
+        return
+    if notif_id and core.have("gdbus"):
+        subprocess.run(
+            [
+                "gdbus",
+                "call",
+                "--session",
+                "--dest=org.freedesktop.Notifications",
+                "--object-path=/org/freedesktop/Notifications",
+                "--method=org.freedesktop.Notifications.CloseNotification",
+                notif_id,
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+
 def _monitors() -> list:
     data = core.hypr_json("monitors")
     return data if isinstance(data, list) else []
@@ -137,6 +158,7 @@ def stop(args) -> None:
         core.require_command("wl-copy", "wl-clipboard")
         file_uri = new_path.resolve().as_uri() + "\n"
         subprocess.run(["wl-copy", "--type", "text/uri-list"], input=file_uri.encode())
+    _close_notification()
     recording = new_path.resolve()
     subprocess.Popen(
         [

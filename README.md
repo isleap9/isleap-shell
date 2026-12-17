@@ -282,11 +282,12 @@ isleap scheme set -n catppuccin -f mocha -m dark
 isleap scheme set -r                   # random scheme; --notify reports errors via notify-send
 isleap scheme set -v vibrant
 
-# Wallpaper (Caelestia flags)
+# Wallpaper (Caelestia flags; images, GIFs and videos)
 isleap wallpaper                       # print current wallpaper
 isleap wallpaper --file ~/Pictures/Wallpapers/17.png
+isleap wallpaper --file ~/Videos/loop.mp4   # video/GIF rendered by the shell background window
 isleap wallpaper --random              # [DIR] [-n|--no-filter] [-t threshold] [-N|--no-smart]
-isleap wallpaper --print ~/Pictures/Wallpapers/17.png   # scheme JSON for an image
+isleap wallpaper --print ~/Pictures/Wallpapers/17.png   # scheme JSON for an image/video
 
 # Desktop tools
 isleap screenshot                      # focused monitor; -r [GEOM] region, -f freeze (shell picker)
@@ -303,10 +304,20 @@ isleap update                          # git pull --ff-only + install.sh
 ```
 
 The CLI owns the colour scheme: `scheme.json`/`colors.json` and the app themes
-are rendered by `scripts/isleap_lib/theme.py` from `matugen/templates/*` and
-optional user templates. `Wallpaper.qml` triggers `isleap scheme apply`
-whenever wallpaper/mode/scheme/contrast/theming settings change. The shell
-reloads `config.json` and awww applies the wallpaper live. IPC commands report
+are rendered by `scripts/isleap_lib/theme.py` from `matugen/templates/*`,
+Caelestia's extra app templates in `scripts/isleap_lib/caelestia_templates/`
+and optional user templates. The extra targets (terminal escape sequences,
+Discord clients, Spicetify, Pandora, fuzzel, btop/nvtop/htop, GTK/Qt + icon
+themes, Warp, Chromium policies, Zed, Cava, Papirus folder colour sync) are
+controlled by `theme.enable*`, `theme.iconTheme*` and `theme.postHook` in
+`~/.config/isleap-shell/cli.json` (all enabled by default like Caelestia).
+Smart wallpaper mode uses Caelestia's colourfulness metric (neutral/content/
+tonalspot and L* > 60 for light). Video and GIF wallpapers are rendered by the
+`WallpaperVideo` background layer window; ffmpeg extracts the first frame for
+thumbnails, smart mode and palette generation. `Wallpaper.qml` triggers
+`isleap scheme apply` whenever wallpaper/mode/scheme/contrast/theming settings
+change. The shell reloads `config.json` and awww applies static wallpapers
+live. IPC commands report
 a clear error when no shell instance is running. Run `isleap --help` (or
 `isleap shell --help`) for everything; fish tab completion is installed by
 `install.sh` into `~/.config/fish/completions/isleap.fish`. The same actions
@@ -362,7 +373,9 @@ from the Trash view; moving files to Trash on other mounts needs `trash-put`
 3. `scripts/isleap_lib/theme.py` renders `matugen/templates/*` with the
    `theming.apply.*` flags (colors.json, Kitty, Starship, btop, GTK/Qt + KDE,
    Hyprland border Lua) plus user templates from `~/.config/isleap-shell/templates/`
-   and runs the app reload hooks. `Colors.qml` watches
+   and runs the app reload hooks. `scripts/isleap_lib/caelestia_theme.py`
+   additionally applies the Caelestia target set listed above from
+   `cli.json` `theme.*` flags. `Colors.qml` watches
    `~/.local/state/isleap-shell/colors.json` and crossfades every role.
 
 `scripts/matugen-run.sh` is kept as a legacy manual wrapper; the CLI no

@@ -79,19 +79,15 @@ def _run_post_hook(scheme, wall: Path, thumb: Path) -> None:
 
 def set_wallpaper(raw_path: str, no_smart: bool = False) -> Path:
     path = core.expand_tilde(str(raw_path)).resolve()
-    if not path.is_file():
+    if not imaging.is_valid_wallpaper(path):
         core.die(f'"{path}" is not a valid image or video')
-    if path.suffix.lower() not in core.IMAGE_EXTENSIONS:
-        core.die(f'"{path}" is not a valid image')
-    try:
-        thumb = imaging.thumbnail(path)
-    except core.IsleapError:
-        raise
+    thumb = imaging.thumbnail(path)
     _ensure_state_links(path, thumb)
 
-    # Keep the shell config in sync: Wallpaper.qml watches this and applies awww.
+    # Keep the shell config in sync: Wallpaper.qml watches this and applies awww
+    # (or shows the video/animated background window for videos/GIFs).
     core.set_appearance(wallpaper=str(path))
-    if not core.shell_running():
+    if not core.shell_running() and not imaging.is_animated(path):
         apply_with_awww(path)
 
     scheme = scheme_mod.load_scheme()
@@ -113,10 +109,11 @@ def set_wallpaper(raw_path: str, no_smart: bool = False) -> Path:
 def _candidate_images(directory: Path) -> list[Path]:
     if not directory.is_dir():
         return []
+    extensions = core.IMAGE_EXTENSIONS + core.VIDEO_EXTENSIONS
     images = [
         entry
         for entry in directory.rglob("*")
-        if entry.is_file() and entry.suffix.lower() in core.IMAGE_EXTENSIONS
+        if entry.is_file() and entry.suffix.lower() in extensions
     ]
     return sorted(images)
 
@@ -178,7 +175,7 @@ def colours_for_wallpaper(raw_path: str | None, no_smart: bool = False) -> dict:
     if not path_value:
         core.die("No wallpaper set")
     path = Path(path_value)
-    if not path.is_file():
+    if not imaging.is_valid_wallpaper(path):
         core.die(f"wallpaper not found: {path}")
     scheme = scheme_mod.load_scheme()
     thumb = imaging.thumbnail(path)

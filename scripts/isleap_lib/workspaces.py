@@ -70,7 +70,9 @@ def toggle_special(name: str) -> None:
             command = client_cfg.get("command") or []
             if command:
                 running = any(selector(client) for client in clients)
-                if not running and core.have(str(command[0])):
+                first = str(command[0])
+                available = first.endswith(".desktop") or core.have(first)
+                if not running and available:
                     prefix = f"[workspace special:{name}] "
                     core.hypr_dispatch("exec", prefix + shlex.join([str(part) for part in command]))
                     spawned = True

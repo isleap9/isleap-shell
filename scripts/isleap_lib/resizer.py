@@ -123,6 +123,40 @@ def _apply_pip(window_id: str) -> None:
     print(f"Applied PiP action to window {address}: {new_w}x{new_h} at ({int(move_x)},{int(move_y)})")
 
 
+def _resolve_size(client, width: str, height: str):
+    """Convert percentage dimensions to pixels (Hyprland's Lua resize wants numbers)."""
+    if not client:
+        return width, height
+    monitors = _message("monitors")
+    if not isinstance(monitors, list):
+        return width, height
+    monitor = next((m for m in monitors if m.get("id") == client.get("monitor")), None)
+    if monitor is None:
+        monitor = next((m for m in monitors if m.get("focused")), None)
+    if not monitor:
+        return width, height
+    scale = monitor.get("scale") or 1
+    try:
+        mw = monitor["width"] / scale
+        mh = monitor["height"] / scale
+    except (KeyError, TypeError):
+        return width, height
+
+    def resolve(value, extent):
+        text = str(value).strip()
+        if text.endswith("%"):
+            try:
+                return int(round(extent * float(text[:-1]) / 100))
+            except ValueError:
+                return value
+        try:
+            return int(round(float(text)))
+        except ValueError:
+            return value
+
+    return resolve(width, mw), resolve(height, mh)
+
+
 def _apply_actions(window_id: str, width: str, height: str, actions: list[str]) -> bool:
     if "pip" in actions:
         _apply_pip(window_id)
@@ -130,10 +164,14 @@ def _apply_actions(window_id: str, width: str, height: str, actions: list[str]) 
     client = _get_window_info(window_id)
     if client and "float" in actions and not client.get("floating"):
         _float(f"0x{window_id}")
-    _resize(width, height, f"0x{window_id}")
+    actual_width, actual_height = _resolve_size(client, width, height)
+    _resize(actual_width, actual_height, f"0x{window_id}")
     if "center" in actions:
         _center()
-    print(f"Applied actions to window 0x{window_id}: {width} x {height} ({', '.join(actions)})")
+    print(
+        f"Applied actions to window 0x{window_id}: {actual_width} x {actual_height} ({', '.join(actions)})",
+        flush=True,
+    )
     return True
 
 

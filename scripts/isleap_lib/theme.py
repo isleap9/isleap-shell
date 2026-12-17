@@ -260,6 +260,12 @@ def apply_colours(colours: dict, scheme_name: str, flavour: str, mode: str, vari
         for hook in hooks:
             run_hook(hook)
 
+        # Caelestia-parity targets (terminals, Discord, Spicetify, fuzzel,
+        # htop/nvtop, GTK/Qt, Warp, Chromium, Zed, Cava, ...).
+        from . import caelestia_theme
+
+        caelestia_theme.apply_all(colours, mode)
+
         post_hook = core.read_cli_config().get("theme", {}).get("postHook") or ""
         if post_hook:
             env = dict(os.environ)

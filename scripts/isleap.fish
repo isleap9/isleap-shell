@@ -69,10 +69,10 @@ complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subco
 complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from get" -s v -l variant -d "Scheme variant"
 complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -l notify -d "Notify on error"
 complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -s r -l random -d "Random scheme"
-complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -s n -l name -r -d "Scheme name"
-complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -s f -l flavour -r -d "Flavour"
-complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -s m -l mode -a "dark light" -r -d "Mode"
-complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -s v -l variant -a "$__isleap_variants" -r -d "Variant"
+complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -f -s n -l name -a "(isleap scheme list -n 2>/dev/null)" -r -d "Scheme name"
+complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -f -s f -l flavour -a "(isleap scheme list -f 2>/dev/null)" -r -d "Flavour"
+complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -f -s m -l mode -a "(isleap scheme list -m 2>/dev/null)" -r -d "Mode"
+complete -c isleap -n "__fish_seen_subcommand_from scheme; and __fish_seen_subcommand_from set" -f -s v -l variant -a "(isleap scheme list -v 2>/dev/null)" -r -d "Variant"
 
 # wallpaper
 complete -c isleap -n "__fish_seen_subcommand_from wallpaper" -s p -l print -rF -d "Print the scheme for a wallpaper"

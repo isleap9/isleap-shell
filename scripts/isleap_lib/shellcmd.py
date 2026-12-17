@@ -80,6 +80,10 @@ def start_shell(daemon: bool, log_rules: str | None = None) -> None:
     raise SystemExit(proc.wait())
 
 
+def _log_noise(line: str) -> bool:
+    return "Cannot open: file://" in line and "/imagecache/" in line
+
+
 def print_log(follow: bool = False, rules: str | None = None, lines: int | None = None) -> None:
     command = ["qs", "log"]
     if follow:
@@ -88,10 +92,24 @@ def print_log(follow: bool = False, rules: str | None = None, lines: int | None 
         command += ["-t", str(lines)]
     if rules:
         command += ["-r", rules]
-    try:
-        proc = subprocess.run(command)
-    except FileNotFoundError:
+    if follow:
+        try:
+            proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        except FileNotFoundError:
+            core.die("qs (quickshell) is not installed")
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            if not _log_noise(line):
+                sys.stdout.write(line)
+                sys.stdout.flush()
+        raise SystemExit(proc.wait())
+    proc = core.run_quiet(command)
+    if proc.returncode not in (0, None) and not (proc.stdout or proc.stderr):
         core.die("qs (quickshell) is not installed")
+    output = (proc.stdout or "") + (proc.stderr or "")
+    for line in output.splitlines():
+        if not _log_noise(line):
+            print(line)
     raise SystemExit(proc.returncode)
 
 

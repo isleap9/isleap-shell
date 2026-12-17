@@ -33,6 +33,7 @@ Singleton {
         const parts = wallpaper.split("/");
         return parts[parts.length - 1] || wallpaper;
     }
+    readonly property bool animatedWallpaper: /\.(mp4|mkv|webm|mov|avi|gif)$/i.test(wallpaper)
 
     property bool busy: false
     property bool pending: false
@@ -88,6 +89,11 @@ Singleton {
         if (!force && path === root.appliedWallpaper)
             return;
         root.appliedWallpaper = path;
+        if (/\.(mp4|mkv|webm|mov|avi|gif)$/i.test(path)) {
+            root.queuedWallpaper = "";
+            root.daemonAttempts = 0;
+            return;
+        }
         root.queuedWallpaper = path;
         if (!awwwQuery.running)
             awwwQuery.running = true;
@@ -254,7 +260,7 @@ Singleton {
                 const images = lines
                     .map(line => line.trim())
                     .filter(line => line.length > 0)
-                    .filter(line => /\.(png|jpe?g|webp|bmp|gif|jfif|avif)$/i.test(line));
+                    .filter(line => /\.(png|jpe?g|webp|bmp|gif|jfif|avif|mp4|mkv|webm|mov|avi)$/i.test(line));
                 images.sort((a, b) => a.localeCompare(b));
                 root.folderImages = images;
             }

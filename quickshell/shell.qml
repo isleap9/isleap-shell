@@ -12,6 +12,11 @@ ShellRoot {
 
     Variants {
         model: Quickshell.screens
+        WallpaperVideo {}
+    }
+
+    Variants {
+        model: Quickshell.screens
         Frame {}
     }
 

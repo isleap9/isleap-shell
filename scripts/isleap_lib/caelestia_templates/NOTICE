@@ -1,0 +1,5 @@
+The template files in this directory are taken from caelestia-dots/cli
+(https://github.com/caelestia-dots/cli, GPL-3.0), src/caelestia/data/templates.
+
+They are rendered by scripts/isleap_lib/theme.py to theme additional apps the
+same way Caelestia does. isleap's own templates remain in matugen/templates/.
