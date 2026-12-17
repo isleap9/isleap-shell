@@ -4,10 +4,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import "HyprOptions.js" as HyprOptions
 
 // Hyprland workspaces, monitors and the active window.
 Singleton {
     id: root
+
+    signal configReloaded()
 
     // Initial seed for the active window: Quickshell's activeToplevel stays
     // null until the first activewindow event after startup.
@@ -67,11 +70,33 @@ Singleton {
         return null;
     }
 
+    function workspaceByAddress(address: string): var {
+        if (!address)
+            return null;
+        const workspaces = Hyprland.workspaces?.values ?? [];
+        return workspaces.find(workspace => workspace && workspace.address === address) ?? null;
+    }
+
+    function specialWorkspaceFor(monitor): var {
+        return workspaceByAddress(monitor?.lastIpcObject?.specialWorkspace?.address ?? "");
+    }
+
     function toplevelsForWorkspace(id: int): var {
         const workspace = workspaceById(id);
         if (!workspace)
             return [];
         return workspace.toplevels?.values ?? [];
+    }
+
+    function hasFullscreenWindowOnWs(workspace): bool {
+        return (workspace?.toplevels?.values ?? []).some(toplevel => (toplevel?.lastIpcObject?.fullscreen ?? 0) > 1);
+    }
+
+    function hasFullscreenWindow(monitor): bool {
+        const special = specialWorkspaceFor(monitor);
+        return special
+            ? hasFullscreenWindowOnWs(special)
+            : hasFullscreenWindowOnWs(monitor?.activeWorkspace);
     }
 
     function isWorkspaceOccupied(id: int): bool {
@@ -191,11 +216,23 @@ Singleton {
         Hyprland.dispatch(request);
     }
 
+    function applyOptions(options): void {
+        const batch = HyprOptions.buildBatch(options);
+        if (batch.length > 0)
+            Quickshell.execDetached(["hyprctl", "--batch", batch]);
+    }
+
+    function reloadConfig(): void {
+        Quickshell.execDetached(["hyprctl", "reload"]);
+    }
+
     Connections {
         target: Hyprland
         function onRawEvent(event) {
             if (event.name === "activewindowv2")
                 root.activeAddress = root.normalizeAddress(event.data);
+            else if (event.name === "configreloaded")
+                root.configReloaded();
         }
     }
 
