@@ -14,48 +14,49 @@ Singleton {
 
     readonly property string outputPath: Config.configDir + "/keybinds.lua"
 
+    // Each action runs the isleap CLI; `args` is appended to the binary path.
     readonly property var actions: [
         {
             id: "launcher",
             label: "Open launcher",
             description: "Toggle the launcher drawer.",
             defaultKey: "SUPER + Space",
-            action: "launcher"
+            args: "toggle launcher"
         },
         {
             id: "dashboard",
             label: "Open dashboard",
             description: "Toggle the top-edge dashboard drawer.",
             defaultKey: "SUPER + X",
-            action: "dashboard"
+            args: "toggle dashboard"
         },
         {
             id: "sidebar",
             label: "Control center",
             description: "Toggle the control center drawer.",
             defaultKey: "SUPER + N",
-            action: "sidebar"
+            args: "toggle controlcenter"
         },
         {
             id: "settings",
             label: "Open settings",
             description: "Toggle the floating settings window.",
             defaultKey: "SUPER + P",
-            command: "qs ipc call settings toggle"
+            args: "settings toggle"
         },
         {
             id: "showall",
             label: "Show all panels",
             description: "Open the control center overview.",
             defaultKey: "SUPER + K",
-            action: "showall"
+            args: "toggle controlcenter"
         },
         {
             id: "clearNotifs",
             label: "Clear notifications",
             description: "Dismiss all active notifications.",
             defaultKey: "CTRL + ALT + C",
-            action: "clearNotifs",
+            args: "notifs clear",
             options: "{ locked = true }"
         },
         {
@@ -63,14 +64,14 @@ Singleton {
             label: "Lock screen",
             description: "Lock the session with hyprlock.",
             defaultKey: "SUPER + L",
-            action: "lock"
+            args: "lock"
         },
         {
             id: "brightnessUp",
             label: "Brightness up",
             description: "Increase screen brightness by 5%.",
             defaultKey: "XF86MonBrightnessUp",
-            action: "brightnessUp",
+            args: "brightness up",
             options: "{ locked = true, repeating = true }"
         },
         {
@@ -78,7 +79,7 @@ Singleton {
             label: "Brightness down",
             description: "Decrease screen brightness by 5%.",
             defaultKey: "XF86MonBrightnessDown",
-            action: "brightnessDown",
+            args: "brightness down",
             options: "{ locked = true, repeating = true }"
         },
         {
@@ -86,7 +87,7 @@ Singleton {
             label: "Play / pause media",
             description: "Toggle playback of the active media player.",
             defaultKey: "XF86AudioPlay",
-            action: "mediaToggle",
+            args: "media play-pause",
             options: "{ locked = true }"
         },
         {
@@ -94,7 +95,7 @@ Singleton {
             label: "Next track",
             description: "Skip to the next media track.",
             defaultKey: "XF86AudioNext",
-            action: "mediaNext",
+            args: "media next",
             options: "{ locked = true }"
         },
         {
@@ -102,7 +103,7 @@ Singleton {
             label: "Previous track",
             description: "Go back to the previous media track.",
             defaultKey: "XF86AudioPrev",
-            action: "mediaPrev",
+            args: "media prev",
             options: "{ locked = true }"
         },
         {
@@ -110,7 +111,7 @@ Singleton {
             label: "Stop media",
             description: "Stop the active media player.",
             defaultKey: "XF86AudioStop",
-            action: "mediaStop",
+            args: "media stop",
             options: "{ locked = true }"
         }
     ]
@@ -245,11 +246,8 @@ Singleton {
             "--   dofile(os.getenv(\"HOME\") .. \"/.config/isleap-shell/keybinds.lua\")",
             "-- Your main Hyprland config is never modified by isleap-shell.",
             "",
-            "-- Adjust this path if the repo is not at ~/Documents/GitHub/isleap-shell.",
-            "local shellAction = os.getenv(\"HOME\") .. \"/Documents/GitHub/isleap-shell/scripts/shell-action.sh\"",
-            "local function run(action)",
-            "    return hl.dsp.exec_cmd(shellAction .. \" \" .. action)",
-            "end",
+            "-- The isleap CLI is installed at ~/.local/bin/isleap (run install.sh).",
+            "local isleap = os.getenv(\"HOME\") .. \"/.local/bin/isleap\"",
             ""
         ];
         const map = root.bindings;
@@ -262,11 +260,7 @@ Singleton {
             }
             const keyLiteral = root.luaQuote(key);
             const options = action.options ? ", " + action.options : "";
-            if (action.command) {
-                lines.push("hl.bind(" + keyLiteral + ", hl.dsp.exec_cmd(" + root.luaQuote(action.command) + ")" + options + ")");
-            } else {
-                lines.push("hl.bind(" + keyLiteral + ", run(" + root.luaQuote(action.action) + ")" + options + ")");
-            }
+            lines.push("hl.bind(" + keyLiteral + ", hl.dsp.exec_cmd(isleap .. " + root.luaQuote(" " + action.args) + ")" + options + ")");
         }
         let customHeader = false;
         const custom = root.readCustom();
