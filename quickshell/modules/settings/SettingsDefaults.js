@@ -84,6 +84,15 @@ var launcher = {
     }
 };
 
+var fileManager = {
+    startDir: "~",
+    view: "list",
+    showHidden: false,
+    showPreview: true,
+    sortBy: "name",
+    sortDescending: false
+};
+
 var dashboard = {
     enabled: true,
     openOnHover: true,

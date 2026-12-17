@@ -167,6 +167,8 @@ FloatingWindow {
                             return dashboardComp;
                         case "launcher":
                             return launcherComp;
+                        case "files":
+                            return filesComp;
                         case "notifications":
                             return notificationsComp;
                         case "wallpaper":
@@ -205,6 +207,7 @@ FloatingWindow {
     Component { id: drawersComp; DrawersPage {} }
     Component { id: dashboardComp; DashboardPage {} }
     Component { id: launcherComp; LauncherPage {} }
+    Component { id: filesComp; FileManagerPage {} }
     Component { id: notificationsComp; NotificationsPage {} }
     Component { id: wallpaperComp; WallpaperPage {} }
     Component { id: animationsComp; AnimationsPage {} }

@@ -47,8 +47,8 @@ State and user settings:
 
 The settings window is opened from the control center header or with
 `qs ipc call settings toggle`. It covers Appearance, Bar, Monitors, Drawers,
-Dashboard, Launcher, Notifications, Wallpaper, Animations, Keybinds, Services
-and About, with cross-page search and per-page reset.
+Dashboard, Launcher, File Manager, Notifications, Wallpaper, Animations,
+Keybinds, Services and About, with cross-page search and per-page reset.
 
 ## Hyprland Lua setup
 

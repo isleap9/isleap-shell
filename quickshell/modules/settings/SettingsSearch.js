@@ -83,6 +83,14 @@ var entries = [
     { page: "launcher", title: "Wallpaper grid size", description: "Columns, visible rows and card aspect", keywords: "launcher wallpapers grid columns rows aspect cards thumbnails" },
     { page: "launcher", title: "Wallpaper palette preview", description: "Show Matugen palette swatches on hover", keywords: "launcher wallpapers palette preview colors matugen" },
 
+    { page: "files", title: "Start folder", description: "Folder new file manager windows open in", keywords: "file manager files start folder directory home startup browse" },
+    { page: "files", title: "Default view", description: "List rows or grid cards in the file manager", keywords: "file manager files view list grid layout cards" },
+    { page: "files", title: "Show hidden files", description: "Include dotfiles and hidden folders in listings", keywords: "file manager files hidden dotfiles visibility show hide" },
+    { page: "files", title: "Preview panel", description: "Show file details and quick look on the right", keywords: "file manager files preview panel details quick look sidebar" },
+    { page: "files", title: "Sort by", description: "Order files by name, size or modified date", keywords: "file manager files sort order name size modified date" },
+    { page: "files", title: "Descending order", description: "Reverse the file sort order", keywords: "file manager files sort descending reverse ascending" },
+    { page: "files", title: "Shortcuts", description: "Keyboard shortcuts inside file manager windows", keywords: "file manager files shortcuts keys super e ctrl f f2 rename new folder delete trash" },
+
     { page: "notifications", title: "Toast position", description: "Corner where notification toasts appear", keywords: "toast notification position corner top right left bottom" },
     { page: "notifications", title: "Auto-dismiss timeout", description: "Time before a toast hides itself", keywords: "notification toast timeout dismiss auto" },
     { page: "notifications", title: "Do not disturb", description: "Suppress notification toast popups", keywords: "dnd do not disturb notifications silent" },

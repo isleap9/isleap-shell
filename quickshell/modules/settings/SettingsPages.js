@@ -52,6 +52,14 @@ var pages = [
         implemented: true
     },
     {
+        id: "files",
+        title: "File Manager",
+        subtitle: "Start folder, view, hidden files, preview, sorting and shortcuts",
+        icon: "folder",
+        keywords: "file manager files browser start folder directory view list grid hidden dotfiles preview panel sort name size modified descending reverse shortcuts keys super e",
+        implemented: true
+    },
+    {
         id: "notifications",
         title: "Notifications",
         subtitle: "Toast position, timeout and do not disturb",
