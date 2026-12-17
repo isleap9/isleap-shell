@@ -16,6 +16,7 @@ ShellRoot {
         BatteryMonitor;
         IdleInhibit;
         IdleMonitors;
+        Vpn;
     }
 
     Variants {
