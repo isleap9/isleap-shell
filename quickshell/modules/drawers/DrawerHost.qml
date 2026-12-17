@@ -1,12 +1,10 @@
 pragma ComponentBehavior: Bound
-
 import QtQuick
 import QtQuick.Shapes
 import qs.components
 import qs.config
 import qs.services
 import qs.modules.drawers
-
 // Per-screen drawer renderer. Partial drawers draw their surface-colored
 // background plus Flare fillets inside the cutout; the full-height right
 // drawer is drawn by Frame's cutout shrinking (the frame shape itself becomes
@@ -16,23 +14,19 @@ Item {
     readonly property string windowScreenName: root.screenName
     readonly property var screenCfg: Config.forScreen(windowScreenName)
     anchors.fill: parent
-
     property string screenName: ""
     property point statusAnchor: Qt.point(-1, -1)
     signal settingsRequested
-
     readonly property bool isTarget: Drawers.targetScreen === "" || Drawers.targetScreen === screenName
     readonly property bool screenFocused: {
         const monitor = Hypr.focusedMonitor;
         return !monitor || monitor.name === root.screenName;
     }
-
     readonly property int frameThickness: screenCfg.appearance.frameThickness
     readonly property int barThickness: screenCfg.bar.thickness
     readonly property string barEdge: screenCfg.bar.edge
     readonly property bool barHiddenHere: (screenCfg.monitors.barHidden ?? []).includes(screenName)
     readonly property int barEdgeThickness: root.barHiddenHere ? frameThickness : barThickness
-
     readonly property int edgeLeft: barEdge === "left" ? barEdgeThickness : frameThickness
     readonly property int edgeRight: barEdge === "right" ? barEdgeThickness : frameThickness
     readonly property int edgeTop: barEdge === "top" ? barEdgeThickness : frameThickness
@@ -47,18 +41,18 @@ Item {
     }
     readonly property real osdBandSize: (root.osdEdge === "top" || root.osdEdge === "bottom")
         ? overlays.osdWidth : overlays.osdHeight
-
     readonly property real controlCenterWidth: screenCfg.drawers.controlCenterWidth
     readonly property real controlCenterProgress: root.isTarget ? Drawers.controlCenterProgress : 0
     readonly property real controlCenterInset: controlCenterWidth * controlCenterProgress
-
+    readonly property real sidebarProgress: root.isTarget ? Drawers.sidebarProgress : 0
+    readonly property real sidebarInset: Drawers.sidebarWidth * root.sidebarProgress
+    readonly property real utilitiesProgress: root.isTarget ? Drawers.utilitiesProgress : 0
     readonly property real cutoutX: edgeLeft
     readonly property real cutoutY: edgeTop
-    readonly property real cutoutRight: width - edgeRight - controlCenterInset
+    readonly property real cutoutRight: width - edgeRight - controlCenterInset - sidebarInset
     readonly property real cutoutBottom: height - edgeBottom
     readonly property real cutoutWidth: Math.max(0, cutoutRight - cutoutX)
     readonly property real cutoutHeight: Math.max(0, cutoutBottom - cutoutY)
-
     // ---- Launcher: bottom edge, centered, partial width --------------------
     // Width follows the launcher content so switching to the wallpaper grid
     // grows the drawer from launcherWidth to 1040 px with the emphasized curve.
@@ -69,19 +63,16 @@ Item {
     readonly property real launcherX: cutoutX + (cutoutWidth - launcherWidth) / 2
     readonly property real launcherAreaHeight: launcherFullHeight * launcherProgress
     readonly property real launcherTop: cutoutBottom - launcherAreaHeight
-
     Behavior on launcherFullWidth {
         Anim {
             type: Anim.DefaultSpatial
         }
     }
-
     Behavior on launcherFullHeight {
         Anim {
             type: Anim.DefaultSpatial
         }
     }
-
     // ---- Power menu: bottom edge, centered, partial width ------------------
     readonly property real powerFullWidth: Math.min(760, Math.max(640, powerContent.implicitWidth + root.contentPadding * 2))
     property real powerFullHeight: powerContent.implicitHeight + root.contentPadding * 2
@@ -90,13 +81,11 @@ Item {
     readonly property real powerWidth: Math.min(powerFullWidth, Math.max(0, cutoutWidth))
     readonly property real powerAreaHeight: powerFullHeight * powerProgress
     readonly property real powerTop: cutoutBottom - powerAreaHeight
-
     Behavior on powerFullHeight {
         Anim {
             type: Anim.DefaultSpatial
         }
     }
-
     // ---- Dashboard: top edge, centered, width/height from active tab ------
     readonly property real dashboardFullWidth: dashboardContent.implicitWidth
     readonly property real dashboardFullHeight: dashboardContent.implicitHeight
@@ -105,13 +94,10 @@ Item {
     readonly property real dashboardX: cutoutX + (cutoutWidth - dashboardWidth) / 2
     readonly property real dashboardAreaHeight: dashboardFullHeight * dashboardProgress
     readonly property real dashboardTop: cutoutY
-
     // ---- Control center: right edge, full height ---------------------------
     readonly property real controlCenterLeft: cutoutRight
     readonly property real controlCenterAreaWidth: Math.max(0, controlCenterWidth * controlCenterProgress)
-
     readonly property int contentPadding: 12
-
     // Input mask regions exposed to Frame.
     readonly property alias powerMaskX: powerClip.x
     readonly property alias powerMaskY: powerClip.y
@@ -125,8 +111,14 @@ Item {
     readonly property alias osdMaskY: overlays.osdMaskY
     readonly property alias osdMaskWidth: overlays.osdMaskWidth
     readonly property alias osdMaskHeight: overlays.osdMaskHeight
-
-
+    readonly property alias utilitiesMaskX: overlays.utilitiesMaskX
+    readonly property alias utilitiesMaskY: overlays.utilitiesMaskY
+    readonly property alias utilitiesMaskWidth: overlays.utilitiesMaskWidth
+    readonly property alias utilitiesMaskHeight: overlays.utilitiesMaskHeight
+    readonly property alias statusToastsMaskX: overlays.statusToastsMaskX
+    readonly property alias statusToastsMaskY: overlays.statusToastsMaskY
+    readonly property alias statusToastsMaskWidth: overlays.statusToastsMaskWidth
+    readonly property alias statusToastsMaskHeight: overlays.statusToastsMaskHeight
     // Launcher background (surface color, free top corners, extends into the
     // bottom frame so there is no seam along the junction).
     BottomDrawerBackground {
@@ -137,7 +129,6 @@ Item {
         bottomY: root.height
         visible: root.launcherProgress > 0.0001 && root.launcherAreaHeight > 0.01
     }
-
     Flare {
         visible: root.launcherProgress > 0.0001
         fillCorner: "bottomRight"
@@ -145,7 +136,6 @@ Item {
         y: root.cutoutBottom - radius + 1
         scale: root.launcherProgress
     }
-
     Flare {
         visible: root.launcherProgress > 0.0001
         fillCorner: "bottomLeft"
@@ -290,10 +280,14 @@ Item {
     }
     DrawerOverlays {
         id: overlays
+        screenName: root.screenName
+        isTarget: root.isTarget
         cutoutX: root.cutoutX
         cutoutY: root.cutoutY
         cutoutRight: root.cutoutRight
         cutoutBottom: root.cutoutBottom
+        edgeBottom: root.edgeBottom
+        edgeRight: root.edgeRight
         screenFocused: root.screenFocused
     }
 }

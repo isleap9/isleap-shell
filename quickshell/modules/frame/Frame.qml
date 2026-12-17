@@ -58,10 +58,13 @@ PanelWindow {
     readonly property real controlCenterInset: drawerHere
         ? screenCfg.drawers.controlCenterWidth * Drawers.controlCenterProgress
         : 0
+    readonly property real sidebarInset: drawerHere
+        ? Drawers.sidebarWidth * Drawers.sidebarProgress
+        : 0
 
     readonly property real cutoutX: edgeLeft
     readonly property real cutoutY: edgeTop
-    readonly property real cutoutWidth: Math.max(0, width - edgeLeft - edgeRight - controlCenterInset)
+    readonly property real cutoutWidth: Math.max(0, width - edgeLeft - edgeRight - controlCenterInset - sidebarInset)
     readonly property real cutoutHeight: Math.max(0, height - edgeTop - edgeBottom)
     readonly property real cutoutRadius: Math.max(
         0,
@@ -119,6 +122,20 @@ PanelWindow {
             y: Math.round(drawerHost.osdMaskY)
             width: Math.round(drawerHost.osdMaskWidth)
             height: Math.round(drawerHost.osdMaskHeight)
+        }
+
+        Region {
+            x: Math.round(drawerHost.utilitiesMaskX)
+            y: Math.round(drawerHost.utilitiesMaskY)
+            width: Math.round(drawerHost.utilitiesMaskWidth)
+            height: Math.round(drawerHost.utilitiesMaskHeight)
+        }
+
+        Region {
+            x: Math.round(drawerHost.statusToastsMaskX)
+            y: Math.round(drawerHost.statusToastsMaskY)
+            width: Math.round(drawerHost.statusToastsMaskWidth)
+            height: Math.round(drawerHost.statusToastsMaskHeight)
         }
 
         Region {

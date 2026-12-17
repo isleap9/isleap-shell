@@ -133,8 +133,8 @@ StyledRect {
                 Layout.fillWidth: true
                 text: root.titleText
                 color: root.contentColor
-                font.family: screenTokens.fonts.ui
-                font.pixelSize: screenTokens.fonts.body
+                font.family: root.screenTokens.fonts.ui
+                font.pixelSize: root.screenTokens.fonts.body
                 font.weight: Font.Medium
                 elide: Text.ElideRight
                 maximumLineCount: 1
@@ -146,8 +146,8 @@ StyledRect {
                 visible: root.messageText.length > 0
                 text: root.messageText
                 color: root.messageColor
-                font.family: screenTokens.fonts.ui
-                font.pixelSize: screenTokens.fonts.secondary
+                font.family: root.screenTokens.fonts.ui
+                font.pixelSize: root.screenTokens.fonts.secondary
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 textFormat: Text.PlainText

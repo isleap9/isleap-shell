@@ -12,7 +12,9 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var names: ["launcher", "dashboard", "controlcenter", "power"]
+    readonly property var names: ["launcher", "dashboard", "controlcenter", "power", "sidebar", "utilities"]
+    readonly property real sidebarWidth: 430
+    readonly property real utilitiesWidth: 430
 
     property string current: ""
     property string targetScreen: ""
@@ -25,19 +27,27 @@ Singleton {
     readonly property bool launcherOpen: current === "launcher"
     readonly property bool dashboardOpen: current === "dashboard"
     readonly property bool powerOpen: current === "power"
+    readonly property bool sidebarOpen: current === "sidebar"
+    readonly property bool utilitiesOpen: current === "utilities"
 
     readonly property string activeTargetScreen: root.current !== "" && root.targetScreen !== "" ? root.targetScreen : root.focusedScreenName()
     readonly property bool launcherEnabledHere: Config.forScreen(root.activeTargetScreen).launcher.enabled
     readonly property bool dashboardEnabledHere: Config.forScreen(root.activeTargetScreen).dashboard.enabled
     readonly property bool powerEnabledHere: Config.forScreen(root.activeTargetScreen).session.enabled
+    readonly property bool sidebarEnabledHere: Config.forScreen(root.activeTargetScreen).sidebar.enabled
+    readonly property bool utilitiesEnabledHere: Config.forScreen(root.activeTargetScreen).utilities.enabled
     onLauncherEnabledHereChanged: { if (!root.launcherEnabledHere && root.current === "launcher") root.close(); }
     onDashboardEnabledHereChanged: { if (!root.dashboardEnabledHere && root.current === "dashboard") root.close(); }
     onPowerEnabledHereChanged: { if (!root.powerEnabledHere && root.current === "power") root.close(); }
+    onSidebarEnabledHereChanged: { if (!root.sidebarEnabledHere && root.current === "sidebar") root.close(); }
+    onUtilitiesEnabledHereChanged: { if (!root.utilitiesEnabledHere && root.current === "utilities") root.close(); }
 
     property real launcherProgress: current === "launcher" ? 1 : 0
     property real dashboardProgress: current === "dashboard" ? 1 : 0
     property real controlCenterProgress: current === "controlcenter" ? 1 : 0
     property real powerProgress: current === "power" ? 1 : 0
+    property real sidebarProgress: current === "sidebar" ? 1 : 0
+    property real utilitiesProgress: current === "utilities" ? 1 : 0
 
     Behavior on launcherProgress {
         NumberAnimation {
@@ -61,6 +71,20 @@ Singleton {
         }
     }
     Behavior on powerProgress {
+        NumberAnimation {
+            duration: Appearance.anim.defaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+        }
+    }
+    Behavior on sidebarProgress {
+        NumberAnimation {
+            duration: Appearance.anim.defaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+        }
+    }
+    Behavior on utilitiesProgress {
         NumberAnimation {
             duration: Appearance.anim.defaultSpatial
             easing.type: Easing.BezierSpline
@@ -93,6 +117,8 @@ Singleton {
         if (name === "launcher") return !!cfg.launcher.enabled;
         if (name === "dashboard") return !!cfg.dashboard.enabled;
         if (name === "power") return !!cfg.session.enabled;
+        if (name === "sidebar") return !!cfg.sidebar.enabled;
+        if (name === "utilities") return !!cfg.utilities.enabled;
         return true;
     }
 

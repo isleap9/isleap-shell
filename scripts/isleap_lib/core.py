@@ -29,10 +29,8 @@ DRAWERS = [
     "dashboard",
     "controlcenter",
     "power",
-    "audio",
-    "network",
-    "bluetooth",
-    "battery",
+    "sidebar",
+    "utilities",
 ]
 DASHBOARD_TABS = ["dashboard", "media", "performance", "weather"]
 SETTINGS_PAGES = [

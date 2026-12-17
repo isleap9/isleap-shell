@@ -28,7 +28,7 @@ test("legacy frame section popup and tray menu are removed", () => {
 
 test("Drawers state only tracks frame drawers", () => {
     const drawers = fs.readFileSync(path.join(qmlRoot, "services/Drawers.qml"), "utf8");
-    assert.match(drawers, /readonly property var names: \["launcher", "dashboard", "controlcenter", "power"\]/);
+    assert.match(drawers, /readonly property var names: \["launcher", "dashboard", "controlcenter", "power", "sidebar", "utilities"\]/);
     assert.ok(!drawers.includes("sectionOpen"));
     assert.ok(!drawers.includes("lastSection"));
     const status = fs.readFileSync(path.join(qmlRoot, "modules/frame/bar/StatusCapsule.qml"), "utf8");

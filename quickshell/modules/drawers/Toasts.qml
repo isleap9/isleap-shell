@@ -28,6 +28,7 @@ Item {
     property real cutoutRight: 0
     property real cutoutBottom: 0
     property bool screenFocused: true
+    property real bottomLift: 0
 
     readonly property real panelWidth: 430
     readonly property real panelPadding: screenTokens.spacing.lg
@@ -68,10 +69,11 @@ Item {
         }
     }
 
+    readonly property real bottomEdge: root.cutoutBottom - (root.alignTop ? 0 : Math.max(0, root.bottomLift))
     readonly property real drawerX: alignRight ? cutoutRight - drawerWidth : cutoutLeft
     readonly property real drawerRight: drawerX + drawerWidth
-    readonly property real drawerY: alignTop ? cutoutTop : cutoutBottom - panelHeight
-    readonly property real drawerBottom: alignTop ? cutoutTop + panelHeight : cutoutBottom
+    readonly property real drawerY: alignTop ? cutoutTop : bottomEdge - panelHeight
+    readonly property real drawerBottom: alignTop ? cutoutTop + panelHeight : bottomEdge
     readonly property real cornerRadius: Math.max(
         0,
         Math.min(screenTokens.radii.cardLarge, panelHeight, drawerWidth / 2)
@@ -93,13 +95,13 @@ Item {
             return 0;
         if (alignTop)
             return cutoutTop;
-        return Math.max(cutoutTop, cutoutBottom - targetHeight - flareSize);
+        return Math.max(cutoutTop, root.bottomEdge - targetHeight - flareSize);
     }
     readonly property real maskWidth: showing
         ? Math.min(drawerWidth + flareSize, Math.max(0, cutoutRight - maskX))
         : 0
     readonly property real maskHeight: showing
-        ? Math.min(targetHeight + flareSize, Math.max(0, cutoutBottom - maskY))
+        ? Math.min(targetHeight + flareSize, Math.max(0, root.bottomEdge - maskY))
         : 0
 
     function px(v: real): string {
@@ -120,9 +122,9 @@ Item {
             return `M ${P(root.cutoutLeft)} ${P(root.cutoutTop)} L ${P(x1)} ${P(root.cutoutTop)} L ${P(x1)} ${P(bottom - r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1 - r)} ${P(bottom)} L ${P(root.cutoutLeft)} ${P(bottom)} Z`;
         }
         if (root.alignRight && !root.alignTop) {
-            return `M ${P(x0 + r)} ${P(top)} L ${P(x1)} ${P(top)} L ${P(x1)} ${P(root.cutoutBottom)} L ${P(x0)} ${P(root.cutoutBottom)} L ${P(x0)} ${P(top + r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0 + r)} ${P(top)} Z`;
+            return `M ${P(x0 + r)} ${P(top)} L ${P(x1)} ${P(top)} L ${P(x1)} ${P(root.bottomEdge)} L ${P(x0)} ${P(root.bottomEdge)} L ${P(x0)} ${P(top + r)} A ${P(r)} ${P(r)} 0 0 1 ${P(x0 + r)} ${P(top)} Z`;
         }
-        return `M ${P(root.cutoutLeft)} ${P(top)} L ${P(x1 - r)} ${P(top)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1)} ${P(top + r)} L ${P(x1)} ${P(root.cutoutBottom)} L ${P(root.cutoutLeft)} ${P(root.cutoutBottom)} Z`;
+        return `M ${P(root.cutoutLeft)} ${P(top)} L ${P(x1 - r)} ${P(top)} A ${P(r)} ${P(r)} 0 0 1 ${P(x1)} ${P(top + r)} L ${P(x1)} ${P(root.bottomEdge)} L ${P(root.cutoutLeft)} ${P(root.bottomEdge)} Z`;
     }
 
     readonly property var flares: {
@@ -141,17 +143,18 @@ Item {
         }
         if (root.alignRight && !root.alignTop) {
             return [
-                { corner: "bottomRight", x: root.drawerX - R + 1, y: root.cutoutBottom - R + 1 },
+                { corner: "bottomRight", x: root.drawerX - R + 1, y: root.bottomEdge - R + 1 },
                 { corner: "bottomRight", x: root.cutoutRight - R + 1, y: root.drawerY - R + 1 }
             ];
         }
         return [
-            { corner: "bottomLeft", x: root.drawerRight - 1, y: root.cutoutBottom - R + 1 },
+            { corner: "bottomLeft", x: root.drawerRight - 1, y: root.bottomEdge - R + 1 },
             { corner: "bottomLeft", x: root.cutoutLeft - 1, y: root.drawerY - R + 1 }
         ];
     }
     readonly property var flareA: root.flares[0]
     readonly property var flareB: root.flares[1]
+    readonly property bool flareAVisible: root.alignTop || root.bottomLift <= 0.01
 
     // ---- Shared panel surface -----------------------------------------------
     Shape {
@@ -175,7 +178,7 @@ Item {
 
     // ---- Flares at the frame junctions --------------------------------------
     Flare {
-        visible: root.panelHeight > 0.01 && root.reveal > 0.001
+        visible: root.panelHeight > 0.01 && root.reveal > 0.001 && root.flareAVisible
         fillCorner: root.flareA.corner
         x: root.flareA.x
         y: root.flareA.y

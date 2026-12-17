@@ -38,6 +38,9 @@ Item {
     readonly property real cutoutHeight: Math.max(0, root.cutoutBottom - root.cutoutY)
     readonly property bool osdSensorEnabled: screenCfg.osd.enabled && screenCfg.osd.showOnHover
         && Drawers.current === "" && root.osdBandSize > 0
+    readonly property real launcherCornerWidth: screenCfg.utilities.enabled
+        && screenCfg.utilities.showOnHover && screenCfg.bar.edge !== "bottom"
+        ? Math.min(Drawers.utilitiesWidth, root.cutoutWidth) : 0
     readonly property bool osdVertical: root.osdEdge === "left" || root.osdEdge === "right"
     readonly property real osdBandThickness: {
         switch (root.osdEdge) {
@@ -209,7 +212,7 @@ Item {
         enabled: sensorEnabled
         x: root.cutoutX
         y: root.cutoutBottom
-        width: root.cutoutWidth
+        width: Math.max(0, root.cutoutWidth - root.launcherCornerWidth)
         height: Math.max(1, root.edgeBottom)
 
         HoverHandler {
