@@ -64,11 +64,7 @@ ColumnLayout {
                 color: searchInput.activeFocus ? Colors.primary : Colors.on_surface_variant
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.hover
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
-                    }
+                    CAnim {}
                 }
             }
 
@@ -78,11 +74,18 @@ ColumnLayout {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: searchInput.text.length === 0
+                    visible: opacity > 0.001
+                    opacity: searchInput.text.length === 0 ? 1 : 0
                     text: "Search settings"
                     color: Colors.on_surface_variant
                     font.family: Appearance.fonts.ui
                     font.pixelSize: Appearance.fonts.body
+
+                    Behavior on opacity {
+                        Anim {
+                            type: Anim.DefaultEffects
+                        }
+                    }
                 }
 
                 TextInput {
@@ -134,11 +137,18 @@ ColumnLayout {
             spacing: 4
 
             SettingsSearchResults {
-                visible: root.searching
+                visible: opacity > 0.001
+                opacity: root.searching ? 1 : 0
                 width: navFlick.width
                 results: root.searchResults
                 pages: root.pages
                 onResultSelected: pageId => root.resultSelected(pageId)
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
             }
 
             Repeater {
@@ -161,11 +171,7 @@ ColumnLayout {
                             : (entryMouse.containsMouse ? Colors.surface_container_high : "transparent")
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: Appearance.anim.hover
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Appearance.anim.standardCurve
-                            }
+                            CAnim {}
                         }
                     }
 
@@ -181,11 +187,7 @@ ColumnLayout {
                             color: navEntry.active ? Colors.on_secondary_container : Colors.on_surface_variant
 
                             Behavior on color {
-                                ColorAnimation {
-                                    duration: Appearance.anim.hover
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Appearance.anim.standardCurve
-                                }
+                                CAnim {}
                             }
                         }
 
@@ -200,11 +202,7 @@ ColumnLayout {
                             opacity: navEntry.modelData.implemented === false ? 0.65 : 1
 
                             Behavior on color {
-                                ColorAnimation {
-                                    duration: Appearance.anim.hover
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Appearance.anim.standardCurve
-                                }
+                                CAnim {}
                             }
                         }
                     }

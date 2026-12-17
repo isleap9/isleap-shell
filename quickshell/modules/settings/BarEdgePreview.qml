@@ -37,11 +37,7 @@ Item {
         border.color: Colors.outline_variant
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 
@@ -56,38 +52,28 @@ Item {
         height: parent.height - (root.edge === "top" || root.edge === "bottom" ? root.previewBar : root.previewFrame) - root.previewFrame
 
         Behavior on x {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
         Behavior on y {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
         Behavior on width {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
         Behavior on height {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
         Behavior on radius {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultSpatial
             }
         }
 

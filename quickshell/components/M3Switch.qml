@@ -42,10 +42,10 @@ Item {
 
     Rectangle {
         id: thumb
-        width: root.checked ? 24 : 16
-        height: width
-        radius: width / 2
-        x: root.checked ? track.width - width - 4 : 8
+        width: mouse.pressed ? (root.checked ? 28 : 20) : (root.checked ? 24 : 16)
+        height: mouse.pressed ? 24 : (root.checked ? 24 : 16)
+        radius: height / 2
+        x: root.checked ? track.width - width - 4 : (mouse.pressed ? 6 : 8)
         anchors.verticalCenter: parent.verticalCenter
         color: root.checked ? Colors.on_primary : Colors.outline
         antialiasing: true

@@ -64,17 +64,13 @@ Item {
         border.color: Colors.primary
 
         Behavior on radius {
-            NumberAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
         Behavior on border.width {
-            NumberAnimation {
-                duration: Appearance.anim.hover
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
     }
@@ -122,7 +118,7 @@ Item {
         parent: root.Window.contentItem
         anchors.fill: parent
         z: 1000
-        visible: root.open
+        visible: root.open || menu.opacity > 0.001
 
         Connections {
             target: overlay
@@ -138,6 +134,7 @@ Item {
 
         MouseArea {
             anchors.fill: parent
+            enabled: root.open
             acceptedButtons: Qt.AllButtons
             onPressed: root.open = false
             onWheel: root.open = false
@@ -160,6 +157,20 @@ Item {
             color: Colors.surface_container
             border.width: 1
             border.color: Colors.outline_variant
+            opacity: root.open ? 1 : 0
+            scale: root.open ? 1 : 0.9
+            transformOrigin: above ? Item.Bottom : Item.Top
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
+            Behavior on scale {
+                Anim {
+                    type: Anim.DefaultSpatial
+                }
+            }
 
             ListView {
                 id: list
@@ -196,11 +207,7 @@ Item {
                                 : "transparent"
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: Appearance.anim.hover
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Appearance.anim.standardCurve
-                            }
+                            CAnim {}
                         }
                     }
 

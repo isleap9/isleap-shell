@@ -176,18 +176,16 @@ Item {
 
             Behavior on x {
                 enabled: !screenBox.isDragged
-                NumberAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
+
+                Anim {
+                    type: Anim.DefaultSpatial
                 }
             }
             Behavior on y {
                 enabled: !screenBox.isDragged
-                NumberAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
+
+                Anim {
+                    type: Anim.DefaultSpatial
                 }
             }
 

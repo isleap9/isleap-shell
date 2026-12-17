@@ -42,11 +42,7 @@ ColumnLayout {
                 color: resultMouse.containsMouse ? Colors.surface_container_high : "transparent"
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.hover
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
-                    }
+                    CAnim {}
                 }
             }
 

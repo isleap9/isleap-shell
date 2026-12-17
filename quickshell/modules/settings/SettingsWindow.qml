@@ -24,6 +24,17 @@ FloatingWindow {
     }
 
     readonly property var pages: PageCatalog.pages
+    property string pageShown: Settings.page
+    property int lastPageIndex: Math.max(0, pageIndex(Settings.page))
+
+    function pageIndex(id: string): int {
+        for (let i = 0; i < pages.length; i++) {
+            if (pages[i].id === id)
+                return i;
+        }
+        return 0;
+    }
+
     readonly property var currentPage: {
         for (let i = 0; i < pages.length; i++) {
             if (pages[i].id === Settings.page)
@@ -40,6 +51,7 @@ FloatingWindow {
         }
         function onPageChanged() {
             pageFlick.contentY = 0;
+            pageSwitchAnim.restart();
         }
     }
 
@@ -51,11 +63,7 @@ FloatingWindow {
         antialiasing: true
 
         Behavior on color {
-            ColorAnimation {
-                duration: Appearance.anim.standard
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
     }
 
@@ -108,11 +116,7 @@ FloatingWindow {
             clip: true
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Appearance.anim.standard
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.anim.standardCurve
-                }
+                CAnim {}
             }
 
             SettingsHeader {
@@ -154,7 +158,7 @@ FloatingWindow {
                     id: pageLoader
                     width: pageFlick.width - 12
                     sourceComponent: {
-                        switch (Settings.page) {
+                        switch (win.pageShown) {
                         case "appearance":
                             return appearanceComp;
                         case "bar":
@@ -187,16 +191,53 @@ FloatingWindow {
                     }
                     onLoaded: item.width = Qt.binding(() => pageLoader.width)
                 }
+
+                SequentialAnimation {
+                    id: pageSwitchAnim
+                    running: false
+
+                    Anim {
+                        target: pageLoader
+                        property: "opacity"
+                        to: 0
+                        type: Anim.DefaultEffects
+                    }
+                    ScriptAction {
+                        script: {
+                            const nextIndex = win.pageIndex(Settings.page);
+                            const offset = 28 * (nextIndex > win.lastPageIndex ? 1 : -1);
+                            win.lastPageIndex = nextIndex;
+                            win.pageShown = Settings.page;
+                            pageLoader.y = offset;
+                            pageLoader.opacity = 0;
+                        }
+                    }
+                    ParallelAnimation {
+                        Anim {
+                            target: pageLoader
+                            property: "opacity"
+                            to: 1
+                            type: Anim.SlowEffects
+                        }
+                        Anim {
+                            target: pageLoader
+                            property: "y"
+                            to: 0
+                            type: Anim.SlowEffects
+                        }
+                    }
+                }
             }
 
-            Rectangle {
-                visible: pageFlick.contentHeight > pageFlick.height
-                width: 4
-                radius: 2
-                color: Colors.outline_variant
-                x: panel.width - 12
-                y: pageFlick.y + (pageFlick.contentY / Math.max(1, pageFlick.contentHeight)) * pageFlick.height
-                height: Math.max(28, (pageFlick.height / Math.max(1, pageFlick.contentHeight)) * pageFlick.height)
+            ScrollBar {
+                id: pageScroll
+                anchors.right: parent.right
+                anchors.rightMargin: 6
+                y: pageFlick.y
+                width: 14
+                height: pageFlick.height
+                flickable: pageFlick
+                z: 10
             }
         }
     }

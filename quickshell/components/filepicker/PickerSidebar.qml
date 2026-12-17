@@ -70,11 +70,7 @@ Rectangle {
                 antialiasing: true
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.defaultEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.defaultEffectsCurve
-                    }
+                    CAnim {}
                 }
 
                 DashState {

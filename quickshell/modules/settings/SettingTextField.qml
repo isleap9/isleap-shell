@@ -26,11 +26,7 @@ Item {
         border.color: input.activeFocus ? Colors.primary : Colors.outline_variant
 
         Behavior on border.color {
-            ColorAnimation {
-                duration: Appearance.anim.hover
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
-            }
+            CAnim {}
         }
 
         MouseArea {

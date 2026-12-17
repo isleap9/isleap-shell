@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.components
 import qs.services
 import "M3ShapePaths.js" as ShapePaths
 
@@ -12,6 +13,10 @@ Item {
     property string shape: "Circle"
     property color color: Colors.on_surface
     property real implicitSize: 64
+
+    Behavior on color {
+        CAnim {}
+    }
 
     implicitWidth: implicitSize
     implicitHeight: implicitSize

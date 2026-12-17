@@ -23,10 +23,8 @@ Row {
     visible: opacity > 0.001
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
+        Anim {
+            type: Anim.DefaultEffects
         }
     }
 

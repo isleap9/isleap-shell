@@ -47,11 +47,7 @@ GridLayout {
                 border.color: Colors.outline_variant
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
-                    }
+                    CAnim {}
                 }
 
                 Text {
@@ -63,11 +59,7 @@ GridLayout {
                     font.weight: Appearance.fonts.weightMedium
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.standard
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
+                        CAnim {}
                     }
                 }
             }

@@ -113,11 +113,7 @@ ColumnLayout {
                         clip: true
 
                         Behavior on border.color {
-                            ColorAnimation {
-                                duration: Appearance.anim.standard
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Appearance.anim.standardCurve
-                            }
+                            CAnim {}
                         }
 
                         Image {
