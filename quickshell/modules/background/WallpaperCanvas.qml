@@ -107,11 +107,11 @@ Item {
     }
     function _onSlotStateChanged(): void {
         if (root._waitingIncoming)
-            root._maybeStartIncoming();
+            Qt.callLater(root._maybeStartIncoming);
     }
     function applySource(): void {
         const nextSource = root.source.length > 0 ? root.source : "";
-        const nextKind = root.kind.length > 0 ? root.kind : WallpaperOwnership.mediaKind(nextSource);
+        const nextKind = WallpaperOwnership.mediaKind(nextSource) || root.kind;
         if (root._transitioning || root._waitingIncoming)
             root._commitIncoming(true);
         if (nextSource.length === 0) {
@@ -131,8 +131,8 @@ Item {
             root._clearSlot(!current);
             root._resetReveal(current);
             const slot = root._slot(current);
-            slot.source = nextSource;
             slot.kind = nextKind;
+            slot.source = nextSource;
             const reveal = root._reveal(current);
             reveal.visible = true;
             reveal.opacity = 1;
@@ -157,8 +157,8 @@ Item {
         reveal.visible = false;
         reveal.opacity = 0;
         const slot = root._slot(incoming);
-        slot.source = nextSource;
         slot.kind = nextKind;
+        slot.source = nextSource;
         slot.scale = 1;
         Qt.callLater(root._maybeStartIncoming);
     }

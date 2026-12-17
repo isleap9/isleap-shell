@@ -93,3 +93,14 @@ test("in-shell wallpaper engine files and wiring follow screen-scope and transit
         "source: root.isVideo && root.legacyActive", "source: root.isGif && root.legacyActive"])
         assert.ok(legacy.includes(needle), `Legacy video gate missing ${needle}`);
 });
+
+test("Wallpaper service resolves per-screen fallback outputs and delegates awww ownership", () => {
+    const wp = read("quickshell/services/Wallpaper.qml");
+    const awww = read("quickshell/services/WallpaperAwww.qml");
+    for (const needle of ["WallpaperOwnership.js", "Config.forScreen", "screenEntries",
+        "desiredAwwwOutputs", "fallbackOutputs", "WallpaperAwww", "awww.requestSync()"])
+        assert.ok(wp.includes(needle), `Wallpaper.qml missing ${needle}`);
+    for (const needle of ["awww", "query", "kill", "img", "--outputs", "execDetached([\"awww-daemon\"])",
+        "requestSync", "property string path", "property var outputs"])
+        assert.ok(awww.includes(needle), `WallpaperAwww.qml missing ${needle}`);
+});

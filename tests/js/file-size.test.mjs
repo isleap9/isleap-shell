@@ -63,6 +63,8 @@ const files = [
     "quickshell/services/NotifSources.qml",
     "quickshell/services/SidebarState.qml",
     "quickshell/services/WallpaperPlayback.qml",
+    "quickshell/services/Wallpaper.qml",
+    "quickshell/services/WallpaperAwww.qml",
     "quickshell/services/WallpaperTransition.js",
     "quickshell/services/WallpaperOwnership.js",
     "quickshell/services/Drawers.qml",
