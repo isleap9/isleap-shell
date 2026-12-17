@@ -7,6 +7,7 @@ import qs.modules
 import qs.modules.frame
 import qs.modules.settings
 import qs.modules.filemanager
+import qs.modules.background
 
 ShellRoot {
     Component.onCompleted: {
@@ -24,6 +25,11 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         WallpaperVideo {}
+    }
+
+    Variants {
+        model: Quickshell.screens
+        Background {}
     }
 
     Variants {
