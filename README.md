@@ -22,9 +22,9 @@ Install with pacman/yay (names can vary; verify with `yay -Ss`):
   `nvidia-utils` (GPU card on the Performance tab; hidden if `nvidia-smi` is absent)
 
 `scripts/install.sh` checks these, links `~/.config/quickshell` and
-`~/.config/matugen` into this checkout (backing up conflicting paths), creates
-the state directories and never installs packages or touches your Hyprland
-config.
+`~/.config/matugen` into this checkout (backing up conflicting paths), links
+the `isleap` CLI into `~/.local/bin`, creates the state directories and never
+installs packages or touches your Hyprland config.
 
 ## Setup
 
@@ -83,27 +83,28 @@ existing setup for border colors. Add shell actions to your Hyprland Lua
 keybinds, for example:
 
 ```lua
-local shellAction = os.getenv("HOME") .. "/Documents/GitHub/isleap-shell/scripts/shell-action.sh"
-local function run(action)
-    return hl.dsp.exec_cmd(shellAction .. " " .. action)
-end
+local isleap = os.getenv("HOME") .. "/.local/bin/isleap"
 
 -- Drawers
-hl.bind("SUPER + Space", run("launcher"))
-hl.bind("SUPER + X",     run("dashboard"))
-hl.bind("SUPER + N",     run("sidebar"))
-hl.bind("SUPER + K",     run("showall"))
-hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs ipc call drawers toggle power"))
+hl.bind("SUPER + Space", hl.dsp.exec_cmd(isleap .. " toggle launcher"))
+hl.bind("SUPER + X",     hl.dsp.exec_cmd(isleap .. " toggle dashboard"))
+hl.bind("SUPER + N",     hl.dsp.exec_cmd(isleap .. " toggle controlcenter"))
+hl.bind("SUPER + K",     hl.dsp.exec_cmd(isleap .. " toggle controlcenter"))
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd(isleap .. " toggle power"))
 
 -- Session / shell
-hl.bind("SUPER + P", hl.dsp.exec_cmd("qs ipc call settings toggle"))
-hl.bind("SUPER + L", run("lock"))
+hl.bind("SUPER + P", hl.dsp.exec_cmd(isleap .. " settings toggle"))
+hl.bind("SUPER + L", hl.dsp.exec_cmd(isleap .. " lock"))
 
 -- Media / brightness
-hl.bind("XF86MonBrightnessUp",   run("brightnessUp"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", run("brightnessDown"), { locked = true, repeating = true })
-hl.bind("XF86AudioPlay",         run("mediaToggle"),    { locked = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(isleap .. " brightness up"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(isleap .. " brightness down"), { locked = true, repeating = true })
+hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd(isleap .. " media play-pause"), { locked = true })
 ```
+
+The full path is used because Hyprland's `PATH` does not normally include
+`~/.local/bin`; in fish, `isleap` is available directly once `~/.local/bin`
+exists (or run `fish_add_path ~/.local/bin`).
 
 Adjust the `hl.bind`/`hl.dsp` syntax to match your Hyprland 0.55+ Lua config.
 The Keybinds page in settings shows and edits the generated
@@ -193,7 +194,37 @@ The shell never edits your main Hyprland config.
 - **Toasts + OSD**, **power menu**, **focused status popups** and **settings
   window**.
 
-Useful IPC calls:
+## CLI
+
+`install.sh` links `scripts/isleap` to `~/.local/bin/isleap`. It wraps the
+shell's IPC handlers plus `config.json`, `awww` and `scripts/matugen-run.sh`:
+
+```bash
+isleap toggle launcher              # launcher | dashboard | controlcenter | power | audio | network | bluetooth | battery
+isleap open dashboard
+isleap close
+isleap drawers                      # list drawer names
+isleap dashboard tab weather        # dashboard | media | performance | weather
+isleap settings page dashboard      # opens the settings window on that page
+isleap notifs dnd on                # on | off | toggle (no argument prints status)
+isleap notifs clear
+isleap wallpaper set ~/Pictures/Wallpapers/17.png
+isleap wallpaper random
+isleap theme dark                   # dark | light
+isleap theme scheme vibrant         # tonal-spot, vibrant, expressive, fidelity, content, neutral, monochrome, rainbow, fruit-salad, smart
+isleap theme contrast 0.2           # -1 .. 1
+isleap brightness up 5
+isleap media play-pause             # play-pause | next | prev | stop
+isleap lock
+isleap status                       # shell/IPC state, config paths, current appearance
+```
+
+Theme and wallpaper changes are written atomically to
+`~/.config/isleap-shell/config.json`; the running shell reloads the file and
+re-applies awww/Matugen live. If the shell is stopped, `wallpaper` and `theme`
+regenerate the palette directly with `matugen-run.sh` and `awww`. IPC commands
+report a clear error when no shell instance is running. Run `isleap --help`
+for the full list; the same actions can still be called over raw IPC:
 
 ```bash
 qs ipc call drawers list
@@ -266,7 +297,7 @@ Include snippets for existing app configs:
   Wallpaper picker (default `~/Pictures/walls`; this machine is set to
   `~/Pictures/Wallpapers`). Thumbnails are decoded asynchronously at 480×300.
 - **Opening the dashboard**: press `SUPER + X` (default in Settings →
-  Keybinds and `scripts/shell-action.sh dashboard`), click the clock on the
+  Keybinds and `isleap toggle dashboard`), click the clock on the
   bar, or run `qs ipc call drawers toggle dashboard`. Hovering the top frame
   edge also works when the bar is not on the top edge.
 - **Quickshell Qt version warning**: rebuild the `quickshell` package after
