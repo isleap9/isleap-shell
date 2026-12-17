@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const read = rel => fs.readFileSync(path.join(root, rel), "utf8");
+
+test("launcher is split into focused components", () => {
+    const main = read("quickshell/modules/drawers/Launcher.qml");
+    const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");
+    const chips = read("quickshell/modules/drawers/launcher/LauncherChips.qml");
+    const search = read("quickshell/modules/drawers/launcher/LauncherSearchField.qml");
+    assert.match(main, /LauncherResults\s*\{/);
+    assert.match(main, /LauncherChips\s*\{/);
+    assert.match(main, /LauncherSearchField\s*\{/);
+    assert.match(results, /ListView\s*\{/);
+    assert.match(results, /signal indexHovered/);
+    assert.match(results, /signal activated/);
+    assert.match(chips, /signal selected/);
+    assert.match(search, /TextInput\s*\{/);
+    assert.match(search, /function focusInput/);
+    for (const file of ["quickshell/modules/drawers/Launcher.qml", "quickshell/modules/drawers/launcher/LauncherResults.qml", "quickshell/modules/drawers/launcher/LauncherChips.qml", "quickshell/modules/drawers/launcher/LauncherSearchField.qml"]) {
+        const lines = read(file).trimEnd().split("\n").length;
+        assert.ok(lines <= 300, `${file}: ${lines} lines`);
+    }
+});
