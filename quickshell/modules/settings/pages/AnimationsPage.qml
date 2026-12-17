@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import "../SettingsDefaults.js" as Defaults
 // Animation settings: global scale multiplier and curve presets.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 16
 
@@ -79,8 +81,8 @@ ColumnLayout {
             }
             text: selected.detail
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
             wrapMode: Text.WordWrap
         }
     }

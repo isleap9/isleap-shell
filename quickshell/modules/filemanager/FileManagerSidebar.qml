@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -7,6 +8,7 @@ import qs.services
 // window button in the header (SUPER + E also opens a fresh window).
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property var places: []
     property var mounts: []
@@ -66,7 +68,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Files"
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 20
                     font.weight: Font.Medium
                 }
@@ -88,8 +90,8 @@ Item {
                 x: 12
                 text: "Places"
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 font.weight: Font.Medium
             }
 
@@ -125,8 +127,8 @@ Item {
                 visible: root.mounts.length > 0
                 text: "Devices"
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 font.weight: Font.Medium
             }
 
@@ -193,9 +195,9 @@ Item {
             text: row.label
             elide: Text.ElideRight
             color: row.selected ? Colors.on_secondary_container : Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
-            font.weight: row.selected ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
+            font.weight: row.selected ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
         }
 
         StateLayer {

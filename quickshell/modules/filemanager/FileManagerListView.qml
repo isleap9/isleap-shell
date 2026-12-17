@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -10,6 +11,7 @@ import "FmFormat.js" as Fmt
 // selection, so drags that start on an item select instead of flicking.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property var items: []
     property int cursorIndex: 0
@@ -154,8 +156,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: cell.label
                 color: cell.active ? Colors.primary : (cellMouse.containsMouse ? Colors.on_surface : Colors.on_surface_variant)
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 font.weight: Font.Medium
             }
 
@@ -306,8 +308,8 @@ Item {
                         text: row.modelData.name
                         color: row.selected ? Colors.on_secondary_container : Colors.on_surface
                         elide: Text.ElideRight
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.body
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.body
                         font.weight: row.modelData.isDir ? Font.Medium : Font.Normal
                     }
 
@@ -320,7 +322,7 @@ Item {
                         color: row.selected ? Colors.on_secondary_container : Colors.on_surface_variant
                         opacity: row.selected ? 0.75 : 1
                         elide: Text.ElideMiddle
-                        font.family: Appearance.fonts.ui
+                        font.family: screenTokens.fonts.ui
                         font.pixelSize: 11
                     }
                 }
@@ -335,8 +337,8 @@ Item {
                     color: row.selected ? Colors.on_secondary_container : Colors.on_surface_variant
                     opacity: row.selected ? 0.75 : 1
                     elide: Text.ElideRight
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
                 }
 
                 Text {
@@ -348,8 +350,8 @@ Item {
                     color: row.selected ? Colors.on_secondary_container : Colors.on_surface_variant
                     opacity: row.selected ? 0.75 : 1
                     elide: Text.ElideRight
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
                 }
 
                 StateLayer {

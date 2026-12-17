@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -10,6 +11,7 @@ import "../SettingsDefaults.js" as Defaults
 // wallpaper grid picker.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 16
 
@@ -136,7 +138,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: Wallpapers.folder
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.mono
+                    font.family: screenTokens.fonts.mono
                     font.pixelSize: 12
                     elide: Text.ElideMiddle
                 }
@@ -147,8 +149,8 @@ ColumnLayout {
                         ? "Scanning folder…"
                         : Wallpapers.images.length + " image" + (Wallpapers.images.length === 1 ? "" : "s") + " found"
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
             }
 

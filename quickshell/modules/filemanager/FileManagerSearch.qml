@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -7,6 +8,7 @@ import qs.services
 // Enter keys are forwarded to the window so results can be picked directly.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string query: ""
     property string placeholder: "Search"
@@ -58,8 +60,8 @@ Item {
         text: root.placeholder
         elide: Text.ElideRight
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     TextInput {
@@ -74,8 +76,8 @@ Item {
         color: Colors.on_surface
         selectionColor: Colors.primary
         selectedTextColor: Colors.on_primary
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
 
         onTextEdited: root.edited(text)
 

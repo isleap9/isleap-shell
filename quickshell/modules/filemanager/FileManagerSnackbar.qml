@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -6,6 +7,7 @@ import qs.services
 // Bottom-centered transient feedback pill for file operation results.
 StyledRect {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string text: ""
     property bool isError: false
@@ -48,8 +50,8 @@ StyledRect {
             text: root.text
             elide: Text.ElideRight
             color: root.isError ? Colors.on_error_container : Colors.inverse_on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             font.weight: Font.Medium
         }
     }

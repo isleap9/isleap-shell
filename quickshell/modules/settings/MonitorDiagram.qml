@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -8,6 +9,7 @@ import qs.services
 // selects it and makes it the main monitor.
 Item {
     id: diagram
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string selectedName: ""
     property string mainName: ""
@@ -253,7 +255,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: (screenBox.isMain ? "★ " : "") + screenBox.mon.name
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 14
                     font.weight: Font.Bold
                 }
@@ -261,7 +263,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: `${screenBox.mon.width}×${screenBox.mon.height} · ${Math.round(screenBox.mon.refreshRate)} Hz`
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 10
                 }
                 PillButton {
@@ -294,7 +296,7 @@ Item {
                     Text {
                         text: posChip.cand ? posChip.cand.text : ""
                         color: screenBox.dropBad ? Colors.error : Colors.primary
-                        font.family: Appearance.fonts.mono
+                        font.family: screenTokens.fonts.mono
                         font.pixelSize: 10
                         font.weight: Font.Bold
                     }
@@ -302,7 +304,7 @@ Item {
                         visible: screenBox.dropBad
                         text: "overlap"
                         color: Colors.error
-                        font.family: Appearance.fonts.ui
+                        font.family: screenTokens.fonts.ui
                         font.pixelSize: 10
                         font.weight: Font.Bold
                     }
@@ -338,7 +340,7 @@ Item {
         visible: diagram.monitors.length === 0
         text: "Reading monitors…"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 }

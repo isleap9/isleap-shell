@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -6,6 +7,7 @@ import qs.services
 // Single-line text setting. Emits `accepted(value)` on Enter or focus loss.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string text: ""
     property string placeholder: ""
@@ -39,8 +41,8 @@ Item {
         visible: input.text.length === 0
         text: root.placeholder
         color: Colors.outline
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     TextInput {
@@ -52,8 +54,8 @@ Item {
         color: Colors.on_surface
         selectionColor: Colors.primary
         selectedTextColor: Colors.on_primary
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
         clip: true
         activeFocusOnPress: true
         onEditingFinished: {

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import "../SettingsDefaults.js" as Defaults
 // library for the selected folder. Applying uses awww and the CLI scheme engine.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 16
 
@@ -86,9 +88,9 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: Wallpaper.fileName.length > 0 ? Wallpaper.fileName : "No wallpaper selected"
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 16
-                    font.weight: Appearance.fonts.weightMedium
+                    font.weight: screenTokens.fonts.weightMedium
                     elide: Text.ElideMiddle
                 }
 
@@ -98,8 +100,8 @@ ColumnLayout {
                         ? Wallpaper.wallpaper
                         : "Choose an image to generate a palette from it."
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                     elide: Text.ElideMiddle
                 }
 
@@ -108,8 +110,8 @@ ColumnLayout {
                     visible: Wallpaper.busy
                     text: "Generating palette…"
                     color: Colors.primary
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
 
                 RowLayout {
@@ -151,7 +153,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: Wallpaper.folder
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.mono
+                    font.family: screenTokens.fonts.mono
                     font.pixelSize: 12
                     elide: Text.ElideMiddle
                 }
@@ -162,8 +164,8 @@ ColumnLayout {
                         ? "Scanning folder…"
                         : Wallpaper.folderImages.length + " image" + (Wallpaper.folderImages.length === 1 ? "" : "s") + " found"
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
             }
 
@@ -269,9 +271,9 @@ ColumnLayout {
                         width: parent.width
                         text: root.baseName(cell.modelData)
                         color: cell.current ? Colors.primary : Colors.on_surface
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
-                        font.weight: cell.current ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
+                        font.weight: cell.current ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
                         elide: Text.ElideMiddle
                     }
                 }
@@ -307,9 +309,9 @@ ColumnLayout {
                     ? "Scanning for images…"
                     : "No images in this folder"
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 15
-                font.weight: Appearance.fonts.weightMedium
+                font.weight: screenTokens.fonts.weightMedium
             }
 
             Text {
@@ -318,8 +320,8 @@ ColumnLayout {
                 wrapMode: Text.WordWrap
                 text: "Choose a different folder containing PNG, JPEG, WebP, GIF or BMP images."
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.secondary
             }
         }
     }

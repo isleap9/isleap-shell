@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -7,6 +8,7 @@ import qs.services
 // objects: { id, label, icon, shortcut, enabled, danger, checked, separator }.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property bool open: false
     property var items: []
@@ -135,8 +137,8 @@ Item {
                                 text: entry.modelData.label ?? ""
                                 elide: Text.ElideRight
                                 color: entry.modelData.danger ? Colors.error : Colors.on_surface
-                                font.family: Appearance.fonts.ui
-                                font.pixelSize: Appearance.fonts.secondary
+                                font.family: screenTokens.fonts.ui
+                                font.pixelSize: screenTokens.fonts.secondary
                             }
 
                             MaterialIcon {
@@ -156,7 +158,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: entry.modelData.shortcut ?? ""
                                 color: Colors.on_surface_variant
-                                font.family: Appearance.fonts.ui
+                                font.family: screenTokens.fonts.ui
                                 font.pixelSize: 11
                             }
 

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -10,6 +11,7 @@ import qs.services
 // segment to copy the current path to the clipboard.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string path: "/"
     property bool editing: false
@@ -107,7 +109,7 @@ Item {
             color: Colors.on_surface
             selectionColor: Colors.primary
             selectedTextColor: Colors.on_primary
-            font.family: Appearance.fonts.mono
+            font.family: screenTokens.fonts.mono
             font.pixelSize: 12
 
             Keys.onReturnPressed: event => {
@@ -179,9 +181,9 @@ Item {
                             text: segment.modelData.label
                             elide: Text.ElideMiddle
                             color: segment.last ? Colors.on_surface : Colors.on_surface_variant
-                            font.family: Appearance.fonts.ui
-                            font.pixelSize: Appearance.fonts.secondary
-                            font.weight: segment.last ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                            font.family: screenTokens.fonts.ui
+                            font.pixelSize: screenTokens.fonts.secondary
+                            font.weight: segment.last ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
                         }
 
                         StateLayer {

@@ -11,6 +11,7 @@ import qs.modules.settings
 // schemes plus named presets, flavours, modes, Matugen variants and contrast.
 Card {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     readonly property string cliPath: Quickshell.env("HOME") + "/Documents/GitHub/isleap-shell/scripts/isleap"
 
@@ -279,16 +280,16 @@ Card {
             Layout.fillWidth: true
             text: "Dynamic style"
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.body
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.body
         }
 
         Text {
             Layout.fillWidth: true
             text: "Matugen palette variant used when Scheme is Dynamic. Smart picks mode and style from the wallpaper."
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
             wrapMode: Text.WordWrap
         }
 
@@ -333,8 +334,8 @@ Card {
         visible: !root.dynamicScheme
         text: "Named schemes use their fixed palette. Dynamic style and contrast apply only to the Dynamic scheme."
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.caption
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.caption
         wrapMode: Text.WordWrap
     }
 }

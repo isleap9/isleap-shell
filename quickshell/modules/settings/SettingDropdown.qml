@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import qs.services
 // containers never clip it.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property var options: []
     property var current: null
@@ -85,8 +87,8 @@ Item {
             Layout.fillWidth: true
             text: root.currentOption ? root.currentOption.label : String(root.current ?? "Choose…")
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             elide: Text.ElideRight
         }
 
@@ -221,9 +223,9 @@ Item {
                             Layout.fillWidth: true
                             text: row.modelData.label
                             color: row.chosen ? Colors.on_secondary_container : Colors.on_surface
-                            font.family: Appearance.fonts.ui
-                            font.pixelSize: Appearance.fonts.secondary
-                            font.weight: row.chosen ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                            font.family: screenTokens.fonts.ui
+                            font.pixelSize: screenTokens.fonts.secondary
+                            font.weight: row.chosen ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
                             elide: Text.ElideRight
                         }
 

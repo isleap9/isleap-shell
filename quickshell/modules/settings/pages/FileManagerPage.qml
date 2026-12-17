@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -11,6 +12,7 @@ import "../SettingsDefaults.js" as Defaults
 // keys the file manager windows and toolbar read live.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 16
 
@@ -48,7 +50,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: FileManager.expandPath(Config.fileManager.startDir || "~")
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.mono
+                    font.family: screenTokens.fonts.mono
                     font.pixelSize: 12
                     elide: Text.ElideMiddle
                 }
@@ -57,8 +59,8 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: "Start folder for new windows. Open windows keep their current folder."
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                     elide: Text.ElideRight
                 }
             }
@@ -192,7 +194,7 @@ ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData[0]
                         color: Colors.on_surface
-                        font.family: Appearance.fonts.mono
+                        font.family: screenTokens.fonts.mono
                         font.pixelSize: 11
                         elide: Text.ElideRight
                     }
@@ -203,8 +205,8 @@ ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData[1]
                         color: Colors.on_surface_variant
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
                         elide: Text.ElideRight
                     }
                 }

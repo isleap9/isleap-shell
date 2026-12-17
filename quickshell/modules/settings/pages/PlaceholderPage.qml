@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -7,6 +8,7 @@ import qs.services
 // Temporary page shown for nav entries whose controls arrive in a later step.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string pageTitle: ""
     property string pageIcon: "construction"
@@ -42,9 +44,9 @@ ColumnLayout {
                 text: root.pageTitle.length > 0 ? root.pageTitle : "Coming soon"
                 horizontalAlignment: Text.AlignHCenter
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 18
-                font.weight: Appearance.fonts.weightMedium
+                font.weight: screenTokens.fonts.weightMedium
             }
 
             Text {
@@ -53,8 +55,8 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
             }
         }
     }

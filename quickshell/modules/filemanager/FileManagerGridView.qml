@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -9,6 +10,7 @@ import "FmFormat.js" as Fmt
 // handles clicks, double clicks, context menus and drag-to-select marquee.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property var items: []
     property int cursorIndex: 0
@@ -245,9 +247,9 @@ Item {
                 height: 20
                 text: cell.modelData.name
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
-                font.weight: (cell.selected || cell.isCursor) ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.secondary
+                font.weight: (cell.selected || cell.isCursor) ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
                 elide: Text.ElideMiddle
                 verticalAlignment: Text.AlignVCenter
             }

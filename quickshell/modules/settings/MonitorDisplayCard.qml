@@ -10,6 +10,7 @@ import qs.modules.settings
 // orientation, VRR, mirroring, enabled, position, identify and DPMS.
 Card {
     id: card
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     required property var controller
 
@@ -23,8 +24,8 @@ Card {
         Text {
             text: "Editing"
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
         }
 
         Segmented {

@@ -13,6 +13,7 @@ import "../SettingsDefaults.js" as Defaults
 // option. Rules live in Displays.qml which writes ~/.config/hypr/modules/monitors.lua.
 ColumnLayout {
     id: page
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 16
 
@@ -223,7 +224,7 @@ ColumnLayout {
         visible: Displays.pending
         Layout.fillWidth: true
         implicitHeight: 68
-        radius: Appearance.radii.card
+        radius: screenTokens.radii.card
         color: Colors.primary_container
         border.width: 1
         border.color: Colors.primary
@@ -248,8 +249,8 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: "Reverting in " + Displays.revertIn + " s unless you keep the new settings"
                     color: Colors.on_primary_container
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.body
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.body
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
@@ -257,8 +258,8 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: Displays.synced ? "Applied — check the screens" : "Waiting for Hyprland to apply the new monitors.lua…"
                     color: Colors.on_primary_container
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                     elide: Text.ElideRight
                 }
             }
@@ -280,8 +281,8 @@ ColumnLayout {
         Layout.fillWidth: true
         text: page.hint
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 
     Text {
@@ -289,8 +290,8 @@ ColumnLayout {
         Layout.fillWidth: true
         text: page.problem
         color: Colors.error
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
         wrapMode: Text.Wrap
     }
 
@@ -438,7 +439,7 @@ ColumnLayout {
                     anchors.centerIn: parent
                     text: idWin.modelData
                     color: Colors.primary
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 96
                     font.weight: Font.Black
                 }

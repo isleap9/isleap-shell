@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -8,6 +9,7 @@ import qs.services
 // when colors.json changes, and ColorAnimation crossfades the swatches.
 GridLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     columns: 6
     columnSpacing: 10
@@ -54,9 +56,9 @@ GridLayout {
                     anchors.centerIn: parent
                     text: "Aa"
                     color: modelData.on
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 13
-                    font.weight: Appearance.fonts.weightMedium
+                    font.weight: screenTokens.fonts.weightMedium
 
                     Behavior on color {
                         CAnim {}
@@ -73,7 +75,7 @@ GridLayout {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 10
             }
         }

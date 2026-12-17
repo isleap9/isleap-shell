@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -7,6 +8,7 @@ import qs.services
 // Visual preview of Caelestia's default spatial and emphasized curves.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 14
 
@@ -25,14 +27,16 @@ ColumnLayout {
         emphasizedAnim.start();
     }
 
-    Connections {
-        target: Appearance.anim
-        function onDefaultSpatialCurveChanged() { root.replay(); }
-        function onEmphasizedCurveChanged() { root.replay(); }
-        function onDefaultSpatialChanged() { root.replay(); }
-        function onNormalChanged() { root.replay(); }
-        function onCurvePresetChanged() { root.replay(); }
-    }
+    readonly property var watchedDefaultSpatialCurve: Appearance.anim.defaultSpatialCurve
+    readonly property var watchedEmphasizedCurve: Appearance.anim.emphasizedCurve
+    readonly property real watchedDefaultSpatial: Appearance.anim.defaultSpatial
+    readonly property real watchedNormal: Appearance.anim.normal
+    readonly property string watchedCurvePreset: Appearance.anim.curvePreset
+    onWatchedDefaultSpatialCurveChanged: root.replay()
+    onWatchedEmphasizedCurveChanged: root.replay()
+    onWatchedDefaultSpatialChanged: root.replay()
+    onWatchedNormalChanged: root.replay()
+    onWatchedCurvePresetChanged: root.replay()
 
     Timer {
         interval: 120
@@ -52,15 +56,15 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: "Default spatial · " + Appearance.anim.defaultSpatial + " ms"
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
-                font.weight: Appearance.fonts.weightMedium
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.secondary
+                font.weight: screenTokens.fonts.weightMedium
             }
 
             Text {
                 text: root.curveText(Appearance.anim.defaultSpatialCurve)
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.mono
+                font.family: screenTokens.fonts.mono
                 font.pixelSize: 11
             }
         }
@@ -105,15 +109,15 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: "Emphasized · " + Appearance.anim.normal + " ms"
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
-                font.weight: Appearance.fonts.weightMedium
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.secondary
+                font.weight: screenTokens.fonts.weightMedium
             }
 
             Text {
                 text: root.curveText(Appearance.anim.emphasizedCurve)
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.mono
+                font.family: screenTokens.fonts.mono
                 font.pixelSize: 11
             }
         }
@@ -153,8 +157,8 @@ ColumnLayout {
             Layout.fillWidth: true
             text: "Colors use 300 ms slow effects; surfaces use 500 ms default spatial; text and fades use 200 ms default effects."
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
             wrapMode: Text.WordWrap
         }
 

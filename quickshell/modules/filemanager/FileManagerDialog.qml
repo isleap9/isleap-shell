@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -10,6 +11,7 @@ import qs.services
 //     danger, error }
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property var dialog: null
 
@@ -99,7 +101,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.dialog ? (root.dialog.title ?? "") : ""
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 18
                 font.weight: Font.Medium
                 wrapMode: Text.Wrap
@@ -110,8 +112,8 @@ Item {
                 visible: text.length > 0
                 text: root.dialog ? (root.dialog.message ?? "") : ""
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.secondary
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.secondary
                 wrapMode: Text.Wrap
             }
 
@@ -136,8 +138,8 @@ Item {
                     color: Colors.on_surface
                     selectionColor: Colors.primary
                     selectedTextColor: Colors.on_primary
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.body
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.body
 
                     onAccepted: root.confirm()
                 }
@@ -148,8 +150,8 @@ Item {
                 visible: text.length > 0
                 text: root.dialog ? (root.dialog.error ?? "") : ""
                 color: Colors.error
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 wrapMode: Text.Wrap
             }
 
@@ -178,8 +180,8 @@ Item {
                         anchors.centerIn: parent
                         text: root.cancelText
                         color: Colors.on_surface
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.secondary
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.secondary
                         font.weight: Font.Medium
                     }
 
@@ -225,8 +227,8 @@ Item {
                         anchors.centerIn: parent
                         text: root.dialog ? (root.dialog.confirmLabel ?? "OK") : "OK"
                         color: confirmButton.danger ? Colors.on_error : Colors.on_primary
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.secondary
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.secondary
                         font.weight: Font.Medium
                     }
 

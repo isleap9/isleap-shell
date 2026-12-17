@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -7,6 +8,7 @@ import qs.services
 // − value + numeric stepper used for monitor scale and HDR brightness.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property real value: 0
     property real from: 0
@@ -62,9 +64,9 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: Number(root.value).toFixed(root.decimals) + root.suffix
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
-            font.weight: Appearance.fonts.weightMedium
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
+            font.weight: screenTokens.fonts.weightMedium
         }
 
         Item {

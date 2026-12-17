@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -6,6 +7,7 @@ import qs.services
 // Compact editable text field used for prefix characters and keybind combos.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string text: ""
     property string placeholderText: ""
@@ -44,8 +46,8 @@ Item {
         visible: input.text.length === 0
         text: root.placeholderText
         color: Colors.outline
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
         elide: Text.ElideRight
     }
 
@@ -56,9 +58,9 @@ Item {
         anchors.rightMargin: 12
         verticalAlignment: TextInput.AlignVCenter
         color: Colors.on_surface
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
-        font.weight: Appearance.fonts.weightMedium
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
+        font.weight: screenTokens.fonts.weightMedium
         selectionColor: Colors.primary
         selectedTextColor: Colors.on_primary
         clip: true

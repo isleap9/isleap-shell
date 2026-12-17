@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -7,6 +8,7 @@ import qs.services
 // Cross-page settings search results shown in the navigation column.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property var results: []
     property var pages: []
@@ -76,9 +78,9 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: resultRow.modelData.title
                         color: Colors.on_surface
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.secondary
-                        font.weight: Appearance.fonts.weightMedium
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.secondary
+                        font.weight: screenTokens.fonts.weightMedium
                         elide: Text.ElideRight
                     }
 
@@ -86,7 +88,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: resultRow.meta.title + " · " + resultRow.modelData.description
                         color: Colors.on_surface_variant
-                        font.family: Appearance.fonts.ui
+                        font.family: screenTokens.fonts.ui
                         font.pixelSize: 11
                         elide: Text.ElideRight
                     }
@@ -117,7 +119,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         text: "No settings match"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.secondary
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.secondary
     }
 }

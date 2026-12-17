@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import "FmFormat.js" as Fmt
 // item and a selection summary when several items are selected.
 StyledRect {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property var entry: null
     property int selectedCount: 0
@@ -60,8 +62,8 @@ StyledRect {
         y: 14
         text: root.multi ? "Selection" : "Details"
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: Appearance.fonts.caption
+        font.family: screenTokens.fonts.ui
+        font.pixelSize: screenTokens.fonts.caption
         font.weight: Font.Medium
     }
 
@@ -121,7 +123,7 @@ StyledRect {
                         horizontalAlignment: Text.AlignHCenter
                         text: Fmt.itemCount(root.selectedCount) + " selected"
                         color: Colors.on_surface
-                        font.family: Appearance.fonts.ui
+                        font.family: screenTokens.fonts.ui
                         font.pixelSize: 16
                         font.weight: Font.Medium
                     }
@@ -131,8 +133,8 @@ StyledRect {
                         horizontalAlignment: Text.AlignHCenter
                         text: Fmt.formatSize(root.selectedSize) + " total"
                         color: Colors.on_surface_variant
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.secondary
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.secondary
                     }
 
                     Text {
@@ -141,8 +143,8 @@ StyledRect {
                         wrapMode: Text.Wrap
                         text: "Use the toolbar to copy, cut, move to Trash or delete the selection."
                         color: Colors.on_surface_variant
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
                     }
                 }
             }
@@ -181,7 +183,7 @@ StyledRect {
                         horizontalAlignment: Text.AlignHCenter
                         text: "Nothing selected"
                         color: Colors.on_surface
-                        font.family: Appearance.fonts.ui
+                        font.family: screenTokens.fonts.ui
                         font.pixelSize: 15
                         font.weight: Font.Medium
                     }
@@ -192,8 +194,8 @@ StyledRect {
                         wrapMode: Text.Wrap
                         text: "Pick an item to see a preview and its details."
                         color: Colors.on_surface_variant
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
                     }
                 }
             }
@@ -260,8 +262,8 @@ StyledRect {
                             return "Loading preview…";
                         }
                         color: Colors.on_surface_variant
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: Appearance.fonts.caption
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.caption
                     }
 
                     Flickable {
@@ -286,7 +288,7 @@ StyledRect {
                             selectionColor: Colors.primary
                             selectedTextColor: Colors.on_primary
                             color: Colors.on_surface
-                            font.family: Appearance.fonts.mono
+                            font.family: screenTokens.fonts.mono
                             font.pixelSize: 11
                         }
                     }
@@ -298,7 +300,7 @@ StyledRect {
                 width: parent.width
                 text: root.hasEntry ? root.entry.name : ""
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 16
                 font.weight: Font.Medium
                 wrapMode: Text.Wrap
@@ -357,8 +359,8 @@ StyledRect {
                 width: parent.width
                 text: "Showing the first 32 KB of the file."
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
             }
         }
     }
@@ -377,8 +379,8 @@ StyledRect {
             anchors.top: parent.top
             text: infoRow.label
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
         }
 
         Text {
@@ -388,8 +390,8 @@ StyledRect {
             anchors.top: parent.top
             text: infoRow.value
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
             wrapMode: Text.WrapAnywhere
             lineHeight: 1.05
         }

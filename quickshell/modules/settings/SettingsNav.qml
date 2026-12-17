@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import "SettingsSearch.js" as SearchIndex
 // scrollbar and auto-scroll to the active page, or cross-page search results.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property var pages: []
     property string selectedId: ""
@@ -83,9 +85,9 @@ ColumnLayout {
             Layout.fillWidth: true
             text: "Settings"
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 24
-            font.weight: Appearance.fonts.weightMedium
+            font.weight: screenTokens.fonts.weightMedium
         }
     }
 
@@ -121,8 +123,8 @@ ColumnLayout {
                     opacity: searchInput.text.length === 0 ? 1 : 0
                     text: "Search settings"
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.body
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.body
 
                     Behavior on opacity {
                         Anim {
@@ -136,8 +138,8 @@ ColumnLayout {
                     anchors.fill: parent
                     verticalAlignment: TextInput.AlignVCenter
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.body
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.body
                     selectionColor: Colors.primary
                     selectedTextColor: Colors.on_primary
                     clip: true
@@ -222,9 +224,9 @@ ColumnLayout {
                                 anchors.bottomMargin: 6
                                 text: groupColumn.modelData.section
                                 color: Colors.outline
-                                font.family: Appearance.fonts.ui
+                                font.family: screenTokens.fonts.ui
                                 font.pixelSize: 11
-                                font.weight: Appearance.fonts.weightMedium
+                                font.weight: screenTokens.fonts.weightMedium
                                 font.letterSpacing: 0.8
                                 font.capitalization: Font.AllUppercase
                             }
@@ -287,9 +289,9 @@ ColumnLayout {
                                         Layout.fillWidth: true
                                         text: navEntry.modelData.title
                                         color: navEntry.active ? Colors.on_secondary_container : Colors.on_surface
-                                        font.family: Appearance.fonts.ui
-                                        font.pixelSize: Appearance.fonts.body
-                                        font.weight: navEntry.active ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                                        font.family: screenTokens.fonts.ui
+                                        font.pixelSize: screenTokens.fonts.body
+                                        font.weight: navEntry.active ? screenTokens.fonts.weightMedium : screenTokens.fonts.weightRegular
                                         elide: Text.ElideRight
                                         opacity: navEntry.modelData.implemented === false ? 0.65 : 1
 
@@ -343,7 +345,7 @@ ColumnLayout {
         Layout.fillWidth: true
         text: "isleap-shell"
         color: Colors.outline
-        font.family: Appearance.fonts.ui
+        font.family: screenTokens.fonts.ui
         font.pixelSize: 11
     }
 }

@@ -10,6 +10,7 @@ import "SettingsPages.js" as PageCatalog
 // panel on surface_container with the selected page and per-page reset.
 FloatingWindow {
     id: win
+    readonly property var screenTokens: Appearance.forScreen(win.screen && win.screen.name ? win.screen.name : "")
 
     visible: Settings.opened
     title: "Quickshell Settings"
@@ -58,7 +59,7 @@ FloatingWindow {
     // Rounded window surface.
     Rectangle {
         anchors.fill: parent
-        radius: Appearance.radii.cardLarge
+        radius: screenTokens.radii.cardLarge
         color: Colors.surface
         antialiasing: true
 
@@ -111,7 +112,7 @@ FloatingWindow {
             y: 12
             width: parent.width - 264 - 12
             height: parent.height - 24
-            radius: Appearance.radii.card
+            radius: screenTokens.radii.card
             color: Colors.surface_container
             clip: true
 

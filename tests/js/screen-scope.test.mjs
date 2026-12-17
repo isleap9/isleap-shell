@@ -100,3 +100,8 @@ test("popouts resolve per-screen config and tokens", () => {
     assertNoDirectConfig("quickshell/modules/popouts");
     assert.ok(read("quickshell/modules/popouts/PopoutHost.qml").includes("Config.forScreen"));
 });
+
+test("settings and file manager render with window-screen tokens", () => {
+    assertNoDirectTokens("quickshell/modules/settings");
+    assertNoDirectTokens("quickshell/modules/filemanager");
+});

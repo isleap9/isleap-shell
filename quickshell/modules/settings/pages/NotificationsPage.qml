@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -9,6 +10,7 @@ import "../SettingsDefaults.js" as Defaults
 // Notification settings: toast corner, auto-dismiss timeout and DND.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 16
 
@@ -38,16 +40,16 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: "Toast position"
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.body
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.body
             }
 
             Text {
                 Layout.fillWidth: true
                 text: "Corner of the frame where new notification toasts appear and stack."
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 wrapMode: Text.WordWrap
             }
 

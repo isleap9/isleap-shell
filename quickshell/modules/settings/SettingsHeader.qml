@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -7,6 +8,7 @@ import qs.services
 // Right panel header: page title/subtitle, per-page reset and close button.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string title: ""
     property string subtitle: ""
@@ -28,9 +30,9 @@ Item {
             Layout.fillWidth: true
             text: root.title
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.pageTitle
-            font.weight: Appearance.fonts.weightMedium
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.pageTitle
+            font.weight: screenTokens.fonts.weightMedium
             elide: Text.ElideRight
         }
 
@@ -38,8 +40,8 @@ Item {
             Layout.fillWidth: true
             text: root.subtitle
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             elide: Text.ElideRight
         }
     }

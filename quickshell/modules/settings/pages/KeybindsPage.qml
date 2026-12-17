@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import qs.components
 import qs.config
@@ -10,6 +11,7 @@ import qs.modules.settings
 // are never modified.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 16
 
@@ -26,8 +28,8 @@ ColumnLayout {
             Layout.fillWidth: true
             text: "Add this line to ~/.config/hypr/hypr-user.lua (or another Lua file your config already requires):"
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             wrapMode: Text.WordWrap
         }
 
@@ -43,7 +45,7 @@ ColumnLayout {
                 anchors.margins: 14
                 text: "dofile(os.getenv(\"HOME\") .. \"/.config/isleap-shell/keybinds.lua\")"
                 color: Colors.on_surface
-                font.family: Appearance.fonts.mono
+                font.family: screenTokens.fonts.mono
                 font.pixelSize: 12
                 wrapMode: Text.WrapAnywhere
             }
@@ -53,7 +55,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: Keybinds.outputPath
             color: Colors.outline
-            font.family: Appearance.fonts.mono
+            font.family: screenTokens.fonts.mono
             font.pixelSize: 11
             elide: Text.ElideMiddle
         }
@@ -103,8 +105,8 @@ ColumnLayout {
             visible: Keybinds.customKeybinds.length === 0
             text: "No custom keybinds yet."
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
         }
 
         ColumnLayout {
@@ -166,8 +168,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: "Press Enter or click away to save a row. Rows with a missing key or command are skipped in keybinds.lua."
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
                 wrapMode: Text.WordWrap
             }
         }
@@ -192,7 +194,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: Keybinds.outputPath
                 color: Colors.on_surface
-                font.family: Appearance.fonts.mono
+                font.family: screenTokens.fonts.mono
                 font.pixelSize: 12
                 elide: Text.ElideMiddle
             }
@@ -201,9 +203,9 @@ ColumnLayout {
                 visible: Keybinds.saved
                 text: "Saved"
                 color: Colors.primary
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
-                font.weight: Appearance.fonts.weightMedium
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
+                font.weight: screenTokens.fonts.weightMedium
             }
         }
 
@@ -219,7 +221,7 @@ ColumnLayout {
                 anchors.margins: 14
                 text: Keybinds.luaText
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.mono
+                font.family: screenTokens.fonts.mono
                 font.pixelSize: 11
                 lineHeight: 1.25
                 wrapMode: Text.WrapAnywhere

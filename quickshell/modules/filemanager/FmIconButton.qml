@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -7,6 +8,7 @@ import qs.services
 // drawn in the window overlay so it is never clipped by the toolbar.
 Item {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     property string icon: ""
     property string tooltip: ""
@@ -119,9 +121,9 @@ Item {
             anchors.centerIn: parent
             text: root.tooltip
             color: Colors.inverse_on_surface
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 11
-            font.weight: Appearance.fonts.weightMedium
+            font.weight: screenTokens.fonts.weightMedium
         }
     }
 }

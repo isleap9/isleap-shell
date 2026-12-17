@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Io
 import qs.components
@@ -9,6 +10,7 @@ import qs.modules.settings
 // About page: shell identity, credits and dependency availability.
 ColumnLayout {
     id: root
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
 
     spacing: 16
 
@@ -117,17 +119,17 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: "isleap-shell"
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
+                    font.family: screenTokens.fonts.ui
                     font.pixelSize: 22
-                    font.weight: Appearance.fonts.weightMedium
+                    font.weight: screenTokens.fonts.weightMedium
                 }
 
                 Text {
                     Layout.fillWidth: true
                     text: "A Material You, frame-based desktop shell for Hyprland."
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.secondary
                     wrapMode: Text.WordWrap
                 }
 
@@ -135,8 +137,8 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: "isleap CLI 2.0.0 · Quickshell / Qt 6 QML"
                     color: Colors.outline
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
             }
         }
@@ -145,7 +147,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: "Config: " + Config.configPath + " · CLI: " + Config.configDir + "/cli.json · Palette: " + Colors.colorsPath
             color: Colors.outline
-            font.family: Appearance.fonts.mono
+            font.family: screenTokens.fonts.mono
             font.pixelSize: 11
             wrapMode: Text.WrapAnywhere
         }
@@ -163,8 +165,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: root.checking ? "Checking…" : "Detected from the current PATH"
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                font.family: screenTokens.fonts.ui
+                font.pixelSize: screenTokens.fonts.caption
             }
 
             PillButton {
@@ -205,9 +207,9 @@ ColumnLayout {
                         Text {
                             text: depRow.found ? "Installed" : "Missing"
                             color: depRow.found ? Colors.on_surface_variant : Colors.outline
-                            font.family: Appearance.fonts.ui
-                            font.pixelSize: Appearance.fonts.caption
-                            font.weight: Appearance.fonts.weightMedium
+                            font.family: screenTokens.fonts.ui
+                            font.pixelSize: screenTokens.fonts.caption
+                            font.weight: screenTokens.fonts.weightMedium
                         }
                     }
                 }
@@ -224,8 +226,8 @@ ColumnLayout {
             Layout.fillWidth: true
             text: "isleap-shell is inspired by end-4/dots-hyprland and caelestia-dots/shell, both GPL-3.0. The shell code here is written fresh for this setup; only their architecture and design ideas were used as reference."
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.secondary
             wrapMode: Text.WordWrap
             lineHeight: 1.25
         }

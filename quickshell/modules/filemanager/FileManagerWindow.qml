@@ -9,6 +9,7 @@ import "FmFormat.js" as Fmt
 // (Variants in shell.qml), so SUPER + E can open as many windows as wanted.
 FloatingWindow {
     id: win
+    readonly property var screenTokens: Appearance.forScreen(win.screen && win.screen.name ? win.screen.name : "")
 
     required property var modelData
     readonly property int windowKey: modelData.key
@@ -1099,7 +1100,7 @@ FloatingWindow {
     // ---- Window surface ----------------------------------------------------
     Rectangle {
         anchors.fill: parent
-        radius: Appearance.radii.cardLarge
+        radius: screenTokens.radii.cardLarge
         color: Colors.surface
         antialiasing: true
 
@@ -1163,7 +1164,7 @@ FloatingWindow {
             y: 12
             width: parent.width - 236 - 12
             height: parent.height - 24
-            radius: Appearance.radii.card
+            radius: screenTokens.radii.card
             color: Colors.surface_container
             clip: true
 
@@ -1309,7 +1310,7 @@ FloatingWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: win.overlayText()
                                 color: Colors.on_surface
-                                font.family: Appearance.fonts.ui
+                                font.family: screenTokens.fonts.ui
                                 font.pixelSize: 15
                                 font.weight: Font.Medium
                                 wrapMode: Text.Wrap
@@ -1321,8 +1322,8 @@ FloatingWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: win.overlayHint()
                                 color: Colors.on_surface_variant
-                                font.family: Appearance.fonts.ui
-                                font.pixelSize: Appearance.fonts.caption
+                                font.family: screenTokens.fonts.ui
+                                font.pixelSize: screenTokens.fonts.caption
                                 wrapMode: Text.Wrap
                             }
                         }
@@ -1359,8 +1360,8 @@ FloatingWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: win.statusText()
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
 
                 Text {
@@ -1368,8 +1369,8 @@ FloatingWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: win.spaceText()
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
+                    font.family: screenTokens.fonts.ui
+                    font.pixelSize: screenTokens.fonts.caption
                 }
             }
         }
