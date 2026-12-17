@@ -8,7 +8,11 @@ import qs.modules.settings
 import qs.modules.filemanager
 
 ShellRoot {
-    Component.onCompleted: Wallpaper.ensureStarted()
+    Component.onCompleted: {
+        Wallpaper.ensureStarted();
+        Toaster;
+        SessionManager;
+    }
 
     Variants {
         model: Quickshell.screens
