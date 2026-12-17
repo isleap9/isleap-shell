@@ -71,9 +71,7 @@ Singleton {
         const layer = tokenLayerComponent.createObject(root, { path: layerPath });
         if (!layer)
             return null;
-        const next = Object.assign({}, root._screenLayers);
-        next[name] = layer;
-        root._screenLayers = next;
+        root._screenLayers[name] = layer;
         return layer;
     }
 
@@ -90,9 +88,7 @@ Singleton {
             const layer = root._ensureTokenLayer(name);
             entry = Tokens.makeRoot(tokenLayer, layer, Config.forScreen(name));
         }
-        const next = Object.assign({}, root._screenRoots);
-        next[name] = entry;
-        root._screenRoots = next;
+        root._screenRoots[name] = entry;
         return entry;
     }
 

@@ -48,9 +48,7 @@ Singleton {
         const layer = screenLayerComponent.createObject(root, { path: layerPath });
         if (!layer)
             return null;
-        const next = Object.assign({}, root._screenLayers);
-        next[name] = layer;
-        root._screenLayers = next;
+        root._screenLayers[name] = layer;
         return layer;
     }
 
@@ -67,9 +65,7 @@ Singleton {
             const layer = root._ensureScreenLayer(name);
             proxy = ScreenConfig.makeRoot(adapter, layer);
         }
-        const next = Object.assign({}, root._screenProxies);
-        next[name] = proxy;
-        root._screenProxies = next;
+        root._screenProxies[name] = proxy;
         return proxy;
     }
 
