@@ -81,6 +81,16 @@ test("clipboard service and chip wiring", () => {
     assert.match(results, /Clipboard\.remove/);
 });
 
+test("wallpaper modes converge on the grid", () => {
+    const launcher = read("quickshell/modules/drawers/Launcher.qml");
+    const grid = read("quickshell/modules/drawers/WallpaperGrid.qml");
+    assert.match(launcher, /useFuzzy\.wallpapers/);
+    assert.match(launcher, /"\>wallpaper "|wallpaper/);
+    assert.match(launcher, /searchField\.text/);
+    assert.match(grid, /useFuzzy|scoreText|fuzzy/);
+    assert.match(grid, /currentWallpaper|currentPath|Wallpaper\.wallpaper|selectedIndex/);
+});
+
 test("launcher is split into focused components", () => {
     const main = read("quickshell/modules/drawers/Launcher.qml");
     const results = read("quickshell/modules/drawers/launcher/LauncherResults.qml");

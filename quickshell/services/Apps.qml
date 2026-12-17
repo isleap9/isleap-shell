@@ -102,20 +102,8 @@ Singleton {
         });
     }
 
-    function prefixInfo(query: string): var {
-        const parsed = Search.parseQuery(query, Config);
-        const mode = parsed.mode === "auto" || parsed.mode === "apps"
-            || parsed.mode === "scheme" || parsed.mode === "variant"
-            ? "" : parsed.mode;
-        return { mode: mode, rest: parsed.query };
-    }
-
     function emojiResults(query: string, limit: int): var {
         return LauncherLegacy.emojiResults(query, limit);
-    }
-
-    function wallpaperResults(query: string, limit: int): var {
-        return LauncherLegacy.wallpaperResults(query, limit);
     }
 
     function resultsFor(query: string, category: string, limit: int): var {
@@ -123,7 +111,7 @@ Singleton {
         const parsed = Search.parseQuery(query, Config);
         if (parsed.mode === "actions")
             return LauncherActions.search(parsed.query, Config.launcher.useFuzzy.actions, max);
-        if (parsed.mode === "calc")
+        if (parsed.mode === "calc" || parsed.mode === "wallpaper")
             return [];
         if (parsed.mode === "emoji")
             return LauncherLegacy.emojiResults(parsed.query, max);
@@ -132,7 +120,6 @@ Singleton {
         case "Actions":
             return LauncherActions.search(query, Config.launcher.useFuzzy.actions, max);
         case "Wallpapers":
-            return LauncherLegacy.wallpaperResults(query, max);
         case "Clipboard":
             return [];
         default:

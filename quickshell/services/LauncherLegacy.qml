@@ -6,9 +6,8 @@ import qs.config
 import "LauncherSearch.js" as Search
 import "LauncherEmoji.js" as EmojiData
 
-// Temporary legacy result providers (emoji, wallpapers) kept working while
-// the dedicated launcher services are built. Removed once Schemes, Clipboard
-// and the wallpaper grid own all launcher modes.
+// Temporary emoji result provider kept working until the final launcher
+// cleanup moves the isleap emoji extension into its own service.
 Singleton {
     id: root
 
@@ -35,40 +34,6 @@ Singleton {
             emoji: item.emoji.char,
             copyText: item.emoji.char,
             payload: null
-        }));
-    }
-
-    function wallpaperName(path: string): string {
-        const parts = String(path || "").split("/");
-        const file = parts[parts.length - 1] || String(path || "");
-        return file.replace(/\.[^.]+$/, "");
-    }
-
-    function wallpaperResults(query: string, limit: int): var {
-        const needle = query.trim();
-        const scored = [];
-        for (const path of (Wallpaper.folderImages ?? [])) {
-            const name = root.wallpaperName(path);
-            const score = Search.scoreText(name, needle, true);
-            if (score >= 0)
-                scored.push({ path: path, name: name, score: score });
-        }
-        if (needle)
-            scored.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-        else
-            scored.sort((a, b) => a.name.localeCompare(b.name));
-
-        return scored.slice(0, limit).map(item => ({
-            kind: "wallpaper",
-            id: "wallpaper:" + item.path,
-            appId: "",
-            name: item.name,
-            description: "Set as wallpaper",
-            icon: "wallpaper",
-            iconImage: Wallpaper.urlFor(item.path),
-            emoji: "",
-            copyText: "",
-            payload: item.path
         }));
     }
 }

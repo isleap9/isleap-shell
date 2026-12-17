@@ -29,6 +29,7 @@ Item {
     readonly property string wallpaperQuery: root.parsedQuery.mode === "wallpaper"
         ? root.parsedQuery.query
         : (root.category === "Wallpapers" && root.parsedQuery.mode === "auto" ? root.searchText : "")
+    readonly property bool wallpaperFuzzy: Config.launcher.useFuzzy.wallpapers
     readonly property int expandedWidth: 1040
 
     readonly property var results: {
@@ -222,6 +223,7 @@ Item {
         width: root.width
         height: root.contentHeight
         query: root.wallpaperQuery
+        fuzzy: root.wallpaperFuzzy
         onActivated: Drawers.close()
 
         Behavior on opacity {

@@ -2,6 +2,7 @@ import QtQuick
 import qs.components
 import qs.config
 import qs.services
+import "../../services/LauncherSearch.js" as Search
 
 // Wallpaper picker grid shown inside the launcher. Cards are decoded at
 // thumbnail size only, navigate in 2D with the arrow keys and show a 4-color
@@ -12,6 +13,8 @@ Item {
     property bool active: false
     property string query: ""
     property int selectedIndex: 0
+    property bool fuzzy: Config.launcher.useFuzzy.wallpapers
+    property bool _initialSelectPending: false
 
     signal activated
 
@@ -34,18 +37,28 @@ Item {
 
     onActiveChanged: {
         if (active) {
-            root.selectedIndex = 0;
-            Qt.callLater(() => flick.positionViewAtBeginning());
+            root._initialSelectPending = true;
+            root.applyInitialSelection();
             root.updatePreview();
+        } else {
+            root._initialSelectPending = false;
         }
     }
 
     onQueryChanged: {
+        root._initialSelectPending = false;
         root.selectedIndex = 0;
-        Qt.callLater(() => flick.positionViewAtBeginning());
+        Qt.callLater(() => {
+            flick.positionViewAtBeginning();
+            root.updatePreview();
+        });
     }
 
     onItemsChanged: {
+        if (root.active && root._initialSelectPending) {
+            root.applyInitialSelection();
+            return;
+        }
         if (root.selectedIndex >= root.items.length)
             root.selectedIndex = Math.max(0, root.items.length - 1);
         if (root.selectedIndex < 0)
@@ -74,26 +87,74 @@ Item {
             name: "Random",
             url: ""
         }];
-        const needle = String(query || "").trim().toLowerCase();
-        for (const path of source) {
+        const needle = String(query || "").trim();
+        const entries = [];
+        for (let i = 0; i < source.length; i++) {
+            const path = source[i];
             const name = Wallpapers.baseName(path);
-            if (needle.length > 0 && name.toLowerCase().indexOf(needle) === -1)
+            const score = Search.scoreText(name, needle, root.fuzzy);
+            if (score < 0)
                 continue;
+            entries.push({ path: path, name: name, score: score, index: i });
+        }
+        if (needle !== "")
+            entries.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+        for (const entry of entries) {
             list.push({
                 kind: "image",
-                key: path,
-                path: path,
-                name: name,
-                url: Wallpapers.urlFor(path)
+                key: entry.path,
+                path: entry.path,
+                name: entry.name,
+                url: Wallpapers.urlFor(entry.path)
             });
         }
         return list;
     }
 
+    function currentIndex(): int {
+        const raw = String(Config.appearance.wallpaper || "");
+        if (raw === "")
+            return 0;
+        const local = Wallpapers.toLocalPath(raw);
+        for (let i = 0; i < root.items.length; i++) {
+            const item = root.items[i];
+            if (item.kind === "image" && (item.path === raw || item.path === local))
+                return i;
+        }
+        return 0;
+    }
+
+    function applyInitialSelection(): void {
+        if (!root.active)
+            return;
+        const source = Wallpapers.images ?? [];
+        if (source.length === 0)
+            return;
+        root._initialSelectPending = false;
+        if (root.query.trim() !== "") {
+            root.selectedIndex = 0;
+            Qt.callLater(() => flick.positionViewAtBeginning());
+            root.updatePreview();
+            return;
+        }
+        root.selectedIndex = root.currentIndex();
+        Qt.callLater(() => root.ensureSelected());
+        root.updatePreview();
+    }
+
+    function ensureSelected(): void {
+        if (flick.count > 0)
+            flick.positionViewAtIndex(Math.min(root.selectedIndex, flick.count - 1), GridView.Contain);
+    }
+
     function reset(): void {
+        root._initialSelectPending = true;
         root.selectedIndex = 0;
         flick.contentY = 0;
-        root.updatePreview();
+        if (root.active)
+            root.applyInitialSelection();
+        else
+            root.updatePreview();
     }
 
     function updatePreview(): void {
