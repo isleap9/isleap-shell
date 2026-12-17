@@ -7,9 +7,11 @@ import qs.components
 import qs.config
 import qs.services
 
-// Workspace capsule: pills, dots or numbers, with optional active indicator,
-// occupied background, window app icons and per-monitor filtering.
-// Click a workspace to focus it; scroll to move to the next/previous one.
+// Workspace capsule in Caelestia style: shapes (random Material shape when
+// active, square when occupied, circle when empty), dots or numbers. The
+// active workspace is wrapped in a primary capsule with on_primary content,
+// and open windows on each workspace show as monochrome Material category
+// icons. Click a workspace to focus it; scroll to cycle workspaces.
 StyledRect {
     id: root
 
@@ -18,6 +20,7 @@ StyledRect {
 
     readonly property int count: Math.max(1, Config.bar.workspaceCount)
     readonly property string style: Config.bar.workspaceStyle
+    readonly property bool shapesStyle: root.style === "shapes" || root.style === "pills"
     readonly property bool activeIndicator: Config.bar.workspaces.activeIndicator
     readonly property bool activeTrail: Config.bar.workspaces.activeTrail
     readonly property bool occupiedBg: Config.bar.workspaces.occupiedBg
@@ -55,14 +58,23 @@ StyledRect {
     }
     readonly property int activeIndex: root.workspaceIds.indexOf(root.activeId)
 
+    readonly property var focusedShapes: [
+        "Oval", "Pill", "Triangle", "Arrow", "Diamond", "Pentagon", "Gem",
+        "VerySunny", "Sunny", "Cookie4Sided", "Cookie6Sided", "Cookie7Sided",
+        "Cookie9Sided", "Cookie12Sided", "SoftBurst", "Fan", "Arch", "ClamShell"
+    ]
+
     readonly property int slot: 32
     readonly property int padding: 6
     readonly property int capsuleThickness: 44
-    readonly property int iconSize: 12
-    readonly property int iconStep: 14
+    readonly property int windowIconSize: 16
+    readonly property int windowIconStep: 16
+    readonly property int windowIconGap: 2
 
     property real activeCellX: 0
     property real activeCellY: 0
+    property real activeCellWidth: root.slot
+    property real activeCellHeight: root.slot
 
     function workspaceWindows(id: int): var {
         const toplevels = Hypr.toplevelsForWorkspace(id);
@@ -89,6 +101,8 @@ StyledRect {
         const point = item.mapToItem(root, 0, 0);
         root.activeCellX = point.x;
         root.activeCellY = point.y;
+        root.activeCellWidth = item.width;
+        root.activeCellHeight = item.height;
     }
 
     onActiveIndexChanged: Qt.callLater(syncActiveGeometry)
@@ -103,22 +117,16 @@ StyledRect {
     color: Colors.surface_container
     radius: root.capsuleThickness / 2
 
-    // Trailing ghost highlight (active trail) sits behind the main highlight.
+    // Trailing ghost highlight (active trail) sits behind the main capsule.
     StyledRect {
         visible: root.activeIndicator && root.activeTrail && root.activeIndex >= 0
         opacity: visible ? 0.28 : 0
-        color: root.style === "numbers" ? Colors.primary : Colors.primary
-
-        width: root.style === "pills"
-            ? (root.vertical ? 8 : 32)
-            : root.style === "dots" ? 10 : 26
-        height: root.style === "pills"
-            ? (root.vertical ? 32 : 8)
-            : root.style === "dots" ? 10 : 26
-        radius: root.style === "pills" ? 4 : root.style === "dots" ? 5 : 13
-
-        x: root.activeCellX + (root.slot - width) / 2
-        y: root.activeCellY + (root.slot - height) / 2
+        color: Colors.primary
+        x: root.activeCellX
+        y: root.activeCellY
+        width: root.activeCellWidth
+        height: root.activeCellHeight
+        radius: Math.min(width, height) / 2
 
         Behavior on x {
             NumberAnimation {
@@ -134,6 +142,20 @@ StyledRect {
                 easing.bezierCurve: Appearance.anim.emphasizedCurve
             }
         }
+        Behavior on width {
+            NumberAnimation {
+                duration: Appearance.anim.emphasized
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.emphasizedCurve
+            }
+        }
+        Behavior on height {
+            NumberAnimation {
+                duration: Appearance.anim.emphasized
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.emphasizedCurve
+            }
+        }
         Behavior on opacity {
             NumberAnimation {
                 duration: Appearance.anim.standard
@@ -143,22 +165,16 @@ StyledRect {
         }
     }
 
-    // Moving highlight shared by all three styles.
+    // Primary capsule wrapping the active workspace (shape + window icons).
     StyledRect {
         id: highlight
         visible: root.activeIndicator && root.activeIndex >= 0
-        color: root.style === "numbers" ? Colors.surface_container_highest : Colors.primary
-
-        width: root.style === "pills"
-            ? (root.vertical ? 8 : 32)
-            : root.style === "dots" ? 10 : 26
-        height: root.style === "pills"
-            ? (root.vertical ? 32 : 8)
-            : root.style === "dots" ? 10 : 26
-        radius: root.style === "pills" ? 4 : root.style === "dots" ? 5 : 13
-
-        x: root.activeCellX + (root.slot - width) / 2
-        y: root.activeCellY + (root.slot - height) / 2
+        color: Colors.primary
+        x: root.activeCellX
+        y: root.activeCellY
+        width: root.activeCellWidth
+        height: root.activeCellHeight
+        radius: Math.min(width, height) / 2
 
         Behavior on x {
             NumberAnimation {
@@ -232,59 +248,55 @@ StyledRect {
                     : 0
                 readonly property bool hasIcons: workspaceSlot.iconCount > 0
                 readonly property real iconExtent: workspaceSlot.hasIcons
-                    ? 4 + workspaceSlot.iconCount * root.iconSize + (workspaceSlot.iconCount - 1) * 2
+                    ? root.windowIconGap + workspaceSlot.iconCount * root.windowIconStep
                     : 0
+                readonly property bool activePill: root.activeIndicator && workspaceSlot.current
+                readonly property color fgColor: workspaceSlot.activePill
+                    ? Colors.on_primary
+                    : (workspaceSlot.current || workspaceSlot.occupied ? Colors.on_surface : Colors.outline)
+                readonly property color iconColor: workspaceSlot.activePill
+                    ? Colors.on_primary
+                    : Colors.on_surface_variant
+
+                property string focusedShape: root.focusedShapes[0]
+
+                function pickShape(): void {
+                    focusedShape = root.focusedShapes[Math.floor(Math.random() * root.focusedShapes.length)];
+                }
+
+                onCurrentChanged: {
+                    if (current)
+                        pickShape();
+                }
+                Component.onCompleted: {
+                    if (current)
+                        pickShape();
+                    if (current)
+                        Qt.callLater(root.syncActiveGeometry);
+                }
 
                 width: root.vertical ? root.slot : root.slot + workspaceSlot.iconExtent
                 height: root.vertical ? root.slot + workspaceSlot.iconExtent : root.slot
 
-                onXChanged: if (workspaceSlot.current) Qt.callLater(root.syncActiveGeometry)
-                onYChanged: if (workspaceSlot.current) Qt.callLater(root.syncActiveGeometry)
-                Component.onCompleted: if (workspaceSlot.current) Qt.callLater(root.syncActiveGeometry)
+                onXChanged: if (current) Qt.callLater(root.syncActiveGeometry)
+                onYChanged: if (current) Qt.callLater(root.syncActiveGeometry)
+                onWidthChanged: if (current) Qt.callLater(root.syncActiveGeometry)
+                onHeightChanged: if (current) Qt.callLater(root.syncActiveGeometry)
 
-                // Occupied workspace background. The active slot shows the
-                // moving highlight instead so the two backgrounds never stack.
+                // Occupied workspace background (full cell, hidden under the active capsule).
                 StyledRect {
-                    visible: root.occupiedBg && workspaceSlot.occupied
-                        && !(workspaceSlot.current && root.activeIndicator)
+                    visible: root.occupiedBg && workspaceSlot.occupied && !workspaceSlot.activePill
                     opacity: visible ? 1 : 0
-                    x: (root.slot - width) / 2
-                    y: (root.slot - height) / 2
-                    width: root.style === "numbers" ? 26 : 28
-                    height: width
-                    radius: root.style === "numbers" ? 13 : 14
+                    x: 1
+                    y: 1
+                    width: workspaceSlot.width - 2
+                    height: workspaceSlot.height - 2
+                    radius: Math.min(width, height) / 2
                     color: Colors.surface_container_highest
 
                     Behavior on opacity {
                         NumberAnimation {
                             duration: Appearance.anim.standard
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
-                    }
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.standard
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
-                    }
-                }
-
-                Rectangle {
-                    visible: root.style !== "numbers" && (!workspaceSlot.current || !root.activeIndicator)
-                    x: (root.slot - width) / 2
-                    y: (root.slot - height) / 2
-                    width: workspaceSlot.current ? 10 : 8
-                    height: width
-                    radius: width / 2
-                    color: workspaceSlot.current
-                        ? Colors.primary
-                        : workspaceSlot.occupied ? Colors.on_surface_variant : Colors.outline
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.hover
                             easing.type: Easing.BezierSpline
                             easing.bezierCurve: Appearance.anim.standardCurve
                         }
@@ -296,14 +308,7 @@ StyledRect {
                             easing.bezierCurve: Appearance.anim.standardCurve
                         }
                     }
-                    Behavior on x {
-                        NumberAnimation {
-                            duration: Appearance.anim.standard
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
-                    }
-                    Behavior on y {
+                    Behavior on height {
                         NumberAnimation {
                             duration: Appearance.anim.standard
                             easing.type: Easing.BezierSpline
@@ -312,30 +317,113 @@ StyledRect {
                     }
                 }
 
-                Text {
-                    visible: root.style === "numbers"
+                // Workspace indicator area (always 32x32 at the cell origin).
+                Item {
                     x: 0
                     y: 0
                     width: root.slot
                     height: root.slot
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: String(workspaceSlot.wsId)
-                    color: workspaceSlot.current ? Colors.primary : Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 14
-                    font.weight: workspaceSlot.current ? Font.Medium : Font.Normal
 
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.hover
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
+                    // Shapes style: random Material shape when active, square
+                    // when occupied, small circle when empty.
+                    M3Shape {
+                        visible: root.shapesStyle && workspaceSlot.current
+                        anchors.centerIn: parent
+                        implicitSize: 22
+                        shape: workspaceSlot.focusedShape
+                        color: workspaceSlot.fgColor
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Appearance.anim.hover
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Appearance.anim.standardCurve
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: root.shapesStyle && !workspaceSlot.current && workspaceSlot.occupied
+                        anchors.centerIn: parent
+                        width: 11
+                        height: 11
+                        radius: 2
+                        color: workspaceSlot.fgColor
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Appearance.anim.hover
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Appearance.anim.standardCurve
+                            }
+                        }
+                    }
+
+                    M3Shape {
+                        visible: root.shapesStyle && !workspaceSlot.current && !workspaceSlot.occupied
+                        anchors.centerIn: parent
+                        implicitSize: 8
+                        shape: "Circle"
+                        color: workspaceSlot.fgColor
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Appearance.anim.hover
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Appearance.anim.standardCurve
+                            }
+                        }
+                    }
+
+                    // Dots style.
+                    Rectangle {
+                        visible: root.style === "dots"
+                        anchors.centerIn: parent
+                        width: workspaceSlot.current ? 10 : 8
+                        height: width
+                        radius: width / 2
+                        color: workspaceSlot.fgColor
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Appearance.anim.hover
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Appearance.anim.standardCurve
+                            }
+                        }
+                        Behavior on width {
+                            NumberAnimation {
+                                duration: Appearance.anim.standard
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Appearance.anim.standardCurve
+                            }
+                        }
+                    }
+
+                    // Numbers style.
+                    Text {
+                        visible: root.style === "numbers"
+                        anchors.fill: parent
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: String(workspaceSlot.wsId)
+                        color: workspaceSlot.fgColor
+                        font.family: Appearance.fonts.ui
+                        font.pixelSize: 14
+                        font.weight: workspaceSlot.current ? Font.Medium : Font.Normal
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Appearance.anim.hover
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Appearance.anim.standardCurve
+                            }
                         }
                     }
                 }
 
-                // Window app icons for this workspace, stacked along the bar.
+                // Monochrome Material category icons for open windows, stacked
+                // along the bar after the workspace indicator.
                 Repeater {
                     model: workspaceSlot.iconCount
 
@@ -346,40 +434,36 @@ StyledRect {
 
                         readonly property var toplevel: workspaceSlot.windows[windowIcon.index] ?? null
                         readonly property string appId: Hypr.toplevelAppId(windowIcon.toplevel)
-                        readonly property string iconName: Hypr.appIconForId(windowIcon.appId)
+                        readonly property string symbol: Hypr.appCategoryIcon(windowIcon.appId)
 
                         x: root.vertical
-                            ? (root.slot - root.iconSize) / 2
-                            : root.slot + 4 + windowIcon.index * root.iconStep
+                            ? (root.slot - root.windowIconSize) / 2
+                            : root.slot + root.windowIconGap + windowIcon.index * root.windowIconStep
                         y: root.vertical
-                            ? root.slot + 4 + windowIcon.index * root.iconStep
-                            : (root.slot - root.iconSize) / 2
-                        width: root.iconSize
-                        height: root.iconSize
-
-                        Image {
-                            id: winImage
-                            anchors.fill: parent
-                            source: windowIcon.iconName ? Quickshell.iconPath(windowIcon.iconName, true) : ""
-                            sourceSize.width: 24
-                            sourceSize.height: 24
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            visible: status === Image.Ready && source != ""
-                        }
+                            ? root.slot + root.windowIconGap + windowIcon.index * root.windowIconStep
+                            : (root.slot - root.windowIconSize) / 2
+                        width: root.windowIconSize
+                        height: root.windowIconSize
 
                         MaterialIcon {
                             anchors.centerIn: parent
-                            visible: !winImage.visible
-                            icon: "web_asset"
-                            size: root.iconSize
-                            color: Colors.on_surface_variant
+                            icon: windowIcon.symbol
+                            size: 15
+                            color: workspaceSlot.iconColor
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Appearance.anim.hover
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Appearance.anim.standardCurve
+                                }
+                            }
                         }
                     }
                 }
 
                 StateLayer {
-                    radius: root.slot / 2
+                    radius: Math.min(workspaceSlot.width, workspaceSlot.height) / 2
                     hovered: slotMouse.containsMouse
                     pressed: slotMouse.pressed
                 }

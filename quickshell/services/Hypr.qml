@@ -95,6 +95,82 @@ Singleton {
         return entry?.icon || "";
     }
 
+    // Freedesktop main categories -> Material Symbols ligatures, used for the
+    // monochrome window icons on workspaces (Caelestia-style).
+    readonly property var categoryIcons: ({
+        WebBrowser: "web",
+        Printing: "print",
+        Security: "security",
+        Network: "chat",
+        Archiving: "archive",
+        Compression: "archive",
+        Development: "code",
+        IDE: "code",
+        TextEditor: "edit_note",
+        Audio: "music_note",
+        Music: "music_note",
+        Player: "music_note",
+        Recorder: "mic",
+        Game: "sports_esports",
+        FileTools: "files",
+        FileManager: "files",
+        Filesystem: "files",
+        FileTransfer: "files",
+        Settings: "settings",
+        DesktopSettings: "settings",
+        HardwareSettings: "settings",
+        TerminalEmulator: "terminal",
+        ConsoleOnly: "terminal",
+        Utility: "build",
+        Monitor: "monitor_heart",
+        Midi: "graphic_eq",
+        Mixer: "graphic_eq",
+        AudioVideoEditing: "video_settings",
+        AudioVideo: "music_video",
+        Video: "videocam",
+        Building: "construction",
+        Graphics: "photo_library",
+        "2DGraphics": "photo_library",
+        RasterGraphics: "photo_library",
+        TV: "tv",
+        System: "host",
+        Office: "content_paste"
+    })
+
+    readonly property var appIconRules: [
+        [["steam"], "sports_esports"],
+        [["spotify", "music", "audacious", "rhythmbox", "elisa"], "music_note"],
+        [["chrom", "firefox", "brave", "vivaldi", "zen", "edge"], "web"],
+        [["code", "codium", "nvim", "neovim", "vim", "emacs", "zed", "sublime"], "code"],
+        [["kitty", "alacritty", "wezterm", "foot", "konsole", "terminal", "ghostty"], "terminal"],
+        [["nautilus", "dolphin", "thunar", "nemo", "files"], "files"],
+        [["discord", "slack", "telegram", "signal", "whatsapp", "element"], "chat"],
+        [["obs", "vlc", "mpv", "celluloid", "youtube"], "videocam"],
+        [["gimp", "krita", "inkscape", "blender", "krita", "photoshop"], "photo_library"],
+        [["libreoffice", "onlyoffice", "writer", "calc", "impress"], "content_paste"],
+        [["arch-update", "pamac", "package", "software"], "system_update_alt"],
+        [["quickshell", "settings", "control"], "settings"]
+    ]
+
+    function appCategoryIcon(appId: string): string {
+        const id = String(appId ?? "").toLowerCase();
+        // Touch the desktop entry model so bindings update once it loads.
+        const count = DesktopEntries.applications.values.length;
+        const entry = count > 0
+            ? (DesktopEntries.heuristicLookup(appId) || DesktopEntries.byId(appId) || null)
+            : null;
+        const categories = entry?.categories ?? [];
+        for (const key of Object.keys(root.categoryIcons)) {
+            if (categories.includes(key))
+                return root.categoryIcons[key];
+        }
+        for (const rule of root.appIconRules) {
+            if (rule[0].some(needle => id.includes(needle)))
+                return rule[1];
+        }
+        return "terminal";
+    }
+
     function workspaceIdFor(screen): int {
         const monitor = monitorFor(screen);
         return monitor?.activeWorkspace?.id ?? focusedWorkspace?.id ?? 1;

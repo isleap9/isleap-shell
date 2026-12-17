@@ -20,7 +20,7 @@ var bar = {
     dragThreshold: 20,
     modules: ["launcher", "workspaces", "activeWindow", "spacer", "tray", "status", "clock", "power"],
     disabled: [],
-    workspaceStyle: "pills",
+    workspaceStyle: "shapes",
     workspaceCount: 5,
     clockFormat: "24h",
     showDate: false,

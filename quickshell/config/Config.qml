@@ -70,7 +70,7 @@ Singleton {
                     "power"
                 ]
                 property list<string> disabled: []
-                property string workspaceStyle: "pills"
+                property string workspaceStyle: "shapes"
                 property int workspaceCount: 5
                 property string clockFormat: "24h"
                 property bool showDate: false

@@ -126,8 +126,10 @@ The shell never edits your main Hyprland config.
   window, spacer, system tray, optional resource rings, status capsule, clock
   and power, reorderable and toggleable. Behaviour: persistent or auto-hide
   (reveal on hover or drag past a configurable threshold). Workspaces: pills,
-  dots or numbers, active indicator and trail, occupied background, show
-  unoccupied slots, per-monitor filtering and app icons of open windows.
+  shapes (random Material shape when active, square when occupied, circle when
+  empty), dots or numbers, active indicator and trail, occupied background,
+  show unoccupied slots, per-monitor filtering and monochrome Material
+  category icons for open windows.
   Active window: optional title, show-on-hover, compact and inverted layouts.
   Tray: background, recolour and compact expand-on-hover mode. Clock: format,
   date, seconds, icon and pill background. Status capsule: reorderable icons

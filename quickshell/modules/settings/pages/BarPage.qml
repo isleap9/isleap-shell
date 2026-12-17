@@ -349,7 +349,7 @@ ColumnLayout {
 
             Segmented {
                 options: [
-                    { value: "pills", label: "Pills" },
+                    { value: "shapes", label: "Shapes" },
                     { value: "dots", label: "Dots" },
                     { value: "numbers", label: "Numbers" }
                 ]

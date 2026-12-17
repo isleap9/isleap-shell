@@ -22,7 +22,7 @@ var entries = [
     { page: "bar", title: "Show on hover", description: "Reveal an auto-hidden bar when touching its edge", keywords: "show on hover reveal auto hide bar behaviour" },
     { page: "bar", title: "Drag threshold", description: "Pixels dragged from the edge before the bar reveals", keywords: "drag threshold pixels reveal auto hide bar behaviour" },
     { page: "bar", title: "Modules", description: "Toggle and reorder bar modules", keywords: "modules launcher workspaces active window spacer system tray tray icons status clock power reorder toggle entries" },
-    { page: "bar", title: "Workspace style", description: "Pills, dots or numbers workspace indicators", keywords: "workspace style pills dots numbers shapes capsule display" },
+    { page: "bar", title: "Workspace style", description: "Caelestia-style shapes, dots or numbers workspace indicators", keywords: "workspace style shapes pills dots numbers material caelestia capsule display" },
     { page: "bar", title: "Workspace count", description: "Number of workspace slots shown", keywords: "workspace count number slots shown" },
     { page: "bar", title: "Active indicator", description: "Show or hide the moving active workspace highlight", keywords: "workspace active indicator highlight" },
     { page: "bar", title: "Active trail", description: "Fading trail behind the moving workspace indicator", keywords: "workspace active trail animation highlight" },
