@@ -95,6 +95,25 @@ Singleton {
         readonly property int hover: Math.round(150 * scale)
         readonly property int switchThumb: Math.round(300 * scale)
 
+        // Expressive motion set used by the dashboard (matches Caelestia's
+        // token values): spatial curves overshoot slightly, effects fade.
+        readonly property int standardSmall: Math.round(200 * scale)
+        readonly property int standardNormal: Math.round(400 * scale)
+        readonly property int standardLarge: Math.round(600 * scale)
+        readonly property int standardExtraLarge: Math.round(1000 * scale)
+        readonly property int fastSpatial: Math.round(350 * scale)
+        readonly property int defaultSpatial: Math.round(500 * scale)
+        readonly property int slowSpatial: Math.round(650 * scale)
+        readonly property int fastEffects: Math.round(150 * scale)
+        readonly property int defaultEffects: Math.round(200 * scale)
+        readonly property int slowEffects: Math.round(300 * scale)
+        readonly property var fastSpatialCurve: [0.42, 1.67, 0.21, 0.9, 1, 1]
+        readonly property var defaultSpatialCurve: [0.38, 1.21, 0.22, 1, 1, 1]
+        readonly property var slowSpatialCurve: [0.39, 1.29, 0.35, 0.98, 1, 1]
+        readonly property var fastEffectsCurve: [0.31, 0.94, 0.34, 1, 1, 1]
+        readonly property var defaultEffectsCurve: [0.34, 0.8, 0.34, 1, 1, 1]
+        readonly property var slowEffectsCurve: [0.34, 0.88, 0.34, 1, 1, 1]
+
         // Curves are chosen by Config.appearance.curvePreset and expressed as
         // cubic-bezier control points for Easing.BezierSpline. Qt requires the
         // points as [c1x, c1y, c2x, c2y, endx, endy] with the last point (1,1);

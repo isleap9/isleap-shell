@@ -45,7 +45,7 @@ ColumnLayout {
 
     function setMetric(name: string, enabled: bool): void {
         const current = Config.dashboard.resources.show ?? [];
-        const order = ["cpu", "gpu", "ram", "storage"];
+        const order = ["cpu", "ram", "storage"];
         const next = order.filter(metric => metric === name ? enabled : current.includes(metric));
         Config.dashboard.resources.show = next;
     }
@@ -237,7 +237,7 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         title: "System resources"
-        subtitle: "Rings on the main dashboard tab (CPU, GPU, RAM, storage). Storage, network speeds and uptime are sampled only while the dashboard is open."
+        subtitle: "Rings on the main dashboard tab (CPU, RAM, storage), matching the reference dashboard layout. Storage, network speeds and uptime are sampled only while the dashboard is open."
 
         SettingRow {
             Layout.fillWidth: true
@@ -259,7 +259,7 @@ ColumnLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "CPU ring"
-            description: "CPU load percentage with package temperature."
+            description: "CPU load ring (memory icon) with package temperature."
 
             M3Switch {
                 checked: root.hasMetric("cpu")
@@ -269,19 +269,8 @@ ColumnLayout {
 
         SettingRow {
             Layout.fillWidth: true
-            label: "GPU ring"
-            description: "NVIDIA GPU utilization, temperature and VRAM used (hidden if nvidia-smi is unavailable)."
-
-            M3Switch {
-                checked: root.hasMetric("gpu")
-                onToggled: checked => root.setMetric("gpu", checked)
-            }
-        }
-
-        SettingRow {
-            Layout.fillWidth: true
             label: "RAM ring"
-            description: "Memory usage with used and total GB."
+            description: "RAM ring (memory_alt icon, tertiary) with used / total GiB."
 
             M3Switch {
                 checked: root.hasMetric("ram")
@@ -292,22 +281,11 @@ ColumnLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Storage ring"
-            description: "Disk usage for the primary mount (click the disk pill on the Performance tab to switch disks)."
+            description: "Disk usage ring (hard_disk icon, secondary) for the primary mount (click the disk pill on the Performance tab to switch disks)."
 
             M3Switch {
                 checked: root.hasMetric("storage")
                 onToggled: checked => root.setMetric("storage", checked)
-            }
-        }
-
-        SettingRow {
-            Layout.fillWidth: true
-            label: "Sparklines"
-            description: "Show the 60-second CPU/GPU load history on the Performance tab hero cards."
-
-            M3Switch {
-                checked: Config.dashboard.resources.sparklines
-                onToggled: checked => Config.dashboard.resources.sparklines = checked
             }
         }
 

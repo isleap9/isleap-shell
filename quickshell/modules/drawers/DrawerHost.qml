@@ -94,22 +94,14 @@ Item {
         }
     }
 
-    // ---- Dashboard: top edge, centered, partial width ----------------------
-    readonly property real dashboardFullWidth: 880
+    // ---- Dashboard: top edge, centered, width/height from active tab ------
+    readonly property real dashboardFullWidth: dashboardContent.implicitWidth
+    readonly property real dashboardFullHeight: dashboardContent.implicitHeight
     readonly property real dashboardProgress: root.isTarget ? Drawers.dashboardProgress : 0
-    property real dashboardFullHeight: dashboardContent.implicitHeight + root.contentPadding * 2
     readonly property real dashboardWidth: Math.min(dashboardFullWidth, Math.max(0, cutoutWidth))
     readonly property real dashboardX: cutoutX + (cutoutWidth - dashboardWidth) / 2
     readonly property real dashboardAreaHeight: dashboardFullHeight * dashboardProgress
     readonly property real dashboardTop: cutoutY
-
-    Behavior on dashboardFullHeight {
-        NumberAnimation {
-            duration: Appearance.anim.standard
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.anim.standardCurve
-        }
-    }
 
     // ---- Control center: right edge, full height ---------------------------
     readonly property real controlCenterLeft: cutoutRight
@@ -270,9 +262,6 @@ Item {
             active: root.isTarget && Drawers.current === "dashboard"
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: root.contentPadding
-            width: Math.min(implicitWidth, parent.width - root.contentPadding * 2)
-            height: implicitHeight
         }
     }
 

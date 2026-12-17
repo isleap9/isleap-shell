@@ -3,11 +3,16 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "common"
 
-// Weather tab: current conditions, sunrise/sunset, humidity/feels-like/wind
-// detail cards and a 7-day forecast from Open-Meteo.
+// Weather tab matching the reference: header with 28pt city + date and
+// sunrise/sunset stats, a 56px-radius hero card with 108pt condition icon and
+// 56pt temperature, three 60px detail cards, and seven 16px-radius forecast
+// cards with min / max temperatures.
 Item {
     id: root
+
+    property bool paneActive: true
 
     readonly property bool hasData: Weather.enabled && Weather.current !== null
     readonly property var today: Weather.daily && Weather.daily.length > 0 ? Weather.daily[0] : null
@@ -17,8 +22,13 @@ Item {
         "July", "August", "September", "October", "November", "December"
     ]
 
-    implicitWidth: 824
-    implicitHeight: root.hasData ? content.implicitHeight : placeholder.implicitHeight + 40
+    implicitWidth: root.hasData ? Math.max(layout.implicitWidth, 840) : 840
+    implicitHeight: root.hasData ? layout.implicitHeight : placeholder.implicitHeight + 40
+
+    onPaneActiveChanged: {
+        if (root.paneActive && Weather.enabled)
+            Weather.ensureFresh(false);
+    }
 
     function tempText(value): string {
         if (value === null || value === undefined || !isFinite(Number(value)))
@@ -66,34 +76,31 @@ Item {
     }
 
     ColumnLayout {
-        id: content
+        id: layout
 
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.fill: parent
         visible: root.hasData
-        spacing: 10
+        spacing: 12
 
         RowLayout {
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
             Layout.fillWidth: true
-            spacing: 12
 
-            ColumnLayout {
-                spacing: 0
+            Column {
+                spacing: 4
 
-                Text {
+                DText {
                     text: Weather.cityLabel
+                    size: 28
+                    weight: Font.DemiBold
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 22
-                    font.weight: Font.DemiBold
                 }
 
-                Text {
+                DText {
                     text: root.dateLine()
+                    size: 12
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.caption
                 }
             }
 
@@ -118,39 +125,41 @@ Item {
 
         StyledRect {
             Layout.fillWidth: true
-            implicitHeight: 110
-            radius: Appearance.radii.cardLarge
+            implicitHeight: bigInfoRow.implicitHeight + 8
+            radius: 56
             color: Colors.surface_container
 
             RowLayout {
-                anchors.centerIn: parent
-                spacing: 18
+                id: bigInfoRow
 
-                MaterialIcon {
+                anchors.centerIn: parent
+                spacing: 20
+
+                DIcon {
+                    Layout.alignment: Qt.AlignVCenter
                     icon: Weather.current ? Weather.current.icon : "cloud"
-                    size: 66
+                    size: 36 * 3
                     color: Colors.secondary
                 }
 
                 ColumnLayout {
-                    spacing: -10
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: -8
 
-                    Text {
+                    DText {
                         text: Weather.current ? root.tempText(Weather.current.temp) : "--°"
+                        size: 28 * 2
+                        weight: Font.Medium
                         color: Colors.primary
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: 56
-                        font.weight: Appearance.fonts.weightLight
-                        lineHeight: 0.95
+                        animate: true
                     }
 
-                    Text {
+                    DText {
                         Layout.leftMargin: 4
                         text: Weather.current ? Weather.current.text : ""
+                        size: 14
                         color: Colors.on_surface_variant
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: 15
-                        font.weight: Appearance.fonts.weightMedium
+                        animate: true
                     }
                 }
             }
@@ -158,97 +167,95 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 12
 
             DetailCard {
                 icon: "water_drop"
                 label: "Humidity"
                 value: Weather.current ? root.percentText(Weather.current.humidity) : "--"
-                accent: Colors.secondary
+                colour: Colors.secondary
             }
 
             DetailCard {
                 icon: "thermostat"
                 label: "Feels like"
                 value: Weather.current ? root.tempWithUnit(Weather.current.feelsLike) : "--"
-                accent: Colors.primary
+                colour: Colors.primary
             }
 
             DetailCard {
                 icon: "air"
                 label: "Wind"
                 value: root.windText()
-                accent: Colors.tertiary
+                colour: Colors.tertiary
             }
         }
 
-        Text {
-            Layout.topMargin: 2
-            Layout.leftMargin: 2
-            visible: Weather.daily.length > 0
+        DText {
+            Layout.topMargin: 12
+            Layout.leftMargin: 12
+            visible: forecastRepeater.count > 0
             text: "7-day forecast"
+            size: 14
+            weight: Font.DemiBold
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 13
-            font.weight: Appearance.fonts.weightMedium
         }
 
         RowLayout {
             Layout.fillWidth: true
-            visible: Weather.daily.length > 0
-            spacing: 8
+            spacing: 12
 
             Repeater {
+                id: forecastRepeater
                 model: Weather.daily.slice(0, 7)
 
                 StyledRect {
-                    id: forecastCard
+                    id: forecastItem
 
+                    required property int index
                     required property var modelData
 
                     Layout.fillWidth: true
-                    implicitHeight: 96
-                    radius: 18
+                    implicitHeight: forecastColumn.implicitHeight + 12 * 2
+                    radius: 16
                     color: Colors.surface_container
 
                     ColumnLayout {
+                        id: forecastColumn
+
                         anchors.centerIn: parent
-                        spacing: 1
+                        spacing: 8
 
-                        Text {
+                        DText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: forecastCard.modelData.day
+                            text: forecastItem.index === 0 ? "Today" : (forecastItem.modelData.day || "")
+                            size: 14
+                            weight: Font.DemiBold
                             color: Colors.primary
-                            font.family: Appearance.fonts.ui
-                            font.pixelSize: 12
-                            font.weight: Appearance.fonts.weightMedium
                         }
 
-                        Text {
+                        DText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: forecastCard.modelData.shortDate || ""
+                            Layout.topMargin: -4
+                            text: forecastItem.modelData.shortDate || ""
+                            size: 12
                             color: Colors.on_surface_variant
-                            font.family: Appearance.fonts.ui
-                            font.pixelSize: 10
-                            opacity: 0.75
+                            opacity: 0.7
                         }
 
-                        MaterialIcon {
+                        DIcon {
                             Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: 2
-                            Layout.bottomMargin: 2
-                            icon: forecastCard.modelData.icon
-                            size: 22
+                            icon: forecastItem.modelData.icon
+                            size: 36
                             color: Colors.secondary
                         }
 
-                        Text {
+                        DText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: root.tempText(forecastCard.modelData.high) + " / " + root.tempText(forecastCard.modelData.low)
+                            text: root.tempText(forecastItem.modelData.low) + " / " + root.tempText(forecastItem.modelData.high)
+                            size: 12
+                            weight: Font.DemiBold
                             color: Colors.tertiary
-                            font.family: Appearance.fonts.ui
-                            font.pixelSize: 11
-                            font.weight: Appearance.fonts.weightMedium
                         }
                     }
                 }
@@ -262,22 +269,21 @@ Item {
         anchors.centerIn: parent
         width: Math.min(420, parent.width)
         visible: !root.hasData
-        spacing: 10
+        spacing: 12
 
-        MaterialIcon {
+        DIcon {
             Layout.alignment: Qt.AlignHCenter
             icon: Weather.enabled && Weather.hasLocation ? "cloud_off" : "edit_location_alt"
-            size: 44
+            size: 36
             color: Colors.on_surface_variant
         }
 
-        Text {
+        DText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             text: root.message()
+            size: 12
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.secondary
             wrapMode: Text.WordWrap
         }
     }
@@ -291,30 +297,27 @@ Item {
 
         spacing: 8
 
-        MaterialIcon {
+        DIcon {
             anchors.verticalCenter: parent.verticalCenter
             icon: stat.icon
-            size: 26
+            size: 36
             color: Colors.tertiary
         }
 
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 0
 
-            Text {
+            DText {
                 text: stat.label
+                size: 12
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 11
             }
 
-            Text {
+            DText {
                 text: stat.value
+                size: 12
+                weight: Font.DemiBold
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 12
-                font.weight: Appearance.fonts.weightMedium
             }
         }
     }
@@ -325,42 +328,39 @@ Item {
         property string icon: ""
         property string label: ""
         property string value: ""
-        property color accent: Colors.primary
+        property color colour: Colors.primary
 
         Layout.fillWidth: true
-        implicitHeight: 58
-        radius: 18
+        Layout.preferredHeight: 60
+        radius: 12
         color: Colors.surface_container
 
         Row {
             anchors.centerIn: parent
-            spacing: 10
+            spacing: 12
 
-            MaterialIcon {
+            DIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 icon: detail.icon
                 size: 24
-                color: detail.accent
+                color: detail.colour
             }
 
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 0
 
-                Text {
+                DText {
                     text: detail.label
-                    color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 11
-                    opacity: 0.8
+                    size: 12
+                    color: Colors.on_surface
+                    opacity: 0.7
                 }
 
-                Text {
+                DText {
                     text: detail.value
+                    size: 12
+                    weight: Font.DemiBold
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 12
-                    font.weight: Appearance.fonts.weightMedium
                 }
             }
         }

@@ -40,7 +40,7 @@ var pages = [
         title: "Dashboard",
         subtitle: "Weather location, units, resource rings and poll interval",
         icon: "dashboard",
-        keywords: "dashboard tabs media performance weather calendar clock seconds lyrics visualiser profile uptime weather city location latitude longitude lat lon units metric imperial celsius fahrenheit refresh forecast resources interval poll cpu gpu ram storage disk network battery rings sparklines bar module",
+        keywords: "dashboard tabs media performance weather calendar clock seconds lyrics visualiser profile uptime weather city location latitude longitude lat lon units metric imperial celsius fahrenheit refresh forecast resources interval poll cpu ram storage disk network battery rings bar module",
         implemented: true
     },
     {

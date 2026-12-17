@@ -102,7 +102,7 @@ var dashboard = {
     },
     resources: {
         intervalMs: 2000,
-        show: ["cpu", "gpu", "ram"],
+        show: ["cpu", "ram", "storage"],
         sparklines: true,
         barModule: false
     },

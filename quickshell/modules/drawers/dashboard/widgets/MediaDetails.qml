@@ -1,158 +1,121 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.Mpris
 import qs.components
 import qs.config
 import qs.services
+import "../common"
 
-// "Now Playing" panel on the Media tab: track info, seek bar, transport
-// controls (shuffle / previous / play / next / loop) and source player.
+// "Now Playing" column on the Media tab, matching the reference: 22pt title,
+// 16pt artist and secondary-color album, seek row with wavy pill slider and
+// fixed-width time labels, and the tonal/filled transport control row.
 ColumnLayout {
     id: root
 
-    spacing: 2
+    property bool paneActive: true
 
-    Text {
+    readonly property real lengthValue: Player.length || 0
+    readonly property bool hasUnknownLength: root.lengthValue > 2147483647 || root.lengthValue <= 0
+
+    function lengthStr(length): string {
+        if (length < 0)
+            return "-1:-1";
+        const hours = Math.floor(length / 3600);
+        const mins = Math.floor((length % 3600) / 60);
+        const secs = Math.floor(length % 60).toString().padStart(2, "0");
+        if (hours > 0)
+            return hours + ":" + mins.toString().padStart(2, "0") + ":" + secs;
+        return mins + ":" + secs;
+    }
+
+    spacing: 4
+
+    DText {
+        id: titleText
+
         Layout.fillWidth: true
-        text: Player.title || "Unknown title"
+        text: Player.available ? (Player.title || "Unknown title") : ""
+        size: 22
+        weight: Font.Medium
         color: Colors.on_surface
-        font.family: Appearance.fonts.ui
-        font.pixelSize: 22
-        font.weight: Appearance.fonts.weightMedium
         elide: Text.ElideRight
+        animate: true
     }
 
-    Text {
+    DText {
         Layout.fillWidth: true
-        text: Player.artist || "Unknown artist"
+        text: Player.available ? (Player.artist || "Unknown artist") : ""
+        size: 16
+        weight: Font.Medium
         color: Colors.on_surface_variant
-        font.family: Appearance.fonts.ui
-        font.pixelSize: 15
-        font.weight: Appearance.fonts.weightMedium
         elide: Text.ElideRight
+        animate: true
     }
 
-    Text {
+    DText {
         Layout.fillWidth: true
-        visible: Player.album.length > 0
-        text: Player.album
+        text: Player.available ? (Player.album || "Unknown album") : ""
+        size: 16
+        weight: Font.Medium
         color: Colors.secondary
-        font.family: Appearance.fonts.ui
-        font.pixelSize: 13
         elide: Text.ElideRight
+        animate: true
     }
 
     RowLayout {
+        Layout.topMargin: 32
         Layout.fillWidth: true
-        Layout.topMargin: 10
-        spacing: 10
-
-        Text {
-            Layout.preferredWidth: 42
-            horizontalAlignment: Text.AlignLeft
-            text: seek.dragging
-                ? Player.formatTime(seek.previewValue * Player.length)
-                : Player.positionText
-            color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 11
-            font.weight: Appearance.fonts.weightMedium
-        }
-
-        SeekSlider {
-            id: seek
-            Layout.fillWidth: true
-            value: Player.progress
-            interactive: Player.canSeek && Player.length > 0
-            onReleased: fraction => Player.seek(fraction)
-        }
-
-        Text {
-            Layout.preferredWidth: 42
-            horizontalAlignment: Text.AlignRight
-            text: Player.lengthText
-            color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 11
-            font.weight: Appearance.fonts.weightMedium
-        }
-    }
-
-    RowLayout {
-        Layout.alignment: Qt.AlignHCenter
-        Layout.topMargin: 10
         spacing: 8
 
-        IconButton {
-            diameter: 36
-            iconSize: 18
-            icon: "shuffle"
-            background: Player.shuffle ? Colors.primary_container : Colors.surface_container_high
-            foreground: Player.shuffle ? Colors.on_primary_container : Colors.on_surface_variant
-            enabled: Player.shuffleSupported
-            onClicked: Player.toggleShuffle()
+        DText {
+            id: timeMetrics
+
+            visible: false
+            size: 12
+            weight: Font.Medium
+            text: Player.available
+                ? root.lengthStr(Math.max(Player.position, root.hasUnknownLength ? 0 : root.lengthValue)).replace(/[1-9]/g, "0")
+                : "00:00"
         }
 
-        IconButton {
-            diameter: 42
-            iconSize: 24
-            icon: "skip_previous"
-            background: Colors.surface_container_high
-            foreground: Colors.on_surface
-            enabled: Player.canPrevious
-            onClicked: Player.previous()
+        DText {
+            Layout.preferredWidth: timeMetrics.implicitWidth
+            horizontalAlignment: Text.AlignHCenter
+            text: positionSlider.dragging
+                ? root.lengthStr(positionSlider.dragValue * root.lengthValue)
+                : root.lengthStr(Player.available ? Player.position : -1)
+            color: Colors.on_surface_variant
+            size: 12
+            weight: Font.Medium
         }
 
-        IconButton {
-            diameter: 54
-            iconSize: 28
-            icon: Player.playing ? "pause" : "play_arrow"
-            background: Colors.primary_container
-            foreground: Colors.on_primary_container
-            enabled: Player.canToggle
-            onClicked: Player.toggle()
+        DashSlider {
+            id: positionSlider
+
+            Layout.fillWidth: true
+            value: Player.available && root.lengthValue > 0 ? Player.position / root.lengthValue : 0
+            interactive: Player.available && Player.canSeek && !root.hasUnknownLength
+            wavy: true
+            animateWave: Player.playing && root.paneActive
+            waveFrequency: 5
+            waveDuration: 2000
+            onReleased: fraction => {
+                if (Player.available && Player.canSeek)
+                    Player.seek(fraction);
+            }
         }
 
-        IconButton {
-            diameter: 42
-            iconSize: 24
-            icon: "skip_next"
-            background: Colors.surface_container_high
-            foreground: Colors.on_surface
-            enabled: Player.canNext
-            onClicked: Player.next()
-        }
-
-        IconButton {
-            diameter: 36
-            iconSize: 18
-            icon: Player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
-            background: Player.loopState !== MprisLoopState.None ? Colors.primary_container : Colors.surface_container_high
-            foreground: Player.loopState !== MprisLoopState.None ? Colors.on_primary_container : Colors.on_surface_variant
-            enabled: Player.loopSupported
-            onClicked: Player.cycleLoop()
+        DText {
+            Layout.preferredWidth: timeMetrics.implicitWidth
+            horizontalAlignment: Text.AlignHCenter
+            text: root.hasUnknownLength && Player.available ? "--:--" : root.lengthStr(Player.available ? root.lengthValue : -1)
+            color: Colors.on_surface_variant
+            size: 12
+            weight: Font.Medium
         }
     }
 
-    Item { Layout.fillHeight: true }
-
-    RowLayout {
+    MediaControls {
+        Layout.topMargin: 20
         Layout.fillWidth: true
-        spacing: 6
-
-        MaterialIcon {
-            icon: "speaker"
-            size: 14
-            color: Colors.outline
-        }
-
-        Text {
-            Layout.fillWidth: true
-            text: Player.identity.length > 0 ? Player.identity : "Media player"
-            color: Colors.outline
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 11
-            elide: Text.ElideRight
-        }
     }
 }

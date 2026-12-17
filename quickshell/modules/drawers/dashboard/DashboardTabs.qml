@@ -3,9 +3,11 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "common"
 
-// Icon + label tab strip at the top of the dashboard drawer, with a primary
-// indicator under the active tab and a thin separator line below it.
+// Tab strip matching the reference dashboard: icon over label, filled icon
+// and primary label for the current tab, a 3 px primary indicator whose width
+// tracks the current tab content, and a 1 px outlineVariant separator.
 Item {
     id: root
 
@@ -15,15 +17,20 @@ Item {
 
     readonly property int count: root.tabs.length
     readonly property real columnWidth: root.count > 0 ? tabRow.width / root.count : 0
-    readonly property int indicatorWidth: 48
+    readonly property real currentContentWidth: {
+        const c = tabRepeater.count;
+        if (c === 0)
+            return 0;
+        const delegateItem = tabRepeater.itemAt(Math.min(root.currentIndex, c - 1));
+        return delegateItem ? delegateItem.contentWidth : 0;
+    }
 
-    implicitHeight: tabRow.implicitHeight + 4 + 3 + 3 + 1
+    implicitHeight: 5 + tabRow.implicitHeight + 5 + 3 + 1
 
     function cycle(step: int): void {
         if (root.count < 2)
             return;
-        const next = (root.currentIndex + step + root.count) % root.count;
-        root.selected(next);
+        root.selected((root.currentIndex + step + root.count) % root.count);
     }
 
     WheelHandler {
@@ -36,84 +43,99 @@ Item {
         }
     }
 
-    RowLayout {
+    Item {
         id: tabRow
 
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        spacing: 0
+        anchors.topMargin: 5
+        implicitHeight: barRow.implicitHeight
 
-        Repeater {
-            model: root.tabs
+        RowLayout {
+            id: barRow
 
-            delegate: Item {
-                id: tabButton
+            anchors.fill: parent
+            spacing: 0
 
-                required property int index
-                required property var modelData
-                readonly property bool current: root.currentIndex === tabButton.index
+            Repeater {
+                id: tabRepeater
+                model: root.tabs
 
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                implicitHeight: Math.max(iconItem.implicitHeight, label.implicitHeight) + 14
+                delegate: Item {
+                    id: tabColumn
 
-                MaterialIcon {
-                    id: iconItem
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: parent.top
-                    anchors.topMargin: 4
-                    icon: tabButton.modelData.icon
-                    size: 22
-                    color: tabButton.current ? Colors.primary : Colors.on_surface_variant
+                    required property int index
+                    required property var modelData
+                    readonly property bool current: root.currentIndex === tabColumn.index
+                    readonly property real contentWidth: content.implicitWidth
 
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.hover
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    implicitHeight: content.implicitHeight
+
+                    Item {
+                        id: content
+
+                        anchors.centerIn: parent
+                        implicitWidth: Math.max(iconItem.implicitWidth, labelText.implicitWidth)
+                        implicitHeight: iconItem.implicitHeight + labelText.implicitHeight
+                        width: implicitWidth
+                        height: implicitHeight
+
+                        DIcon {
+                            id: iconItem
+
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: labelText.top
+                            icon: tabColumn.modelData.icon
+                            size: 18
+                            fill: tabColumn.current ? 1 : 0
+                            color: tabColumn.current ? Colors.primary : Colors.on_surface_variant
+
+                            Behavior on fill {
+                                NumberAnimation {
+                                    duration: Appearance.anim.defaultEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+                                }
+                            }
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Appearance.anim.slowEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Appearance.anim.slowEffectsCurve
+                                }
+                            }
+                        }
+
+                        DText {
+                            id: labelText
+
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom
+                            size: 12
+                            text: tabColumn.modelData.label
+                            color: tabColumn.current ? Colors.primary : Colors.on_surface_variant
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Appearance.anim.slowEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Appearance.anim.slowEffectsCurve
+                                }
+                            }
+                        }
+
+                        DashState {
+                            anchors.fill: parent
+                            anchors.topMargin: -5
+                            anchors.bottomMargin: -5
+                            radius: 12
+                            color: tabColumn.current ? Colors.primary : Colors.on_surface
+                            onClicked: root.selected(tabColumn.index)
                         }
                     }
-                }
-
-                Text {
-                    id: label
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: iconItem.bottom
-                    anchors.topMargin: -2
-                    text: tabButton.modelData.label
-                    color: tabButton.current ? Colors.primary : Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 12
-                    font.weight: tabButton.current ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.anim.hover
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Appearance.anim.standardCurve
-                        }
-                    }
-                }
-
-                StateLayer {
-                    anchors.fill: undefined
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: parent.implicitHeight
-                    radius: Appearance.radii.small
-                    tint: tabButton.current ? Colors.primary : Colors.on_surface
-                    hovered: mouse.containsMouse
-                    pressed: mouse.pressed
-                }
-
-                MouseArea {
-                    id: mouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.selected(tabButton.index)
                 }
             }
         }
@@ -122,19 +144,26 @@ Item {
     Rectangle {
         id: indicator
 
-        y: tabRow.implicitHeight + 5
-        width: root.indicatorWidth
+        y: 5 + tabRow.implicitHeight + 5
         height: 3
-        radius: 2
+        width: root.currentContentWidth
+        radius: height / 2
         color: Colors.primary
-        x: root.columnWidth * (root.currentIndex + 0.5) - width / 2
         visible: root.count > 0
+        x: root.columnWidth * root.currentIndex + (root.columnWidth - width) / 2
 
         Behavior on x {
             NumberAnimation {
-                duration: Appearance.anim.standard
+                duration: Appearance.anim.defaultSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.anim.standardCurve
+                easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+            }
+        }
+        Behavior on width {
+            NumberAnimation {
+                duration: Appearance.anim.defaultSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.defaultSpatialCurve
             }
         }
     }
@@ -145,10 +174,8 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: indicator.bottom
-        anchors.topMargin: 4
         height: 1
         color: Colors.outline_variant
-        opacity: 0.5
         visible: root.count > 0
     }
 }

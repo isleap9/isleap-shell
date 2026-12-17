@@ -2,72 +2,68 @@ import QtQuick
 import QtQuick.Layouts
 import "widgets"
 
-// Main dashboard tab: weather + user on the top row, clock + calendar +
-// resource rings below, and a full-height media mini card on the right.
-Item {
+// Main dashboard tab laid out like the reference grid: weather (275) and user
+// card (340) on the top row; clock (110), calendar (flex) and resource rings
+// on the second row; a 200px media card spanning both rows on the right.
+GridLayout {
     id: root
+
+    property bool paneActive: true
 
     signal weatherClicked
     signal mediaClicked
 
-    implicitWidth: 824
-    implicitHeight: 372
+    rowSpacing: 12
+    columnSpacing: 12
 
-    RowLayout {
-        anchors.fill: parent
-        spacing: 12
+    UserCard {
+        Layout.column: 2
+        Layout.columnSpan: 3
+        Layout.preferredWidth: 340
+        Layout.fillHeight: true
+        paneActive: root.paneActive
+    }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 12
+    SmallWeatherCard {
+        Layout.row: 0
+        Layout.columnSpan: 2
+        Layout.preferredWidth: 275
+        Layout.preferredHeight: implicitHeight
+        paneActive: root.paneActive
+        onClicked: root.weatherClicked()
+    }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 108
-                Layout.maximumHeight: 108
-                Layout.fillHeight: false
-                spacing: 12
+    ClockCard {
+        Layout.row: 1
+        Layout.preferredWidth: 110
+        Layout.fillHeight: true
+        paneActive: root.paneActive
+    }
 
-                SmallWeatherCard {
-                    Layout.preferredWidth: 280
-                    Layout.fillHeight: true
-                    onClicked: root.weatherClicked()
-                }
+    CalendarCard {
+        Layout.row: 1
+        Layout.column: 1
+        Layout.columnSpan: 3
+        Layout.fillWidth: true
+        Layout.preferredHeight: implicitHeight
+        paneActive: root.paneActive
+    }
 
-                UserCard {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                }
-            }
+    ResourceRingsCard {
+        Layout.row: 1
+        Layout.column: 4
+        Layout.preferredWidth: implicitWidth
+        Layout.fillHeight: true
+        paneActive: root.paneActive
+    }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.minimumHeight: 100
-                spacing: 12
-
-                ClockCard {
-                    Layout.preferredWidth: 100
-                    Layout.fillHeight: true
-                }
-
-                CalendarCard {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                }
-
-                ResourceRingsCard {
-                    Layout.preferredWidth: 100
-                    Layout.fillHeight: true
-                }
-            }
-        }
-
-        MediaMiniCard {
-            Layout.preferredWidth: 200
-            Layout.fillHeight: true
-            onMediaClicked: root.mediaClicked()
-        }
+    MediaMiniCard {
+        Layout.row: 0
+        Layout.column: 5
+        Layout.rowSpan: 2
+        Layout.preferredWidth: 200
+        Layout.fillHeight: true
+        paneActive: root.paneActive
+        onMediaClicked: root.mediaClicked()
     }
 }

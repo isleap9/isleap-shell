@@ -10,10 +10,13 @@ Singleton {
     id: root
 
     readonly property var players: Mpris.players?.values ?? []
+    property var manualPlayer: null
     readonly property var player: {
         const list = root.players;
         if (!list || list.length === 0)
             return null;
+        if (root.manualPlayer && list.indexOf(root.manualPlayer) !== -1)
+            return root.manualPlayer;
         for (let i = 0; i < list.length; i++) {
             if (list[i].isPlaying)
                 return list[i];
@@ -113,6 +116,15 @@ Singleton {
     function toggleShuffle(): void {
         if (player && player.shuffleSupported)
             player.shuffle = !player.shuffle;
+    }
+
+    // Cycle the manually selected MPRIS player (SplitButton on the Media tab).
+    function selectNextPlayer(): void {
+        const list = root.players;
+        if (!list || list.length < 2)
+            return;
+        const currentIndex = list.indexOf(root.player);
+        root.manualPlayer = list[(currentIndex + 1) % list.length];
     }
 
     // None -> Track -> Playlist -> None, matching the usual player order.

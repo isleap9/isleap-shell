@@ -70,8 +70,7 @@ var entries = [
     { page: "dashboard", title: "Weather refresh interval", description: "How often the Open-Meteo forecast refreshes", keywords: "dashboard weather refresh interval minutes forecast" },
     { page: "dashboard", title: "Weather enabled", description: "Show the weather card on the dashboard", keywords: "dashboard weather enabled card forecast" },
     { page: "dashboard", title: "Resource poll interval", description: "How often CPU, GPU and RAM are sampled", keywords: "dashboard resources interval poll sampling cpu gpu ram" },
-    { page: "dashboard", title: "Resource rings", description: "Choose CPU, GPU, RAM and storage ring gauges", keywords: "dashboard resources rings cpu gpu ram storage disk temperature vram memory" },
-    { page: "dashboard", title: "Sparklines", description: "Show 60-second CPU and GPU load sparklines", keywords: "dashboard resources sparklines graph cpu gpu history hero cards" },
+    { page: "dashboard", title: "Resource rings", description: "Choose CPU, RAM and storage ring gauges", keywords: "dashboard resources rings cpu ram storage disk memory" },
     { page: "dashboard", title: "Compact bar resources module", description: "Show CPU and RAM rings on the bar", keywords: "dashboard resources bar module ring cpu ram" },
     { page: "dashboard", title: "Performance widgets", description: "Toggle CPU, GPU, memory, storage, network and battery cards", keywords: "dashboard performance widgets cpu gpu memory storage network battery cards" },
 

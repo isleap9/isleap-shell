@@ -3,25 +3,35 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "common"
 import "widgets"
 
-// Media tab: cover visualiser on the left; on the right either a "nothing
-// playing" placeholder or the Now Playing / Lyrics switchable panel.
+// Media tab (1000x320) matching the reference layout: drifting background
+// shapes, 300px cover visualiser, Now Playing details and the 300px Lyrics
+// column, with a centered "Nothing playing" placeholder when idle.
 Item {
     id: root
 
-    property string view: "details"
+    property bool paneActive: true
 
-    implicitWidth: 824
-    implicitHeight: 348
+    implicitWidth: 1000
+    implicitHeight: 320
+
+    BackgroundShapes {
+        anchors.fill: parent
+        active: root.paneActive
+    }
 
     RowLayout {
         anchors.fill: parent
-        spacing: 20
+        anchors.margins: 16
+        spacing: 28
 
         CoverVisualiser {
-            Layout.preferredWidth: 296
             Layout.fillHeight: true
+            Layout.preferredWidth: 300
+            Layout.maximumWidth: 300
+            paneActive: root.paneActive
         }
 
         Item {
@@ -30,89 +40,56 @@ Item {
 
             ColumnLayout {
                 anchors.centerIn: parent
-                visible: !Player.available
+                anchors.horizontalCenterOffset: -56
+                opacity: Player.available ? 0 : 1
+                visible: opacity > 0
                 spacing: 8
 
-                StyledRect {
+                M3Shape {
                     Layout.alignment: Qt.AlignHCenter
-                    implicitWidth: 76
-                    implicitHeight: 76
-                    radius: 38
+                    implicitSize: 48 * 2 + 56
+                    shape: "ClamShell"
                     color: Colors.primary_container
 
-                    MaterialIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         icon: "queue_music"
-                        size: 36
+                        size: 48
                         color: Colors.on_primary_container
                     }
                 }
 
-                Text {
+                DText {
                     Layout.alignment: Qt.AlignHCenter
                     text: "Nothing playing"
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 20
-                    font.weight: Appearance.fonts.weightMedium
+                    size: 28
+                    weight: Font.Medium
                 }
 
-                Text {
+                DText {
                     Layout.alignment: Qt.AlignHCenter
                     text: "Play something for it to show up here!"
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
+                    size: 16
                 }
             }
 
-            ColumnLayout {
+            RowLayout {
                 anchors.fill: parent
-                visible: Player.available
-                spacing: 6
+                opacity: Player.available ? 1 : 0
+                visible: opacity > 0
+                spacing: 28
 
-                RowLayout {
+                MediaDetails {
                     Layout.fillWidth: true
-                    spacing: 6
-
-                    Chip {
-                        label: "Now Playing"
-                        selected: root.view === "details"
-                        onClicked: root.view = "details"
-                    }
-
-                    Chip {
-                        label: "Lyrics"
-                        selected: root.view === "lyrics"
-                        onClicked: root.view = "lyrics"
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    Text {
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.maximumWidth: 180
-                        text: Player.identity
-                        color: Colors.outline
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: 11
-                        elide: Text.ElideRight
-                    }
+                    paneActive: root.paneActive
                 }
 
-                Item {
-                    Layout.fillWidth: true
+                LyricsPanel {
                     Layout.fillHeight: true
-
-                    MediaDetails {
-                        anchors.fill: parent
-                        visible: root.view === "details"
-                    }
-
-                    LyricsPanel {
-                        anchors.fill: parent
-                        visible: root.view === "lyrics"
-                    }
+                    Layout.preferredWidth: 300
+                    paneActive: root.paneActive
                 }
             }
         }

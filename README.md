@@ -19,7 +19,7 @@ Install with pacman/yay (names can vary; verify with `yay -Ss`):
   `playerctl`, `cliphist`, `wl-clipboard`, `libnotify`
 - Fonts: `ttf-rubik-vf`, `ttf-jetbrains-mono-nerd`, `ttf-material-symbols-variable`
 - Optional: `ddcutil` (external monitor brightness), `kitty` (monitor editor),
-  `nvidia-utils` (GPU ring in the dashboard; hidden if `nvidia-smi` is absent)
+  `nvidia-utils` (GPU card on the Performance tab; hidden if `nvidia-smi` is absent)
 
 `scripts/install.sh` checks these, links `~/.config/quickshell` and
 `~/.config/matugen` into this checkout (backing up conflicting paths), creates
@@ -141,27 +141,42 @@ The shell never edits your main Hyprland config.
   Enter to apply, Random card and a cached 4-color Matugen preview strip.
 - **Dashboard** (top edge; click the bar clock, hover the top frame edge when
   the bar is not on top, or run `qs ipc call drawers toggle dashboard`):
-  a swipeable, four-tab drawer modelled on Caelestia's layout (fresh QML, no
-  code copied):
-  - **Dashboard** — profile card (avatar, OS logo, Hyprland chip, uptime),
-    small weather, folding clock (optional seconds), month calendar, resource
-    rings (CPU/GPU/RAM/storage, configurable) and a media mini card.
-  - **Media** — cover art with animated visualiser bars (decorative, not
-    audio-reactive), now playing details, seek bar, shuffle/prev/play/next/loop
-    and synced lyrics from LRCLIB (no API key; needs network, cached per track
-    for the session).
-  - **Performance** — CPU/GPU hero cards (name, usage ring, temperature bar,
-    optional 60 s sparkline), memory and storage rings (click the disk pill to
-    cycle mounts), network graph with speeds/totals and a battery tank on
-    laptops.
-  - **Weather** — Open-Meteo current conditions, sunrise/sunset, humidity,
-    feels like, wind and a 7-day forecast (city geocoded once and stored as
-    lat/lon; metric/imperial; cached offline).
+  a swipeable, four-tab drawer visually matched to Caelestia 2.6's dashboard
+  (fresh QML and shared components, no code copied; Material 3 shape outlines
+  derived from the Apache-2.0 qt6-m3shapes geometry). The drawer width and
+  height follow the active tab and animate when switching:
+  - **Dashboard** — Gem OS logo card with pill avatar, thought-bubble
+    `Hyprland...` chip and ClamShell uptime badge; 275px weather card; 110px
+    folding clock (optional seconds / 12h AM/PM); month calendar with
+    Sun-shaped primary today highlight and animated month changes; CPU / RAM /
+    storage rings (6px secondaryContainer tracks, end dots, primary /
+    tertiary / secondary fills, configurable); 200px media mini card with
+    rotating Cookie12 cover, wavy half-circle progress arc and tonal/filled
+    transport buttons.
+  - **Media** (1000×320) — 14 drifting background shapes while playing, 300px
+    cover visualiser (rotating Cookie9 cover, 60 radial 4px bars; decorative
+    and not audio-reactive), Now Playing column (22pt title, wavy pill seek
+    slider with 36px handle, 48px shuffle/prev/play/next/loop controls) and a
+    300px Lyrics column (fade-masked synced lyrics from LRCLIB, click to seek,
+    loading / no-lyrics states, info panel and a tonal SplitButton showing the
+    active MPRIS player; click it to cycle players).
+  - **Performance** — 400px CPU/GPU hero cards (4px usage ring, usage
+    percentage inside a cookie/sunny/soft-burst shape, thermometer + 8px
+    temperature bar), 48px-radius storage card with 270° ring and disk
+    SplitButton, 390×220 network card with borderless secondary/tertiary
+    sparkline and binary KiB/MiB speeds, 12px-radius memory ring card, and a
+    two-tone battery tank column on laptops.
+  - **Weather** (840px) — Open-Meteo header with 28pt city and
+    sunrise/sunset stats, 56px-radius hero card (108pt icon, 56pt
+    temperature), three 60px detail cards (humidity, feels like, wind) and
+    seven 16px-radius forecast cards with min / max (city geocoded once and
+    stored as lat/lon; metric/imperial; cached offline).
   Tabs and Performance widgets can be toggled in Settings → Dashboard; switch
   tabs with `qs ipc call dashboard tab <dashboard|media|performance|weather>`
   or `qs ipc call dashboard current`. Resource, storage, network and uptime
   polling only runs while the dashboard is open (or the compact bar module is
-  enabled for CPU/RAM).
+  enabled for CPU/RAM). Caelestia's bundled bongocat GIF asset is not copied
+  (GPL asset); the media mini card leaves that area empty.
 - **Control center** (right, full height): Wi-Fi, Bluetooth, dark mode, night
   light, DND, game mode, volume/brightness sliders, MPRIS media card and
   notifications.
@@ -225,9 +240,9 @@ Include snippets for existing app configs:
   Appearance → Regenerate) and check
   `~/.local/state/isleap-shell/colors.json`. The shell falls back to the
   palette in `config/Appearance.qml` if the file is missing.
-- **GPU ring / GPU card missing**: install `nvidia-utils` so `nvidia-smi` is
-  on `PATH`; the GPU ring and Performance GPU card hide automatically when
-  `nvidia-smi` fails or no NVIDIA GPU exists.
+- **GPU card missing**: install `nvidia-utils` so `nvidia-smi` is on `PATH`;
+  the Performance GPU card hides automatically when `nvidia-smi` fails or no
+  NVIDIA GPU exists.
 - **Weather says offline / empty**: check Settings → Dashboard for a city or
   coordinates and network access to `api.open-meteo.com`. The last successful
   forecast (schema 2, 7-day with humidity/wind/sunrise/sunset) is cached in

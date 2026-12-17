@@ -3,28 +3,30 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
 
-// Vertical stack of small resource rings on the main dashboard tab. Which
-// rings appear follows Config.dashboard.resources.show (cpu, gpu, ram,
-// storage); the GPU ring is hidden when nvidia-smi is unavailable.
+// Vertical stack of circular resource rings on the main dashboard tab:
+// CPU (memory icon, primary), RAM (memory_alt, tertiary) and storage
+// (hard_disk, secondary), each with a thick 6px progress ring and an end dot.
 StyledRect {
     id: root
 
-    radius: Appearance.radii.card
-    color: Colors.surface_container
+    property bool paneActive: true
 
-    readonly property var metricOrder: ["cpu", "gpu", "ram", "storage"]
+    readonly property var metricOrder: ["cpu", "ram", "storage"]
     readonly property var enabledMetrics: {
         const show = Config.dashboard.resources.show ?? [];
-        return root.metricOrder.filter(metric => show.includes(metric) && (metric !== "gpu" || SysMon.gpuAvailable));
+        return root.metricOrder.filter(metric => show.includes(metric));
     }
+
+    radius: 16
+    color: Colors.surface_container
+    implicitWidth: layout.implicitWidth + 32
 
     function ringValue(metric): real {
         switch (metric) {
         case "cpu":
             return SysMon.cpuPercent / 100;
-        case "gpu":
-            return SysMon.gpuPercent / 100;
         case "ram":
             return SysMon.ramPercent / 100;
         case "storage":
@@ -38,10 +40,8 @@ StyledRect {
         switch (metric) {
         case "cpu":
             return Colors.primary;
-        case "gpu":
-            return Colors.tertiary;
         case "ram":
-            return Colors.secondary;
+            return Colors.tertiary;
         case "storage":
             return Colors.secondary;
         default:
@@ -53,8 +53,6 @@ StyledRect {
         switch (metric) {
         case "cpu":
             return "memory";
-        case "gpu":
-            return "developer_board";
         case "ram":
             return "memory_alt";
         case "storage":
@@ -65,39 +63,47 @@ StyledRect {
     }
 
     ColumnLayout {
-        anchors.centerIn: parent
-        spacing: 10
+        id: layout
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.topMargin: 16
+        anchors.bottomMargin: 16
+        spacing: 12
 
         Repeater {
             model: root.enabledMetrics
 
-            ArcGauge {
+            DashCircularProgress {
                 id: ring
 
                 required property string modelData
 
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 58
-                Layout.preferredHeight: 58
-                value: root.ringValue(ring.modelData)
+                Layout.fillHeight: true
+                implicitSize: height
                 strokeWidth: 6
-                progressColor: root.ringColor(ring.modelData)
-                trackColor: Colors.surface_container_highest
+                spacing: 8
+                fgColour: root.ringColor(ring.modelData)
+                bgColour: Colors.secondary_container
+                value: root.ringValue(ring.modelData)
 
-                MaterialIcon {
+                DIcon {
                     anchors.centerIn: parent
                     icon: root.ringIcon(ring.modelData)
-                    size: 20
+                    size: 24
                     color: root.ringColor(ring.modelData)
                 }
             }
         }
 
-        MaterialIcon {
+        DIcon {
             Layout.alignment: Qt.AlignHCenter
+            Layout.fillHeight: true
             visible: root.enabledMetrics.length === 0
             icon: "monitoring"
-            size: 28
+            size: 24
             color: Colors.on_surface_variant
         }
     }

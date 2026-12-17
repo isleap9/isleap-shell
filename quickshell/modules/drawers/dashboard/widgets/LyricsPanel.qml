@@ -1,141 +1,313 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
 
-// Lyrics panel on the Media tab. Synced LRC lines scroll with playback and
-// can be clicked to seek; plain lyrics are shown as a scrollable text block.
+// Lyrics column on the Media tab, matching the reference: header row with
+// 24px lyrics icon, 16pt "Lyrics" title and an info button (with a compact
+// backend/offset panel), fade-masked synced lyric list that scrolls centered
+// on the active line, loading / no-lyrics states and a tonal SplitButton at
+// the bottom showing the current MPRIS player.
 Item {
     id: root
 
-    readonly property bool showList: !Lyrics.loading && !Lyrics.instrumental && Lyrics.hasLyrics && Lyrics.synced
-    readonly property bool showPlain: !Lyrics.loading && !Lyrics.instrumental && Lyrics.hasLyrics && !Lyrics.synced
-    readonly property bool showMessage: !root.showList && !root.showPlain
+    property bool paneActive: true
+    property bool infoOpen: false
 
-    function scrollToActive(): void {
-        if (lineList.count > 0 && Lyrics.activeIndex >= 0)
-            lineList.positionViewAtIndex(Lyrics.activeIndex, ListView.Center);
+    readonly property bool hasSynced: Lyrics.synced && Lyrics.lines.length > 0
+    readonly property var lineModel: {
+        if (root.hasSynced)
+            return Lyrics.lines;
+        const text = String(Lyrics.plainText || "");
+        if (text.length === 0)
+            return [];
+        return text.split(/\r?\n/).map(line => ({ time: -1, text: line }));
+    }
+    readonly property bool showLyrics: !Lyrics.loading && Lyrics.hasLyrics && root.lineModel.length > 0
+    readonly property string emptyMessage: {
+        if (Lyrics.instrumental)
+            return "Instrumental track";
+        if (Lyrics.error.length > 0 && Lyrics.error !== "No lyrics found")
+            return Lyrics.error;
+        return "No lyrics found";
+    }
+    readonly property string playerName: Player.available
+        ? (Player.identity.length > 0 ? Player.identity : "Media player")
+        : "No players"
+
+    implicitWidth: 300
+
+    function syncPosition(): void {
+        if (!root.showLyrics)
+            return;
+        if (!root.hasSynced) {
+            list.positionViewAtBeginning();
+            return;
+        }
+        if (list.currentIndex >= 0)
+            list.positionViewAtIndex(list.currentIndex, ListView.Center);
     }
 
     Connections {
         target: Lyrics
-        function onActiveIndexChanged() { Qt.callLater(root.scrollToActive); }
-        function onLinesChanged() { Qt.callLater(root.scrollToActive); }
-        function onSyncedChanged() { Qt.callLater(root.scrollToActive); }
+        function onLinesChanged() { Qt.callLater(root.syncPosition); }
+        function onPlainTextChanged() { Qt.callLater(root.syncPosition); }
+        function onActiveChanged() {
+            if (Lyrics.active)
+                Qt.callLater(root.syncPosition);
+        }
     }
 
-    ListView {
-        id: lineList
+    Component.onCompleted: Qt.callLater(root.syncPosition)
+
+    ColumnLayout {
+        id: layout
 
         anchors.fill: parent
-        visible: root.showList
-        clip: true
-        spacing: 6
-        model: Lyrics.lines
-        boundsBehavior: Flickable.StopAtBounds
+        anchors.leftMargin: 12
+        spacing: 12
 
-        header: Item {
-            width: 1
-            height: Math.max(0, lineList.height * 0.36)
+        RowLayout {
+            Layout.bottomMargin: -12
+            Layout.fillWidth: true
+            spacing: 12
+            z: 1
+
+            DIcon {
+                Layout.topMargin: 3
+                icon: "lyrics"
+                size: 18
+                color: Colors.on_surface
+            }
+
+            DText {
+                Layout.fillWidth: true
+                text: "Lyrics"
+                size: 16
+                weight: Font.Medium
+                color: Colors.on_surface
+            }
+
+            Item {
+                implicitWidth: moreIcon.implicitWidth * 0.9
+                implicitHeight: moreIcon.implicitHeight * 0.9
+
+                DIcon {
+                    id: moreIcon
+                    anchors.centerIn: parent
+                    icon: "more_vert"
+                    size: 18
+                    color: Colors.on_surface
+                }
+
+                DashState {
+                    anchors.fill: parent
+                    radius: 12
+                    color: Colors.on_surface
+                    onClicked: root.infoOpen = !root.infoOpen
+                }
+            }
         }
 
-        footer: Item {
-            width: 1
-            height: Math.max(0, lineList.height * 0.36)
-        }
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
 
-        delegate: Item {
-            id: lineItem
+            Rectangle {
+                id: fadeMask
 
-            required property int index
-            required property var modelData
-            readonly property bool active: Lyrics.activeIndex === lineItem.index
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
+                    GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0) }
+                    GradientStop { position: 0.1; color: "black" }
+                    GradientStop { position: 0.9; color: "black" }
+                    GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0) }
+                }
+            }
 
-            width: lineList.width
-            implicitHeight: lyricText.implicitHeight + 6
+            Item {
+                id: lyricsArea
 
-            Text {
-                id: lyricText
+                anchors.fill: parent
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: fadeMask
+                    autoPaddingEnabled: false
+                }
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                text: lineItem.modelData.text
-                textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
-                color: lineItem.active ? Colors.primary : Colors.on_surface_variant
-                opacity: lineItem.active ? 1 : 0.55
-                font.family: Appearance.fonts.ui
-                font.pixelSize: lineItem.active ? 16 : 14
-                font.weight: lineItem.active ? Appearance.fonts.weightMedium : Appearance.fonts.weightRegular
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    visible: Lyrics.loading
+                    spacing: 16
 
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.anim.standard
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Appearance.anim.standardCurve
+                    Rectangle {
+                        Layout.alignment: Qt.AlignHCenter
+                        implicitWidth: 60 + 12 * 2
+                        implicitHeight: implicitWidth
+                        radius: implicitWidth / 2
+                        color: Colors.primary_container
+
+                        LoadingShape {
+                            anchors.centerIn: parent
+                            implicitSize: 60
+                            containsIcon: true
+                            animated: true
+                            color: Colors.primary
+                        }
+                    }
+
+                    DText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: "Loading lyrics..."
+                        color: Colors.on_surface_variant
+                        size: 16
+                        weight: Font.Medium
+                    }
+                }
+
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    visible: !Lyrics.loading && !root.showLyrics
+                    spacing: 8
+
+                    DIcon {
+                        Layout.alignment: Qt.AlignHCenter
+                        icon: "sentiment_sad"
+                        size: 48
+                        color: Colors.outline
+                    }
+
+                    DText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: root.emptyMessage
+                        color: Colors.outline
+                        size: 16
+                        weight: Font.Medium
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        width: Math.min(implicitWidth, layout.width)
+                    }
+                }
+
+                ListView {
+                    id: list
+
+                    anchors.fill: parent
+                    anchors.topMargin: parent.height * 0.05
+                    anchors.bottomMargin: parent.height * 0.05
+                    displayMarginBeginning: parent.height * 0.05
+                    displayMarginEnd: parent.height * 0.05
+                    visible: root.showLyrics
+                    clip: true
+                    spacing: 8
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: root.lineModel
+                    currentIndex: root.hasSynced ? Lyrics.activeIndex : -1
+                    highlightRangeMode: ListView.ApplyRange
+                    highlightMoveDuration: Appearance.anim.standardLarge
+                    highlightMoveVelocity: -1
+                    preferredHighlightBegin: (height - (currentItem?.implicitHeight ?? 0)) / 2
+                    preferredHighlightEnd: (height + (currentItem?.implicitHeight ?? 0)) / 2
+
+                    delegate: DText {
+                        id: lyric
+
+                        required property var modelData
+                        required property int index
+
+                        width: ListView.view.width
+                        text: modelData.text || ". . ."
+                        size: 14
+                        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                        color: ListView.isCurrentItem
+                            ? Colors.primary
+                            : (lineMouse.containsMouse ? Colors.on_surface : Colors.outline)
+                        opacity: 1
+
+                        layer.enabled: ListView.isCurrentItem
+                        layer.effect: MultiEffect {
+                            shadowEnabled: true
+                            shadowColor: Colors.primary
+                            shadowOpacity: 0.5
+                            shadowBlur: 0.6
+                            blur: 0.4
+                        }
+
+                        MouseArea {
+                            id: lineMouse
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: lyric.modelData.time >= 0 && Player.canSeek
+                                ? Qt.PointingHandCursor
+                                : Qt.ArrowCursor
+                            onClicked: {
+                                if (lyric.modelData.time >= 0 && Player.canSeek)
+                                    Player.seekTo(lyric.modelData.time);
+                            }
+                        }
                     }
                 }
             }
+        }
 
-            MouseArea {
-                anchors.fill: parent
-                enabled: Player.canSeek
-                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: {
-                    if (Player.canSeek)
-                        Player.seekTo(lineItem.modelData.time);
-                }
+        DashSplitButton {
+            id: split
+
+            Layout.alignment: Qt.AlignHCenter
+            tonal: true
+            disabled: !Player.available
+            icon: Player.available ? "animated_images" : "music_off"
+            text: root.playerName
+            minLeftWidth: Math.max(0, layout.width - split.expandWidth - 2)
+            labelMaxWidth: Math.max(40, minLeftWidth - 24 - 8 - 1 - 24)
+            onClicked: Player.selectNextPlayer()
+        }
+    }
+
+    Rectangle {
+        visible: root.infoOpen
+        z: 10
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: 4
+        implicitWidth: infoLayout.implicitWidth + 32
+        implicitHeight: infoLayout.implicitHeight + 32
+        radius: 12
+        color: Colors.surface_container_highest
+
+        ColumnLayout {
+            id: infoLayout
+
+            anchors.centerIn: parent
+            spacing: 4
+
+            DText {
+                text: "Backend: LRCLIB"
+                color: Colors.on_surface_variant
+                size: 12
             }
-        }
-    }
 
-    Flickable {
-        id: plainView
+            DText {
+                text: "Selected candidate: " + (Player.title || "-") + " | " + (Player.artist || "-") + " | " + (Player.album || "-")
+                color: Colors.on_surface_variant
+                size: 12
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                width: Math.min(implicitWidth, 200)
+            }
 
-        anchors.fill: parent
-        visible: root.showPlain
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        contentWidth: width
-        contentHeight: plainText.implicitHeight
-
-        Text {
-            id: plainText
-            width: plainView.width - 8
-            text: Lyrics.plainText
-            textFormat: Text.PlainText
-            wrapMode: Text.WordWrap
-            color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 14
-            lineHeight: 1.15
-        }
-    }
-
-    Column {
-        anchors.centerIn: parent
-        visible: root.showMessage
-        spacing: 8
-
-        MaterialIcon {
-            anchors.horizontalCenter: parent.horizontalCenter
-            icon: Lyrics.loading ? "hourglass_empty" : (Lyrics.instrumental ? "music_note" : "lyrics")
-            size: 36
-            color: Colors.on_surface_variant
-        }
-
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Lyrics.loading
-                ? "Loading lyrics…"
-                : (Lyrics.instrumental
-                    ? "Instrumental track"
-                    : (Lyrics.error.length > 0 ? Lyrics.error : "No lyrics found for this track"))
-            color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 13
+            DText {
+                text: "Offset: 0 ms"
+                color: Colors.on_surface_variant
+                size: 12
+            }
         }
     }
 }

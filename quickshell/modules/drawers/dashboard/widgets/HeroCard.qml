@@ -3,148 +3,150 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
+import "../common/Units.js" as Units
 
-// CPU/GPU hero card on the Performance tab: usage ring around the icon,
-// name and model, big usage percentage and a temperature bar.
+// CPU/GPU hero card matching the reference: 4px usage ring around the icon,
+// 16pt accent label, 12pt model sub-label, 24pt usage percentage inside a
+// Material shape (cookie-4 / sunny / soft-burst by load) with "Usage" above
+// it, and a thermometer + 8px temperature bar along the bottom.
 StyledRect {
     id: root
 
     property string icon: "memory"
-    property string title: "CPU"
+    property string label: "CPU"
     property string subLabel: ""
-    property real usage: 0
-    property real temperature: -1
     property color accent: Colors.primary
-    property var history: []
-
-    radius: 22
-    color: Colors.surface_container
+    property real usage: 0          // 0..1
+    property real temperature: -1   // degrees Celsius
 
     readonly property bool hot: root.temperature > 90
+    readonly property string usageShape: root.usage >= 0.8
+        ? "SoftBurst"
+        : (root.usage >= 0.4 ? "Sunny" : "Cookie4Sided")
+
+    radius: 28
+    color: Colors.surface_container
+    implicitWidth: 400
+    implicitHeight: Math.max(tempProg.implicitHeight + detailsRow.implicitHeight + 16,
+        usageShapeItem.implicitSize + usageLabel.implicitHeight) + 16 * 2
+
+    DashCircularProgress {
+        id: tempProg
+
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.margins: 16
+        fgColour: root.accent
+        bgColour: Colors.secondary_container
+        spacing: 4
+        strokeWidth: 4
+        implicitSize: Math.max(progIcon.implicitWidth, progIcon.implicitHeight) + 12 * 2
+        value: root.usage
+
+        DIcon {
+            id: progIcon
+
+            anchors.centerIn: parent
+            icon: root.icon
+            size: 18
+            color: root.accent
+        }
+    }
 
     ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 16
-        spacing: 6
+        anchors.left: tempProg.right
+        anchors.right: usageShapeItem.left
+        anchors.verticalCenter: tempProg.verticalCenter
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+        spacing: 4
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 12
-
-            ArcGauge {
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 62
-                implicitHeight: 62
-                value: root.usage / 100
-                strokeWidth: 6
-                progressColor: root.accent
-                trackColor: Colors.surface_container_highest
-
-                MaterialIcon {
-                    anchors.centerIn: parent
-                    icon: root.icon
-                    size: 24
-                    color: root.accent
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 1
-
-                Text {
-                    text: root.title
-                    color: root.accent
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 16
-                    font.weight: Appearance.fonts.weightMedium
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: root.subLabel
-                    color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 11
-                    elide: Text.ElideRight
-                }
-            }
-
-            ColumnLayout {
-                Layout.alignment: Qt.AlignVCenter
-                spacing: -2
-
-                Text {
-                    Layout.alignment: Qt.AlignRight
-                    text: "Usage"
-                    color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 11
-                }
-
-                Text {
-                    Layout.alignment: Qt.AlignRight
-                    text: Math.round(root.usage) + "%"
-                    color: root.accent
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 28
-                    font.weight: Appearance.fonts.weightMedium
-                }
-            }
+        DText {
+            text: root.label
+            size: 16
+            weight: Font.Medium
+            color: root.accent
         }
 
-        Sparkline {
+        DText {
             Layout.fillWidth: true
-            Layout.preferredHeight: 16
-            Layout.maximumHeight: 16
-            visible: Config.dashboard.resources.sparklines
-            cpuData: root.history
-            gpuData: []
-            showGpu: false
-            maxSamples: SysMon.maxSamples
-            cpuColor: root.accent
-            gridColor: Colors.surface_container_highest
+            text: root.subLabel
+            size: 12
+            color: Colors.on_surface_variant
+            elide: Text.ElideRight
         }
+    }
+
+    ColumnLayout {
+        id: detailsRow
+
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: 20
+        spacing: 4
 
         RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
+            Layout.leftMargin: -4
+            spacing: 4
 
-            MaterialIcon {
+            DIcon {
+                Layout.topMargin: 1
                 icon: root.hot ? "thermometer_alert" : "thermometer"
                 size: 18
+                fill: 1
                 color: root.hot ? Colors.error : root.accent
             }
 
-            Text {
-                text: root.temperature >= 0 ? Math.round(root.temperature) + "°C" : "--°C"
+            DText {
+                text: Units.formatSensorTemp(root.temperature)
+                size: 14
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 13
-                font.weight: Appearance.fonts.weightMedium
-            }
-
-            Item {
-                Layout.fillWidth: true
-                height: 6
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 3
-                    color: Colors.surface_container_highest
-                }
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: parent.width * Math.max(0, Math.min(1, root.temperature / 100))
-                    radius: 3
-                    color: root.hot ? Colors.error : root.accent
-                    visible: root.temperature >= 0
-                }
             }
         }
+
+        DashProgressBar {
+            value: root.temperature / 100
+            implicitHeight: 8
+            fgColour: root.accent
+            bgColour: Colors.secondary_container
+        }
+    }
+
+    M3Shape {
+        id: usageShapeItem
+
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 12
+        implicitSize: 100
+        color: Colors.secondary_container
+        shape: root.usageShape
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Appearance.anim.slowEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.slowEffectsCurve
+            }
+        }
+
+        DText {
+            anchors.centerIn: parent
+            text: Units.percentOne(root.usage)
+            color: root.accent
+            size: 24
+            weight: Font.Medium
+        }
+    }
+
+    DText {
+        id: usageLabel
+
+        anchors.bottom: usageShapeItem.top
+        anchors.horizontalCenter: usageShapeItem.horizontalCenter
+        text: "Usage"
+        color: Colors.on_surface_variant
+        size: 12
     }
 }

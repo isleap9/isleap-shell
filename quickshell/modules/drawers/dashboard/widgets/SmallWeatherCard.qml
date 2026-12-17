@@ -1,20 +1,24 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
 
-// Compact weather card on the main dashboard tab: condition icon, big
-// temperature and condition text. Clicking jumps to the Weather tab.
+// Compact weather card on the main dashboard tab: 57.6pt condition icon,
+// headline temperature and up to two lines of condition text, on a 42px
+// rounded surfaceContainer card.
 StyledRect {
     id: root
 
-    radius: Appearance.radii.cardLarge
-    color: Colors.surface_container
+    property bool paneActive: true
 
     readonly property bool hasData: Weather.enabled && Weather.current !== null
 
     signal clicked
+
+    radius: 42
+    color: Colors.surface_container
+    implicitHeight: contentItem.implicitHeight + 40
 
     function tempText(value): string {
         if (value === null || value === undefined || !isFinite(Number(value)))
@@ -39,65 +43,76 @@ StyledRect {
     }
 
     Item {
-        anchors.fill: parent
-        anchors.margins: 16
+        id: contentItem
 
-        RowLayout {
-            anchors.fill: parent
+        anchors.centerIn: parent
+        implicitWidth: iconItem.implicitWidth + info.implicitWidth + info.anchors.leftMargin
+        implicitHeight: Math.max(iconItem.implicitHeight, info.implicitHeight)
+
+        DIcon {
+            id: iconItem
+
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
             visible: root.hasData
-            spacing: 10
-
-            MaterialIcon {
-                icon: Weather.current ? Weather.current.icon : "cloud"
-                size: 52
-                color: Colors.secondary
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                Text {
-                    text: Weather.current ? root.tempText(Weather.current.temp) : "--°"
-                    color: Colors.primary
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 38
-                    font.weight: Appearance.fonts.weightLight
-                    lineHeight: 0.95
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: Weather.current ? Weather.current.text : ""
-                    color: Colors.on_surface
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: Appearance.fonts.secondary
-                    font.weight: Appearance.fonts.weightMedium
-                    elide: Text.ElideRight
-                }
-            }
+            icon: Weather.current ? Weather.current.icon : "cloud"
+            size: 36 * 1.6
+            color: Colors.secondary
         }
 
-        RowLayout {
-            anchors.fill: parent
+        DIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
             visible: !root.hasData
-            spacing: 10
+            icon: Weather.enabled && Weather.hasLocation ? "cloud_off" : "location_off"
+            size: 36
+            color: Colors.on_surface_variant
+        }
 
-            MaterialIcon {
-                icon: Weather.enabled && Weather.hasLocation ? "cloud_off" : "location_off"
-                size: 36
-                color: Colors.on_surface_variant
+        Column {
+            id: info
+
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: root.hasData ? iconItem.right : parent.left
+            anchors.leftMargin: root.hasData ? 20 : 12
+            spacing: 4
+
+            DText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.hasData
+                animate: true
+                text: root.hasData ? root.tempText(Weather.current.temp) : "--°"
+                color: Colors.primary
+                size: 28
+                weight: Font.DemiBold
+                horizontalAlignment: Text.AlignHCenter
             }
 
-            Text {
-                Layout.fillWidth: true
+            DText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.hasData
+                animate: true
+                text: Weather.current ? Weather.current.text : ""
+                size: 12
+                color: Colors.on_surface
+                elide: Text.ElideRight
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+                horizontalAlignment: Text.AlignHCenter
+                width: Math.min(implicitWidth, 275 - iconItem.implicitWidth - 20 - 32)
+            }
+
+            DText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: !root.hasData
                 text: root.message()
+                size: 12
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: Appearance.fonts.caption
+                horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
+                width: Math.min(implicitWidth, 275 - 36 - 12 - 52)
             }
         }
     }

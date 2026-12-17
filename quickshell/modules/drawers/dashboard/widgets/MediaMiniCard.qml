@@ -3,149 +3,131 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
 
-// Tall media mini-card on the main dashboard tab: cover art inside a
-// half-circle progress arc, track info and transport controls. Clicking the
-// cover jumps to the Media tab.
+// Tall media mini-card on the main dashboard tab, matching the reference:
+// cover art in a rotating cookie-12 shape inside a wavy half-circle progress
+// arc, title/album/artist stack and previous / play / next buttons.
 StyledRect {
     id: root
 
-    radius: Appearance.radii.cardLarge
-    color: Colors.surface_container
-
+    property bool paneActive: true
     readonly property bool hasPlayer: Player.available
-    readonly property bool hasArt: Player.artUrl.length > 0 && coverImage.status === Image.Ready
+    readonly property string titleText: root.hasPlayer ? (Player.title || "Unknown title") : "No media"
+    readonly property string albumText: root.hasPlayer ? (Player.album || "Unknown album") : "No media"
+    readonly property string artistText: root.hasPlayer ? (Player.artist || "Unknown artist") : "No media"
 
     signal mediaClicked
 
-    ColumnLayout {
+    radius: 56
+    color: Colors.surface_container
+
+    Item {
+        id: media
+
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 6
 
-        Item {
-            Layout.alignment: Qt.AlignHCenter
-            implicitWidth: 150
-            implicitHeight: 150
+        DashCircularProgress {
+            id: prog
 
-            ArcGauge {
-                anchors.centerIn: parent
-                width: 150
-                height: 150
-                value: Player.progress
-                strokeWidth: 6
-                startAngle: -180
-                sweepAngle: 180
-                progressColor: Colors.primary
-                trackColor: Colors.surface_container_highest
-                showTrack: true
-            }
-
-            Item {
-                anchors.centerIn: parent
-                width: 126
-                height: 126
-
-                StyledRect {
-                    anchors.fill: parent
-                    radius: 20
-                    color: Colors.surface_container_high
-                    visible: !root.hasArt
-
-                    MaterialIcon {
-                        anchors.centerIn: parent
-                        icon: "music_note"
-                        size: 48
-                        color: Colors.on_surface_variant
-                    }
-                }
-
-                RoundedImage {
-                    id: coverImage
-                    anchors.fill: parent
-                    visible: root.hasArt
-                    radius: 20
-                    source: Player.artUrl
-                    sourceSize: Qt.size(256, 256)
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.mediaClicked()
-                }
-            }
-        }
-
-        Text {
-            Layout.fillWidth: true
-            Layout.topMargin: 4
-            horizontalAlignment: Text.AlignHCenter
-            text: root.hasPlayer ? (Player.title || "Unknown title") : "No media"
-            color: Colors.primary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 14
-            font.weight: Appearance.fonts.weightMedium
-            elide: Text.ElideRight
-        }
-
-        Text {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            text: root.hasPlayer ? (Player.artist || "Unknown artist") : "Nothing playing"
-            color: Colors.secondary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: Appearance.fonts.caption
-            elide: Text.ElideRight
-        }
-
-        Text {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            visible: root.hasPlayer && Player.album.length > 0
-            text: Player.album
-            color: Colors.outline
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 11
-            elide: Text.ElideRight
-        }
-
-        Item { Layout.fillHeight: true }
-
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
+            anchors.centerIn: cover
+            implicitSize: cover.width + 4 + media.progThickness * 2
+            width: implicitSize
+            height: implicitSize
+            strokeWidth: 6
             spacing: 8
+            fgColour: Colors.primary
+            bgColour: Colors.secondary_container
+            startAngle: -90 - sweepAngle / 2
+            sweepAngle: 180
+            value: Player.length > 0 ? (Player.position % Player.length) / Player.length : 0
+            wavy: true
+            waveFrequency: 8
+            waveDuration: 2000
+            wavePaused: !Player.playing
+        }
 
-            IconButton {
-                diameter: 34
-                iconSize: 20
-                icon: "skip_previous"
-                background: Colors.surface_container_high
-                foreground: Colors.on_surface
-                enabled: Player.canPrevious
-                onClicked: Player.previous()
-            }
+        readonly property real progThickness: 6 * (1 + 0.5) * 2
 
-            IconButton {
-                diameter: 44
-                iconSize: 24
-                icon: Player.playing ? "pause" : "play_arrow"
-                background: Colors.primary_container
-                foreground: Colors.on_primary_container
-                enabled: Player.canToggle
-                onClicked: Player.toggle()
-            }
+        CoverShape {
+            id: cover
 
-            IconButton {
-                diameter: 34
-                iconSize: 20
-                icon: "skip_next"
-                background: Colors.surface_container_high
-                foreground: Colors.on_surface
-                enabled: Player.canNext
-                onClicked: Player.next()
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.topMargin: 12 + 4 + media.progThickness
+            anchors.leftMargin: 12 + 4 + media.progThickness
+            anchors.rightMargin: 12 + 4 + media.progThickness
+            implicitHeight: width
+            height: width
+            shape: "Cookie12Sided"
+            source: Player.artUrl
+            playing: Player.playing && root.paneActive
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.mediaClicked()
             }
+        }
+
+        DText {
+            id: title
+
+            anchors.top: cover.bottom
+            anchors.topMargin: 12
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - 32
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: root.titleText
+            color: Colors.primary
+            size: 14
+            weight: Font.Medium
+            animate: true
+        }
+
+        DText {
+            id: album
+
+            anchors.top: title.bottom
+            anchors.topMargin: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - 32
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: root.albumText
+            color: Colors.outline
+            size: 12
+            animate: true
+        }
+
+        DText {
+            id: artist
+
+            anchors.top: album.bottom
+            anchors.topMargin: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - 32
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: root.artistText
+            color: Colors.secondary
+            size: 12
+            animate: true
+        }
+
+        MediaControls {
+            id: controls
+
+            compact: true
+            anchors.top: artist.bottom
+            anchors.topMargin: 12
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
         }
     }
 }

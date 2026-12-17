@@ -3,83 +3,91 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
+import "../common/Units.js" as Units
 
-// Memory card on the Performance tab: open-bottom ring with percentage and
-// used label inside, plus used / total GB below.
+// Memory card matching the reference: 12px rounded surfaceContainer card,
+// memory_alt header, 270-degree tertiary ring with percentage and "Used"
+// inside, and used / total GiB below.
 StyledRect {
     id: root
 
-    radius: 22
+    readonly property color accent: Colors.tertiary
+
+    radius: 12
     color: Colors.surface_container
+    implicitWidth: layout.implicitWidth + 32 * 2
+    implicitHeight: layout.implicitHeight + 16 * 2
 
     ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 14
-        spacing: 2
+        id: layout
+
+        anchors.centerIn: parent
+        spacing: 4
 
         RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 6
+            Layout.leftMargin: -4
+            spacing: 8
 
-            MaterialIcon {
+            DIcon {
                 icon: "memory_alt"
                 size: 18
-                color: Colors.tertiary
+                fill: 1
+                weight: 600
+                color: root.accent
             }
 
-            Text {
+            DText {
                 text: "Memory"
+                size: 16
+                weight: Font.Medium
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 14
-                font.weight: Appearance.fonts.weightMedium
             }
         }
 
-        ArcGauge {
+        DashCircularProgress {
+            Layout.topMargin: 16
             Layout.alignment: Qt.AlignHCenter
-            Layout.fillHeight: true
-            Layout.preferredWidth: 108
-            Layout.preferredHeight: 108
-            Layout.maximumWidth: 108
-            Layout.maximumHeight: 108
+            implicitSize: innerUsage.implicitHeight + thickness + 20 * 2
+            width: implicitSize
+            height: implicitSize
             value: SysMon.ramPercent / 100
-            strokeWidth: 8
             startAngle: -225
             sweepAngle: 270
-            progressColor: Colors.tertiary
-            trackColor: Colors.surface_container_highest
+            strokeWidth: 8
+            spacing: 8
+            bgColour: Colors.secondary_container
+            fgColour: root.accent
 
             ColumnLayout {
-                anchors.centerIn: parent
-                spacing: -4
+                id: innerUsage
 
-                Text {
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: 4
+                spacing: 0
+
+                DText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Math.round(SysMon.ramPercent) + "%"
-                    color: Colors.tertiary
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 24
-                    font.weight: Appearance.fonts.weightMedium
+                    text: Units.percentOne(SysMon.ramPercent / 100)
+                    size: 22
+                    weight: Font.Medium
+                    color: root.accent
                 }
 
-                Text {
+                DText {
                     Layout.alignment: Qt.AlignHCenter
                     text: "Used"
+                    size: 12
                     color: Colors.on_surface_variant
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 11
                 }
             }
         }
 
-        Text {
+        DText {
             Layout.alignment: Qt.AlignHCenter
-            text: SysMon.ramUsedGb.toFixed(1) + " / " + SysMon.ramTotalGb.toFixed(1) + " GB"
+            text: Units.formatKibUsage(SysMon.ramUsedGb * 1073741824, SysMon.ramTotalGb * 1073741824)
+            size: 14
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 12
-            font.weight: Appearance.fonts.weightMedium
         }
     }
 }

@@ -3,65 +3,95 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
+import "../common/Units.js" as Units
 
-// Network card on the Performance tab: upload/download graph, current speeds
-// and session totals from NetworkUsage.
+// Network card matching the reference (390x220, 28px radius): header, a
+// borderless two-line sparkline with soft gradient fills (upload secondary
+// first, download tertiary in front), and Download / Upload / Total rows.
 StyledRect {
     id: root
 
-    radius: 22
+    radius: 28
     color: Colors.surface_container
+    implicitWidth: 390
+    implicitHeight: 220
 
-    function formatSpeed(bytesPerSecond): string {
-        const value = Math.max(0, Number(bytesPerSecond) || 0);
-        if (value < 1024)
-            return Math.round(value) + " B/s";
-        if (value < 1048576)
-            return (value / 1024).toFixed(value < 10240 ? 1 : 0) + " KB/s";
-        if (value < 1073741824)
-            return (value / 1048576).toFixed(value < 10485760 ? 1 : 0) + " MB/s";
-        return (value / 1073741824).toFixed(1) + " GB/s";
+    property real smoothMax: 1024
+    property real slideProgress: 0
+    property real targetMax: 1024
+
+    onTargetMaxChanged: slideRestart.restart()
+
+    Behavior on smoothMax {
+        NumberAnimation {
+            duration: Appearance.anim.defaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.anim.defaultSpatialCurve
+        }
     }
 
-    function formatTotal(bytes): string {
-        const value = Math.max(0, Number(bytes) || 0);
-        if (value < 1024)
-            return Math.round(value) + " B";
-        if (value < 1048576)
-            return (value / 1024).toFixed(0) + " KB";
-        if (value < 1073741824)
-            return (value / 1048576).toFixed(1) + " MB";
-        return (value / 1073741824).toFixed(2) + " GB";
+    Connections {
+        target: NetworkUsage
+
+        function onDownloadHistoryChanged() {
+            root.updateTargetMax();
+        }
+        function onUploadHistoryChanged() {
+            root.updateTargetMax();
+        }
+    }
+
+    function updateTargetMax(): void {
+        const down = NetworkUsage.downloadHistory ?? [];
+        const up = NetworkUsage.uploadHistory ?? [];
+        let peak = 1024;
+        for (const v of down)
+            peak = Math.max(peak, Number(v) || 0);
+        for (const v of up)
+            peak = Math.max(peak, Number(v) || 0);
+        root.targetMax = peak;
+        root.smoothMax = peak;
+    }
+
+    function formatRate(bytes): string {
+        return Units.formatBytes(bytes, true);
+    }
+
+    function formatTotalRate(down, up): string {
+        return "↓" + Units.formatBytes(down, false) + " ↑" + Units.formatBytes(up, false);
     }
 
     ColumnLayout {
+        id: layout
+
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 3
+        anchors.margins: 16
+        anchors.bottomMargin: 12
+        spacing: 0
 
         RowLayout {
-            spacing: 6
+            spacing: 8
 
-            MaterialIcon {
+            DIcon {
                 icon: "swap_vert"
                 size: 18
                 color: Colors.primary
             }
 
-            Text {
+            DText {
                 text: "Network"
+                size: 16
+                weight: Font.Medium
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 14
-                font.weight: Appearance.fonts.weightMedium
             }
         }
 
         Item {
+            Layout.topMargin: 12
+            Layout.bottomMargin: 8
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: 54
-            Layout.topMargin: 2
 
             Canvas {
                 id: graph
@@ -77,35 +107,18 @@ StyledRect {
 
                     const down = NetworkUsage.downloadHistory ?? [];
                     const up = NetworkUsage.uploadHistory ?? [];
-                    const samples = Math.max(2, NetworkUsage.maxSamples);
-                    let peak = 1024;
-                    for (const value of down)
-                        peak = Math.max(peak, Number(value) || 0);
-                    for (const value of up)
-                        peak = Math.max(peak, Number(value) || 0);
-                    const maxValue = peak * 1.15;
+                    const historyLength = Math.max(2, NetworkUsage.maxSamples);
+                    const maxValue = Math.max(1, root.smoothMax);
+                    const stepX = w / (historyLength - 1);
 
-                    ctx.strokeStyle = Colors.outline_variant;
-                    ctx.globalAlpha = 0.35;
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(0, h - 0.5);
-                    ctx.lineTo(w, h - 0.5);
-                    ctx.moveTo(0, 0.5);
-                    ctx.lineTo(w, 0.5);
-                    ctx.stroke();
-                    ctx.globalAlpha = 1;
-
-                    function drawSeries(data, color, fillAlpha): void {
+                    function drawLine(data, color, fillAlpha): void {
                         if (!data || data.length < 2)
                             return;
-                        const step = w / (samples - 1);
-                        const offset = samples - data.length;
+                        const startX = w - (data.length - 1) * stepX - stepX * root.slideProgress + stepX;
                         ctx.beginPath();
                         for (let i = 0; i < data.length; i++) {
-                            const x = Math.max(0, Math.min(w, (offset + i) * step));
-                            const clamped = Math.max(0, Math.min(maxValue, Number(data[i]) || 0));
-                            const y = h - (clamped / maxValue) * (h - 2) - 1;
+                            const x = startX + i * stepX;
+                            const y = h - ((Number(data[i]) || 0) / maxValue) * h;
                             if (i === 0)
                                 ctx.moveTo(x, y);
                             else
@@ -113,12 +126,13 @@ StyledRect {
                         }
                         ctx.strokeStyle = color;
                         ctx.lineWidth = 2;
-                        ctx.lineJoin = "round";
                         ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
                         ctx.stroke();
 
-                        ctx.lineTo(Math.min(w, (offset + data.length - 1) * step), h);
-                        ctx.lineTo(Math.max(0, offset * step), h);
+                        const lastX = startX + (data.length - 1) * stepX;
+                        ctx.lineTo(lastX, h);
+                        ctx.lineTo(startX, h);
                         ctx.closePath();
                         ctx.globalAlpha = fillAlpha;
                         ctx.fillStyle = color;
@@ -126,103 +140,106 @@ StyledRect {
                         ctx.globalAlpha = 1;
                     }
 
-                    drawSeries(down, Colors.tertiary, 0.18);
-                    drawSeries(up, Colors.secondary, 0.14);
+                    drawLine(up, Colors.secondary, 0.15);
+                    drawLine(down, Colors.tertiary, 0.2);
                 }
             }
 
-            Text {
+            DText {
                 anchors.centerIn: parent
                 visible: (NetworkUsage.downloadHistory ?? []).length < 2
-                text: "Collecting data…"
-                color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 11
+                text: "Collecting data..."
+                size: 12
+                color: Colors.outline
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
 
-            MaterialIcon {
+            DIcon {
                 icon: "download"
-                size: 15
+                size: 18
                 color: Colors.tertiary
             }
 
-            Text {
+            DText {
                 text: "Download"
+                size: 12
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 11
             }
 
             Item { Layout.fillWidth: true }
 
-            Text {
-                text: root.formatSpeed(NetworkUsage.downloadSpeed)
+            DText {
+                text: root.formatRate(NetworkUsage.downloadSpeed)
+                size: 12
+                weight: Font.Medium
                 color: Colors.tertiary
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 12
-                font.weight: Appearance.fonts.weightMedium
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
 
-            MaterialIcon {
+            DIcon {
                 icon: "upload"
-                size: 15
+                size: 18
                 color: Colors.secondary
             }
 
-            Text {
+            DText {
                 text: "Upload"
+                size: 12
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 11
             }
 
             Item { Layout.fillWidth: true }
 
-            Text {
-                text: root.formatSpeed(NetworkUsage.uploadSpeed)
+            DText {
+                text: root.formatRate(NetworkUsage.uploadSpeed)
+                size: 12
+                weight: Font.Medium
                 color: Colors.secondary
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 12
-                font.weight: Appearance.fonts.weightMedium
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
 
-            MaterialIcon {
+            DIcon {
                 icon: "history"
-                size: 14
+                size: 18
                 color: Colors.on_surface_variant
             }
 
-            Text {
+            DText {
                 text: "Total"
+                size: 12
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 11
             }
 
             Item { Layout.fillWidth: true }
 
-            Text {
-                text: "↓" + root.formatTotal(NetworkUsage.downloadTotal) + " ↑" + root.formatTotal(NetworkUsage.uploadTotal)
+            DText {
+                text: root.formatTotalRate(NetworkUsage.downloadTotal, NetworkUsage.uploadTotal)
+                size: 12
                 color: Colors.on_surface_variant
-                font.family: Appearance.fonts.ui
-                font.pixelSize: 11
             }
         }
+    }
+
+    NumberAnimation {
+        id: slideRestart
+        target: root
+        property: "slideProgress"
+        from: 0
+        to: 1
+        duration: Math.max(250, Config.dashboard.resources.intervalMs || 2000)
+        easing.type: Easing.Linear
     }
 
     Connections {
@@ -232,14 +249,15 @@ StyledRect {
         function onMaxSamplesChanged() { graph.requestPaint(); }
     }
 
-    onWidthChanged: graph.requestPaint()
-    onHeightChanged: graph.requestPaint()
+    Connections {
+        target: root
+        function onSmoothMaxChanged() { graph.requestPaint(); }
+        function onSlideProgressChanged() { graph.requestPaint(); }
+    }
 
     Connections {
         target: Colors
-        function onPrimaryChanged() { graph.requestPaint(); }
-        function onSecondaryChanged() { graph.requestPaint(); }
         function onTertiaryChanged() { graph.requestPaint(); }
-        function onOutlineVariantChanged() { graph.requestPaint(); }
+        function onSecondaryChanged() { graph.requestPaint(); }
     }
 }

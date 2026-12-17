@@ -3,58 +3,84 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
 
-// Month calendar card on the main dashboard tab (Monday-first). Chevrons or
-// the scroll wheel change the month; clicking the month name returns to the
-// current month. Today is highlighted with a primary circle.
+// Month calendar card matching the reference: circle text nav buttons,
+// 12pt weekday header, Sunday-first month grid with 12pt day numbers, dimmed
+// adjacent-month days and a Sun-shaped primary highlight behind today.
 StyledRect {
     id: root
 
-    radius: Appearance.radii.card
-    color: Colors.surface_container
+    property bool paneActive: true
 
     property int viewYear: new Date().getFullYear()
     property int viewMonth: new Date().getMonth()
     property date today: new Date()
 
+    property real animTranslate: 0
+    property real animOpacity: 1
+    property int animDirection: 1
+    property int pendingYear: 0
+    property int pendingMonth: 0
+
     readonly property var monthNames: [
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December"
     ]
-    readonly property var weekdayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    readonly property var weekdayNames: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     readonly property bool viewingCurrentMonth: root.viewYear === root.today.getFullYear()
         && root.viewMonth === root.today.getMonth()
 
-    readonly property var cells: {
+    readonly property var monthData: {
         const first = new Date(root.viewYear, root.viewMonth, 1);
-        const offset = (first.getDay() + 6) % 7;
-        const out = [];
-        for (let i = 0; i < 42; i++) {
-            const d = new Date(root.viewYear, root.viewMonth, 1 - offset + i);
-            const weekday = d.getDay();
-            out.push({
-                day: d.getDate(),
-                inMonth: d.getMonth() === root.viewMonth && d.getFullYear() === root.viewYear,
+        const offset = first.getDay();
+        const daysInMonth = new Date(root.viewYear, root.viewMonth + 1, 0).getDate();
+        const weeks = Math.ceil((offset + daysInMonth) / 7);
+        const cells = [];
+        const todayYear = root.today.getFullYear();
+        const todayMonth = root.today.getMonth();
+        const todayDate = root.today.getDate();
+        for (let i = 0; i < weeks * 7; i++) {
+            const date = new Date(root.viewYear, root.viewMonth, 1 - offset + i);
+            const weekday = date.getDay();
+            cells.push({
+                day: date.getDate(),
+                inMonth: date.getMonth() === root.viewMonth && date.getFullYear() === root.viewYear,
                 weekend: weekday === 0 || weekday === 6,
-                today: d.getFullYear() === root.today.getFullYear()
-                    && d.getMonth() === root.today.getMonth()
-                    && d.getDate() === root.today.getDate()
+                today: date.getFullYear() === todayYear && date.getMonth() === todayMonth && date.getDate() === todayDate
             });
         }
-        return out;
+        return { weeks: weeks, cells: cells };
     }
 
     function changeMonth(step: int): void {
-        const next = new Date(root.viewYear, root.viewMonth + step, 1);
-        root.viewYear = next.getFullYear();
-        root.viewMonth = next.getMonth();
+        if (monthAnim.running)
+            return;
+        const target = new Date(root.viewYear, root.viewMonth + step, 1);
+        const dir = target > new Date(root.viewYear, root.viewMonth, 1) ? -1 : 1;
+        root.animateTo(target.getFullYear(), target.getMonth(), dir);
     }
 
     function goToday(): void {
+        if (monthAnim.running || root.viewingCurrentMonth)
+            return;
         const now = new Date();
-        root.viewYear = now.getFullYear();
-        root.viewMonth = now.getMonth();
+        const current = new Date(root.viewYear, root.viewMonth, 1);
+        const target = new Date(now.getFullYear(), now.getMonth(), 1);
+        const dir = target > current ? -1 : 1;
+        root.animateTo(now.getFullYear(), now.getMonth(), dir);
     }
+
+    function animateTo(year: int, month: int, direction: int): void {
+        root.pendingYear = year;
+        root.pendingMonth = month;
+        root.animDirection = direction;
+        monthAnim.restart();
+    }
+
+    radius: 28
+    color: Colors.surface_container
+    implicitHeight: inner.implicitHeight + 16 * 2
 
     onTodayChanged: {
         if (root.viewingCurrentMonth) {
@@ -63,14 +89,63 @@ StyledRect {
         }
     }
 
+    SequentialAnimation {
+        id: monthAnim
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "animTranslate"
+                to: 28 * root.animDirection
+                duration: 150
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.fastEffectsCurve
+            }
+            NumberAnimation {
+                target: root
+                property: "animOpacity"
+                to: 0
+                duration: 150
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.fastEffectsCurve
+            }
+        }
+        ScriptAction {
+            script: {
+                root.viewYear = root.pendingYear;
+                root.viewMonth = root.pendingMonth;
+                root.animTranslate = -28 * root.animDirection;
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "animTranslate"
+                to: 0
+                duration: 250
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+            }
+            NumberAnimation {
+                target: root
+                property: "animOpacity"
+                to: 1
+                duration: 250
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.anim.defaultEffectsCurve
+            }
+        }
+    }
+
     Timer {
         interval: 60000
         repeat: true
-        running: true
+        running: root.visible
         onTriggered: root.today = new Date()
     }
 
     WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
             if (event.angleDelta.y > 0)
                 root.changeMonth(-1);
@@ -79,155 +154,162 @@ StyledRect {
         }
     }
 
-    ColumnLayout {
+    Item {
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 2
+        anchors.margins: 16
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 2
+        ColumnLayout {
+            id: inner
 
-            NavButton {
-                icon: "chevron_left"
-                onClicked: root.changeMonth(-1)
+            anchors.fill: parent
+            spacing: 4
+
+            RowLayout {
+                id: monthNavigationRow
+
+                Layout.fillWidth: true
+                spacing: 4
+
+                DashIconButton {
+                    type: DashIconButton.Text
+                    isRound: true
+                    icon: "chevron_left"
+                    iconSize: 15
+                    iconWeight: 700
+                    padding: 8
+                    onClicked: root.changeMonth(-1)
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    implicitWidth: monthLabel.implicitWidth + 32
+                    implicitHeight: monthLabel.implicitHeight + 8
+
+                    DashState {
+                        anchors.fill: parent
+                        radius: 20
+                        color: Colors.primary
+                        disabled: root.viewingCurrentMonth || monthAnim.running
+                        onClicked: root.goToday()
+                    }
+
+                    DText {
+                        id: monthLabel
+
+                        anchors.centerIn: parent
+                        opacity: root.animOpacity
+                        transform: Translate { x: root.animTranslate }
+                        text: root.monthNames[root.viewMonth] + " " + root.viewYear
+                        color: Colors.primary
+                        size: 14
+                        weight: Font.Medium
+                    }
+                }
+
+                DashIconButton {
+                    type: DashIconButton.Text
+                    isRound: true
+                    icon: "chevron_right"
+                    iconSize: 15
+                    iconWeight: 700
+                    padding: 8
+                    onClicked: root.changeMonth(1)
+                }
             }
 
             Item {
                 Layout.fillWidth: true
-                implicitHeight: 26
+                implicitHeight: weekdayRow.implicitHeight
 
-                StateLayer {
-                    radius: 13
-                    tint: Colors.primary
-                    hovered: monthMouse.containsMouse
-                    pressed: monthMouse.pressed
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: root.monthNames[root.viewMonth] + " " + root.viewYear
-                    color: Colors.primary
-                    font.family: Appearance.fonts.ui
-                    font.pixelSize: 14
-                    font.weight: Appearance.fonts.weightMedium
-                }
-
-                MouseArea {
-                    id: monthMouse
+                Row {
+                    id: weekdayRow
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.goToday()
-                }
-            }
 
-            NavButton {
-                icon: "chevron_right"
-                onClicked: root.changeMonth(1)
-            }
-        }
+                    Repeater {
+                        model: root.weekdayNames
 
-        Item {
-            Layout.fillWidth: true
-            implicitHeight: 18
+                        Item {
+                            id: weekdayCell
 
-            Row {
-                anchors.fill: parent
+                            required property int index
+                            required property string modelData
 
-                Repeater {
-                    model: root.weekdayNames
+                            width: weekdayRow.width / 7
+                            height: weekdayLabel.implicitHeight
 
-                    Text {
-                        required property int index
-                        required property string modelData
-                        width: parent.width / 7
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: modelData
-                        color: index >= 5 ? Colors.tertiary : Colors.on_surface
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: 11
-                        font.weight: Appearance.fonts.weightMedium
+                            DText {
+                                id: weekdayLabel
+                                anchors.centerIn: parent
+                                text: weekdayCell.modelData
+                                size: 12
+                                weight: Font.Medium
+                                color: weekdayCell.index === 0 || weekdayCell.index === 6 ? Colors.tertiary : Colors.on_surface
+                            }
+                        }
                     }
                 }
             }
-        }
 
-        Grid {
-            id: dayGrid
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: dayGrid.implicitHeight
+                clip: false
 
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            columns: 7
-            spacing: 0
+                DText {
+                    id: dayMetric
+                    visible: false
+                    text: "30"
+                    size: 12
+                }
 
-            Repeater {
-                model: root.cells
+                Grid {
+                    id: dayGrid
 
-                Item {
-                    id: dayCell
+                    width: parent.width
+                    columns: 7
+                    columnSpacing: 3
+                    rowSpacing: 3
+                    opacity: root.animOpacity
+                    transform: Translate { x: root.animTranslate }
 
-                    required property var modelData
+                    Repeater {
+                        model: root.monthData.cells
 
-                    width: dayGrid.width / 7
-                    height: dayGrid.height / 6
+                        Item {
+                            id: dayCell
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        radius: 12
-                        color: Colors.primary
-                        visible: dayCell.modelData.today
-                    }
+                            required property var modelData
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: dayCell.modelData.day
-                        color: dayCell.modelData.today
-                            ? Colors.on_primary
-                            : (dayCell.modelData.weekend ? Colors.tertiary : Colors.on_surface_variant)
-                        opacity: dayCell.modelData.inMonth || dayCell.modelData.today ? 1 : 0.35
-                        font.family: Appearance.fonts.ui
-                        font.pixelSize: 12
-                        font.weight: dayCell.modelData.today
-                            ? Appearance.fonts.weightMedium
-                            : Appearance.fonts.weightRegular
+                            readonly property real cellWidth: (dayGrid.width - 6 * 3) / 7
+                            readonly property real cellHeight: dayMetric.implicitHeight + 8
+                            readonly property real shapeSize: cellHeight + 8
+
+                            width: cellWidth
+                            height: cellHeight
+
+                            M3Shape {
+                                visible: dayCell.modelData.today
+                                x: (dayCell.cellWidth - dayCell.shapeSize) / 2
+                                y: -5
+                                implicitSize: dayCell.shapeSize
+                                shape: "Sunny"
+                                color: Colors.primary
+                            }
+
+                            DText {
+                                anchors.centerIn: parent
+                                text: dayCell.modelData.day
+                                color: dayCell.modelData.today
+                                    ? Colors.on_primary
+                                    : (dayCell.modelData.weekend ? Colors.tertiary : Colors.on_surface_variant)
+                                size: 12
+                                opacity: dayCell.modelData.inMonth || dayCell.modelData.today ? 1 : 0.4
+                            }
+                        }
                     }
                 }
             }
-        }
-    }
-
-    component NavButton: Item {
-        id: nav
-
-        property string icon: ""
-        signal clicked
-
-        implicitWidth: 26
-        implicitHeight: 26
-
-        MaterialIcon {
-            anchors.centerIn: parent
-            icon: nav.icon
-            size: 18
-            color: Colors.on_surface_variant
-        }
-
-        StateLayer {
-            radius: 13
-            hovered: navMouse.containsMouse
-            pressed: navMouse.pressed
-        }
-
-        MouseArea {
-            id: navMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: nav.clicked()
         }
     }
 }

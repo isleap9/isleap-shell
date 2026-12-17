@@ -3,18 +3,19 @@ import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
+import "../common"
 
-// Vertical folding clock card on the main dashboard tab: HH / ••• / mm, with
-// optional seconds and AM/PM when the bar clock uses the 12h format.
+// Vertical folding clock card: HH / ••• / mm with tight negative margins,
+// optional seconds (dots + ss) and optional AM/PM when the bar clock uses the
+// 12-hour format. Numbers use the configured UI font at 28pt DemiBold.
 StyledRect {
     id: root
 
-    radius: Appearance.radii.card
-    color: Colors.surface_container
-
+    property bool paneActive: true
     property date now: new Date()
 
     readonly property bool twelveHour: Config.bar.clockFormat === "12h"
+    readonly property bool showSeconds: Config.dashboard.showClockSeconds
     readonly property string hourStr: {
         const h = root.now.getHours();
         if (!root.twelveHour)
@@ -25,71 +26,73 @@ StyledRect {
     readonly property string secondStr: String(root.now.getSeconds()).padStart(2, "0")
     readonly property string amPmStr: root.now.getHours() < 12 ? "AM" : "PM"
 
+    radius: 16
+    color: Colors.surface_container
+
     Timer {
         interval: 1000
         repeat: true
-        running: true
+        running: root.visible
         onTriggered: root.now = new Date()
     }
 
     ColumnLayout {
-        anchors.centerIn: parent
-        spacing: -6
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 0
 
-        Text {
+        DText {
             Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: -(font.pointSize * 0.4)
             text: root.hourStr
             color: Colors.secondary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 32
-            font.weight: Font.DemiBold
+            size: 28
+            weight: Font.DemiBold
         }
 
-        Text {
+        DText {
             Layout.alignment: Qt.AlignHCenter
             text: "•••"
             color: Colors.primary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 26
+            size: 28 * 0.9
         }
 
-        Text {
+        DText {
             Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: -(font.pointSize * 0.4)
             text: root.minuteStr
             color: Colors.secondary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 32
-            font.weight: Font.DemiBold
+            size: 28
+            weight: Font.DemiBold
         }
 
-        Text {
+        DText {
             Layout.alignment: Qt.AlignHCenter
-            visible: Config.dashboard.showClockSeconds
+            Layout.topMargin: -((28 * 0.9) * 0.4)
+            visible: root.showSeconds
             text: "•••"
             color: Colors.primary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 24
+            size: 28 * 0.9
         }
 
-        Text {
+        DText {
             Layout.alignment: Qt.AlignHCenter
-            visible: Config.dashboard.showClockSeconds
+            Layout.topMargin: -(28 * 0.4)
+            visible: root.showSeconds
             text: root.secondStr
             color: Colors.secondary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 28
-            font.weight: Font.DemiBold
+            size: 28
+            weight: Font.DemiBold
         }
 
-        Text {
+        DText {
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 8
             visible: root.twelveHour
             text: root.amPmStr
             color: Colors.primary
-            font.family: Appearance.fonts.ui
-            font.pixelSize: 16
-            font.weight: Font.DemiBold
+            size: 18
+            weight: Font.DemiBold
         }
     }
 }
