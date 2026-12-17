@@ -159,6 +159,17 @@ features that were deferred from the foundations slice.
   and estimates BPM from recent inter-onset intervals (median + smoothing,
   clamp 60–200, default 120), resetting after ~2 s of silence. Node tests cover
   default, synthetic 120 BPM pulses, silence reset, zero/malformed input.
+  - **Ownership/lifecycle**: `BeatTracker.active` is set by `Dashboard`'s
+    `syncServices`/tab-change handling to true only while the dashboard is
+    open, the main Dashboard tab is active, and `paths.mediaGif` resolves to a
+    non-empty existing path. While active it calls
+    `Audio.cava.acquire("dashboard-beat")` (so Cava runs on the main tab where
+    the GIF lives, not only on the Media tab); when inactive/destroyed it calls
+    `Audio.cava.release("dashboard-beat")` and resets the estimate to 120 BPM.
+    If the Media tab is active instead, `CoverVisualiser` owns
+    `"dashboard-visualiser"`; only one owner is active at a time, and Cava
+    stops when the dashboard closes. When Cava is unavailable/no frames arrive,
+    BPM stays at 120.
 - **Optional GIFs**: resolve `Config.paths.mediaGif` / `sessionGif`; empty or
   unreadable paths hide the slot (no warnings). Expand `~/` and accept
   absolute/`file://` paths.
@@ -191,9 +202,13 @@ features that were deferred from the foundations slice.
     `max(100, Config.osd.hideDelay || 2000)`.
   - `setHovered(bool)`: hovering the OSD/edge keeps it visible and cancels the
     hide timer; leaving restarts it. Hide timer only hides when not hovered.
-  - Keep `blockedByDrawer` suppression and expose `rows`/visibility helpers
-    (volume always, microphone when `enableMicrophone` and source available,
-    brightness when `enableBrightness` and brightness monitor available).
+  - Suppress/dismiss the OSD while any drawer is open
+    (`Drawers.current !== ""`, not just control center/audio) so the small
+    edge drawer never overlaps an open launcher/dashboard/power/control center;
+    when the last drawer closes the timer/arming rules resume.
+  - Expose `rows`/visibility helpers (volume always, microphone when
+    `enableMicrophone` and source available, brightness when `enableBrightness`
+    and brightness monitor available).
 - **Drawer (`Osd.qml`)**: keep the frame-attached surface/flare/mask geometry
   on the edge opposite the bar; make `fullHeight` dynamic for the visible
   slider rows (`24 + rows * 52 + (rows - 1) * 10`) and render a vertical stack
@@ -209,11 +224,20 @@ features that were deferred from the foundations slice.
   - Values shown as percentages; rows animate height/opacity when config
     visibility changes.
 - **Hover-to-show**: add an `osdEdgeSensor` in the edge sensor component along
-  the frame edge opposite the bar, covering the centered OSD height band and
-  the edge thickness; enabled when `Config.osd.enabled &&
-  Config.osd.showOnHover && Drawers.current === ""` (or not blocked). Hover
-  calls `OsdState.setHovered(true)` (showing the OSD) and leaving restarts the
-  hide timer. The OSD panel itself also feeds hover in/out to `OsdState`.
+  the frame edge opposite the bar, covering the centered OSD band (300 px
+  `fullWidth` on top/bottom edges, `fullHeight` on left/right edges) and the
+  edge thickness; enabled when `Config.osd.enabled && Config.osd.showOnHover
+  && Drawers.current === ""`. Hover calls `OsdState.setHovered(true)` (showing
+  the OSD) and leaving restarts the hide timer. The OSD panel itself also feeds
+  hover in/out to `OsdState`.
+  - **Shared-edge precedence**: when the OSD edge equals the dashboard edge
+    (bar on bottom) or launcher edge (bar on top), the OSD hover band wins inside
+    that centered band: the dashboard/launcher hover handlers ignore pointers
+    while inside the OSD band whenever the OSD sensor is enabled, so hovering
+    the center shows only the OSD and does not arm the drawer hover timer.
+    Outside the band the drawer hover handler works normally. Drag gestures on
+    those strips remain active regardless of the band (opening a drawer
+    dismisses the OSD); when the bar is left/right there is no shared edge.
 - When `osd.enabled` is false, the OSD never shows and its mask stays zero.
 - Split `Osd.qml` into geometry/background vs `OsdPanel.qml` to stay ≤300
   lines.
@@ -239,8 +263,10 @@ features that were deferred from the foundations slice.
     otherwise it dismisses after the delay. Keep hover-pause.
 - **Toasts (`ToastCard.qml` / `ToastContent.qml`)**:
   - Use `Config.notifications.clearThreshold` for swipe dismiss and
-    `expandThreshold` for vertical expand gesture; clamp threshold to a
-    sensible 0.05..1 range.
+    `expandThreshold` for vertical expand gesture. `clearThreshold` is a
+    fraction of toast width, clamped to 0.05..1 (default 0.3);
+    `expandThreshold` is a pixel distance, clamped to 1..200 px (default 20)
+    and used as `Math.abs(diffY) > threshold`.
   - Initial expanded state from `Config.notifications.openExpanded`.
   - `actionOnClick`: left click on the toast invokes the single non-default
     action when enabled (child buttons/links take precedence); middle click
@@ -355,6 +381,15 @@ Shell verification:
 - Use Caelestia's four configured session commands plus the fixed Lock card
   (Hibernate replaces the old hardcoded Suspend slot to use every
   `session.icons/commands` key); keep second-click confirmation.
+- `BeatTracker` owns its own Cava lease (`"dashboard-beat"`) only while the
+  main dashboard tab is active and a media GIF path is configured; otherwise
+  Cava is released and BPM returns to 120. `CoverVisualiser` owns
+  `"dashboard-visualiser"` on the Media tab.
+- On a shared edge, the centered OSD hover band takes precedence over drawer
+  hover inside that band; drag gestures stay active and any drawer open
+  dismisses/suppresses the OSD.
+- `notifications.clearThreshold` is a 0.05..1 width fraction;
+  `notifications.expandThreshold` remains a 1..200 px drag distance.
 - Exact BPM smoothing constants, filename choices for split components and
   helper signatures are left to the builder; keep pure logic testable.
 - Sidebar notification dock, notification persistence and settings UI controls
