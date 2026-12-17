@@ -45,12 +45,12 @@ function loadPages() {
     return context.pages;
 }
 
-test("catalog keeps the 14 existing page ids with perScreen flags and section grouping", () => {
+test("catalog keeps the 14 existing page ids plus tokens with perScreen flags and section grouping", () => {
     const pages = loadPages();
     const ids = pages.map(page => page.id);
 
     assert.deepEqual(ids, [
-        "appearance", "wallpaper", "animations",
+        "appearance", "wallpaper", "animations", "tokens",
         "bar", "monitors", "drawers", "notifications",
         "launcher", "dashboard", "files",
         "services", "keybinds", "cli", "about"
@@ -71,7 +71,7 @@ test("catalog keeps the 14 existing page ids with perScreen flags and section gr
     }
 
     const scoped = pages.filter(page => page.perScreen).map(page => page.id).sort();
-    assert.deepEqual(scoped, ["bar", "dashboard", "drawers", "launcher", "notifications"]);
+    assert.deepEqual(scoped, ["bar", "dashboard", "drawers", "launcher", "notifications", "tokens"]);
 
     const sections = [...new Set(pages.map(page => page.section))];
     assert.deepEqual(sections, ["Appearance", "Shell", "Features", "System"]);
@@ -79,7 +79,7 @@ test("catalog keeps the 14 existing page ids with perScreen flags and section gr
     for (const section of sections)
         bySection[section] = pages.filter(page => page.section === section).map(page => page.id);
     assert.deepEqual(bySection, {
-        Appearance: ["appearance", "wallpaper", "animations"],
+        Appearance: ["appearance", "wallpaper", "animations", "tokens"],
         Shell: ["bar", "monitors", "drawers", "notifications"],
         Features: ["launcher", "dashboard", "files"],
         System: ["services", "keybinds", "cli", "about"]
@@ -166,7 +166,7 @@ test("SettingsContent hosts header, banner, flickable loader and scrollbar with 
     assert.ok(lineCount(src) <= 300, `${contentRel}: ${lineCount(src)} lines`);
 });
 
-test("SettingsPageLoader maps all 14 existing page ids and falls back to PlaceholderPage", () => {
+test("SettingsPageLoader maps all existing page ids plus tokens and falls back to PlaceholderPage", () => {
     const src = read(loaderRel);
 
     assert.match(src, /^import QtQuick\s*$/m);
@@ -186,6 +186,7 @@ test("SettingsPageLoader maps all 14 existing page ids and falls back to Placeho
         notifications: "NotificationsPage",
         wallpaper: "WallpaperPage",
         animations: "AnimationsPage",
+        tokens: "TokensPage",
         keybinds: "KeybindsPage",
         cli: "CliPage",
         services: "ServicesPage",

@@ -34,6 +34,16 @@ var pages = [
         implemented: true
     },
     {
+        id: "tokens",
+        perScreen: true,
+        section: "Appearance",
+        title: "Tokens",
+        subtitle: "Corner radii, spacing, typography and global motion tokens",
+        icon: "tune",
+        keywords: "tokens design radii radius corners spacing typography font family motion duration curve easing override per monitor",
+        implemented: true
+    },
+    {
         id: "bar",
         perScreen: true,
         section: "Shell",

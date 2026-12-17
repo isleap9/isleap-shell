@@ -105,6 +105,12 @@ var entries = [
     { page: "animations", title: "Curve preset", description: "Material, smooth, snappy or linear easing", keywords: "animation curve easing preset bezier material smooth snappy linear" },
     { page: "animations", title: "Motion preview", description: "Preview standard and emphasized animations", keywords: "animation preview motion curve test" },
 
+    { page: "tokens", title: "Design tokens", description: "Radii, spacing, typography and motion token overrides", keywords: "tokens design override per monitor global tokens.json" },
+    { page: "tokens", title: "Corner radii", description: "Rounding tokens for cards, drawers, icons and flares", keywords: "radii radius corner rounding card drawer flare icon hover shape" },
+    { page: "tokens", title: "Spacing tokens", description: "Layout spacing steps from extra small to double extra large", keywords: "spacing gap padding layout xs sm md lg xl xxl" },
+    { page: "tokens", title: "Typography", description: "Interface and mono font families, text sizes and weights", keywords: "typography font fonts family ui mono terminal text size weight body caption clock" },
+    { page: "tokens", title: "Motion tokens", description: "Raw animation durations and cubic-bezier curves", keywords: "motion animation duration curve easing bezier spatial effects emphasized standard global" },
+
     { page: "keybinds", title: "Include keybinds", description: "How to include the generated Lua file", keywords: "keybind keybindings lua hyprland include dofile hypr-user" },
     { page: "keybinds", title: "Action keybinds", description: "Edit shell action key combinations", keywords: "keybind keybindings shortcuts actions launcher media brightness lock" },
     { page: "keybinds", title: "Custom keybinds", description: "Add your own key chord and command bindings", keywords: "keybind keybindings custom add new shortcut command exec lua hyprland" },

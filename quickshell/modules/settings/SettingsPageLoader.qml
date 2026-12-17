@@ -31,6 +31,8 @@ Loader {
             return wallpaperComp;
         case "animations":
             return animationsComp;
+        case "tokens":
+            return tokensComp;
         case "keybinds":
             return keybindsComp;
         case "cli":
@@ -56,6 +58,7 @@ Loader {
     Component { id: notificationsComp; NotificationsPage {} }
     Component { id: wallpaperComp; WallpaperPage {} }
     Component { id: animationsComp; AnimationsPage {} }
+    Component { id: tokensComp; TokensPage {} }
     Component { id: keybindsComp; KeybindsPage {} }
     Component { id: cliComp; CliPage {} }
     Component { id: servicesComp; ServicesPage {} }
