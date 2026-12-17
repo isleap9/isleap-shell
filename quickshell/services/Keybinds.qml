@@ -21,49 +21,49 @@ Singleton {
             label: "Open launcher",
             description: "Toggle the launcher drawer.",
             defaultKey: "SUPER + Space",
-            args: "toggle launcher"
+            args: "shell drawers toggle launcher"
         },
         {
             id: "dashboard",
             label: "Open dashboard",
             description: "Toggle the top-edge dashboard drawer.",
             defaultKey: "SUPER + X",
-            args: "toggle dashboard"
+            args: "shell drawers toggle dashboard"
         },
         {
             id: "files",
             label: "Open file manager",
             description: "Open a new file manager window (opens another window on each press).",
             defaultKey: "SUPER + E",
-            args: "files launch"
+            args: "shell files launch"
         },
         {
             id: "sidebar",
             label: "Control center",
             description: "Toggle the control center drawer.",
             defaultKey: "SUPER + N",
-            args: "toggle controlcenter"
+            args: "shell drawers toggle controlcenter"
         },
         {
             id: "settings",
             label: "Open settings",
             description: "Toggle the floating settings window.",
             defaultKey: "SUPER + P",
-            args: "settings toggle"
+            args: "shell settings toggle"
         },
         {
             id: "showall",
             label: "Show all panels",
             description: "Open the control center overview.",
             defaultKey: "SUPER + K",
-            args: "toggle controlcenter"
+            args: "shell drawers toggle controlcenter"
         },
         {
             id: "clearNotifs",
             label: "Clear notifications",
             description: "Dismiss all active notifications.",
             defaultKey: "CTRL + ALT + C",
-            args: "notifs clear",
+            args: "shell notifs clear",
             options: "{ locked = true }"
         },
         {
@@ -94,7 +94,7 @@ Singleton {
             label: "Play / pause media",
             description: "Toggle playback of the active media player.",
             defaultKey: "XF86AudioPlay",
-            args: "media play-pause",
+            args: "shell mpris playPause",
             options: "{ locked = true }"
         },
         {
@@ -102,7 +102,7 @@ Singleton {
             label: "Next track",
             description: "Skip to the next media track.",
             defaultKey: "XF86AudioNext",
-            args: "media next",
+            args: "shell mpris next",
             options: "{ locked = true }"
         },
         {
@@ -110,7 +110,7 @@ Singleton {
             label: "Previous track",
             description: "Go back to the previous media track.",
             defaultKey: "XF86AudioPrev",
-            args: "media prev",
+            args: "shell mpris previous",
             options: "{ locked = true }"
         },
         {
@@ -118,7 +118,7 @@ Singleton {
             label: "Stop media",
             description: "Stop the active media player.",
             defaultKey: "XF86AudioStop",
-            args: "media stop",
+            args: "shell mpris stop",
             options: "{ locked = true }"
         }
     ]

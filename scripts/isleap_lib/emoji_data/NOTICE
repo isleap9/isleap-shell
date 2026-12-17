@@ -1,0 +1,5 @@
+The bundled emoji/glyph list is taken from caelestia-dots/cli
+(https://github.com/caelestia-dots/cli, GPL-3.0), src/caelestia/data/emojis.txt,
+which aggregates EmojiBase (CC-BY-4.0) and Nerd Fonts glyph names (MIT).
+`isleap emoji --fetch` rebuilds ~/.local/share/isleap-shell/emojis.txt from
+those upstream datasets.

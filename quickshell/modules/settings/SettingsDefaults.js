@@ -4,6 +4,8 @@
 var appearance = {
     mode: "dark",
     schemeType: "scheme-tonal-spot",
+    schemeName: "dynamic",
+    schemeFlavour: "default",
     contrast: 0.0,
     avatar: "",
     animScale: 1.0,

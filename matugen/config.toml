@@ -1,10 +1,10 @@
-# Matugen configuration for isleap-shell (matugen v4 template syntax).
+# Matugen template configuration for isleap-shell (matugen v4 syntax).
 # Linked to ~/.config/matugen/config.toml by scripts/install.sh.
 #
-# The shell runs matugen through scripts/matugen-run.sh, which rewrites the
-# `enabled` flags below from Config.theming.apply.* and passes the generated
-# config to matugen with -c. Running `matugen image <path>` manually uses these
-# defaults (btop disabled, everything else enabled).
+# The isleap CLI's scheme engine (scripts/isleap_lib/theme.py) renders the
+# templates below directly and honours Config.theming.apply.*; Matugen itself
+# is only used for dynamic colour extraction (`matugen image --dry-run --json`).
+# scripts/matugen-run.sh remains as a legacy manual wrapper for these files.
 #
 # Include snippets for your existing app configs:
 #   kitty.conf:      include ./themes/isleap.conf

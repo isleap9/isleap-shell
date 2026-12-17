@@ -77,6 +77,12 @@ check_cmd cliphist cliphist
 check_cmd wl-copy wl-clipboard
 check_cmd wl-paste wl-clipboard
 check_cmd notify-send libnotify
+check_cmd grim grim
+check_cmd slurp slurp
+check_cmd fuzzel fuzzel
+check_cmd swappy swappy
+check_cmd gpu-screen-recorder gpu-screen-recorder
+check_cmd ffmpeg ffmpeg
 
 if command -v pacman >/dev/null 2>&1; then
     for pkg in qt6-multimedia qt6-multimedia-ffmpeg ttf-rubik-vf ttf-jetbrains-mono-nerd ttf-material-symbols-variable; do

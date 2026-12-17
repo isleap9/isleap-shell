@@ -18,6 +18,8 @@ ColumnLayout {
     function resetPage(): void {
         Config.appearance.mode = Defaults.appearance.mode;
         Config.appearance.schemeType = Defaults.appearance.schemeType;
+        Config.appearance.schemeName = Defaults.appearance.schemeName;
+        Config.appearance.schemeFlavour = Defaults.appearance.schemeFlavour;
         Config.appearance.contrast = Defaults.appearance.contrast;
         Config.appearance.avatar = Defaults.appearance.avatar;
         Config.theming.apply.quickshell = Defaults.themingApply.quickshell;

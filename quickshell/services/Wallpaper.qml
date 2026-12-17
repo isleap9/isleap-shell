@@ -5,15 +5,15 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Wallpaper + Matugen pipeline. Sets the wallpaper with awww (starting the
-// daemon if it is not running) and regenerates
-// ~/.local/state/isleap-shell/colors.json whenever the wallpaper, mode,
-// scheme type or contrast changes. Debounced so sliders don't spawn a
-// matugen process per pixel, and serialized so runs never overlap.
+// Wallpaper + scheme pipeline. Sets the wallpaper with awww (starting the
+// daemon if it is not running) and regenerates ~/.local/state/isleap-shell/colors.json
+// and app themes through the isleap CLI scheme engine whenever the wallpaper,
+// mode, scheme, variant or contrast changes. Debounced so sliders don't spawn a
+// process per pixel, and serialized so runs never overlap.
 Singleton {
     id: root
 
-    readonly property string matugenRunner: Quickshell.env("HOME") + "/Documents/GitHub/isleap-shell/scripts/matugen-run.sh"
+    readonly property string cliRunner: Quickshell.env("HOME") + "/Documents/GitHub/isleap-shell/scripts/isleap"
     readonly property string wallpaper: Config.appearance.wallpaper || ""
     readonly property string folder: {
         const configured = Config.appearance.wallpaperDir || "";
@@ -116,24 +116,29 @@ Singleton {
         }
         root.pending = false;
         root.busy = true;
-        const mode = Config.appearance.mode || "dark";
-        const scheme = Config.appearance.schemeType || "scheme-tonal-spot";
-        const contrast = Number(Config.appearance.contrast ?? 0);
         matugenProc.command = [
-            root.matugenRunner,
-            "image",
-            path,
-            "--mode",
-            mode,
-            "--type",
-            scheme,
-            "--contrast",
-            contrast.toFixed(2),
-            "--source-color-index",
-            "0",
+            root.cliRunner,
+            "scheme",
+            "apply",
             "--quiet"
         ];
         matugenProc.running = true;
+    }
+
+    IpcHandler {
+        target: "wallpaper"
+
+        function list(): string {
+            return root.folderImages.join("\n");
+        }
+
+        function get(): string {
+            return root.wallpaper;
+        }
+
+        function set(path: string): void {
+            root.setWallpaper(path);
+        }
     }
 
     Component.onCompleted: {
@@ -161,6 +166,14 @@ Singleton {
         }
 
         function onSchemeTypeChanged() {
+            root.schedule();
+        }
+
+        function onSchemeNameChanged() {
+            root.schedule();
+        }
+
+        function onSchemeFlavourChanged() {
             root.schedule();
         }
 

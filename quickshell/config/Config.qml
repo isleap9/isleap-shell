@@ -41,6 +41,8 @@ Singleton {
             property JsonObject appearance: JsonObject {
                 property string mode: "dark"
                 property string schemeType: "scheme-tonal-spot"
+                property string schemeName: "dynamic"
+                property string schemeFlavour: "default"
                 property real contrast: 0.0
                 property string wallpaper: ""
                 property string wallpaperDir: ""

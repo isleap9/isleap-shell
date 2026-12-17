@@ -1,0 +1,6 @@
+Preset scheme colour tables in this directory are taken from caelestia-dots/cli
+(https://github.com/caelestia-dots/cli, GPL-3.0), src/caelestia/data/schemes.
+
+They provide the named colour schemes and flavours exposed by the isleap CLI
+(`isleap scheme list`). The rest of isleap-shell is written independently; see
+the project notes for licensing details.

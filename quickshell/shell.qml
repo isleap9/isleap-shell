@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.config
 import qs.services
+import qs.modules
 import qs.modules.frame
 import qs.modules.settings
 import qs.modules.filemanager
@@ -20,6 +21,8 @@ ShellRoot {
     }
 
     SettingsWindow {}
+
+    Picker {}
 
     Variants {
         model: FileManager.windows

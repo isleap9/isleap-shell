@@ -5,18 +5,21 @@ A Material You desktop shell for Arch Linux + Hyprland, written in QML for
 border; the bar lives in that frame, and drawers grow out of it with concave
 flares instead of floating as separate windows.
 
-Matugen generates the Material 3 palette from the current wallpaper (set with
-awww) and recolors the shell and, optionally, Kitty, Starship, btop, GTK/Qt,
-KDE color schemes and Hyprland borders live.
+The `isleap` CLI owns the colour scheme (Caelestia-style named schemes and
+flavours plus a dynamic scheme generated from the current wallpaper via
+Matugen), renders every app template and recolors the shell and, optionally,
+Kitty, Starship, btop, GTK/Qt, KDE color schemes and Hyprland borders live.
+Wallpapers are applied with awww.
 
 ## Requirements
 
 Install with pacman/yay (names can vary; verify with `yay -Ss`):
 
 - Shell: `quickshell`, `qt6-multimedia`, `qt6-multimedia-ffmpeg`, `matugen`,
-  `awww`, `jq`, `python`
+  `awww`, `jq`, `python`, `python-pillow`
 - Desktop integration: `hyprland`, `hyprlock`, `hyprsunset`, `brightnessctl`,
-  `playerctl`, `cliphist`, `wl-clipboard`, `libnotify`
+  `playerctl`, `cliphist`, `wl-clipboard`, `libnotify`, `grim`, `slurp`,
+  `fuzzel`, `swappy`, `gpu-screen-recorder`, `ffmpeg`
 - Fonts: `ttf-rubik-vf`, `ttf-jetbrains-mono-nerd`, `ttf-material-symbols-variable`
 - Optional: `ddcutil` (external monitor brightness), `kitty` (monitor editor
   and "Open in terminal" from the file manager), `trash-cli` (Trash fallback
@@ -42,8 +45,15 @@ State and user settings:
 - `~/.config/isleap-shell/config.json` — written and watched by
   `quickshell/config/Config.qml`. Missing keys use defaults; edits from the
   settings window apply live.
-- `~/.local/state/isleap-shell/colors.json` — Matugen palette consumed by
+- `~/.config/isleap-shell/cli.json` — CLI-only settings (`toggles`,
+  `resizer.rules`, `record.extraArgs`, `theme`/`wallpaper` postHooks).
+- `~/.config/isleap-shell/templates/` — optional Caelestia-style user templates
+  (`{{ primary.hex }}`, `{{ mode }}`) rendered to
+  `~/.local/state/isleap-shell/theme/`.
+- `~/.local/state/isleap-shell/colors.json` — generated palette consumed by
   `quickshell/services/Colors.qml`.
+- `~/.local/state/isleap-shell/scheme.json` — current named/dynamic scheme
+  (name, flavour, mode, variant, colours).
 - `~/.local/state/isleap-shell/weather-cache.json` — last Open-Meteo response
   used when offline.
 
@@ -88,23 +98,31 @@ keybinds, for example:
 local isleap = os.getenv("HOME") .. "/.local/bin/isleap"
 
 -- Drawers
-hl.bind("SUPER + Space", hl.dsp.exec_cmd(isleap .. " toggle launcher"))
-hl.bind("SUPER + X",     hl.dsp.exec_cmd(isleap .. " toggle dashboard"))
-hl.bind("SUPER + N",     hl.dsp.exec_cmd(isleap .. " toggle controlcenter"))
-hl.bind("SUPER + K",     hl.dsp.exec_cmd(isleap .. " toggle controlcenter"))
-hl.bind("SUPER + Escape", hl.dsp.exec_cmd(isleap .. " toggle power"))
+hl.bind("SUPER + Space", hl.dsp.exec_cmd(isleap .. " shell drawers toggle launcher"))
+hl.bind("SUPER + X",     hl.dsp.exec_cmd(isleap .. " shell drawers toggle dashboard"))
+hl.bind("SUPER + N",     hl.dsp.exec_cmd(isleap .. " shell drawers toggle controlcenter"))
+hl.bind("SUPER + K",     hl.dsp.exec_cmd(isleap .. " shell drawers toggle controlcenter"))
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd(isleap .. " shell drawers toggle power"))
 
 -- File manager (opens a new window every press)
-hl.bind("SUPER + E",     hl.dsp.exec_cmd(isleap .. " files launch"))
+hl.bind("SUPER + E",     hl.dsp.exec_cmd(isleap .. " shell files launch"))
 
 -- Session / shell
-hl.bind("SUPER + P", hl.dsp.exec_cmd(isleap .. " settings toggle"))
+hl.bind("SUPER + P", hl.dsp.exec_cmd(isleap .. " shell settings toggle"))
 hl.bind("SUPER + L", hl.dsp.exec_cmd(isleap .. " lock"))
+
+-- Screenshot / clipboard / recording
+hl.bind("PRINT",          hl.dsp.exec_cmd(isleap .. " screenshot -r -f"))
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd(isleap .. " screenshot"))
+hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd(isleap .. " clipboard"))
+hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd(isleap .. " record"))
 
 -- Media / brightness
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(isleap .. " brightness up"),   { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(isleap .. " brightness down"), { locked = true, repeating = true })
-hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd(isleap .. " media play-pause"), { locked = true })
+hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd(isleap .. " shell mpris playPause"), { locked = true })
+hl.bind("XF86AudioNext",         hl.dsp.exec_cmd(isleap .. " shell mpris next"), { locked = true })
+hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd(isleap .. " shell mpris previous"), { locked = true })
 ```
 
 The full path is used because Hyprland's `PATH` does not normally include
@@ -193,7 +211,7 @@ The shell never edits your main Hyprland config.
   selected-file pill. It is a layer-shell `PanelWindow` (no external dialog
   window or `QtQuick.Dialogs`), so no Hyprland window rule is needed. The same
   picker is used for choosing wallpapers and wallpaper folders.
-- **File manager** (`SUPER + E`, `isleap files launch` or
+- **File manager** (`SUPER + E`, `isleap shell files launch` or
   `qs ipc call files launch`): native Quickshell windows — every launch opens
   another independent window. Places sidebar (XDG folders, Trash, mounted
   volumes), clickable breadcrumb with inline path editing (click the current
@@ -232,40 +250,63 @@ The shell never edits your main Hyprland config.
 
 ## CLI
 
-`install.sh` links `scripts/isleap` to `~/.local/bin/isleap`. It wraps the
-shell's IPC handlers plus `config.json`, `awww` and `scripts/matugen-run.sh`:
+`install.sh` links `scripts/isleap` (Python, `scripts/isleap_lib/`) to
+`~/.local/bin/isleap`. Its command grammar follows Caelestia's CLI, with the
+isleap-specific shell features as `isleap shell …` extensions:
 
 ```bash
-isleap toggle launcher              # launcher | dashboard | controlcenter | power | audio | network | bluetooth | battery
-isleap open dashboard
-isleap close
-isleap drawers                      # list drawer names
-isleap dashboard tab weather        # dashboard | media | performance | weather
-isleap settings page dashboard      # opens the settings window on that page
-isleap notifs dnd on                # on | off | toggle (no argument prints status)
-isleap notifs clear
-isleap wallpaper set ~/Pictures/Wallpapers/17.png
-isleap wallpaper random
-isleap theme dark                   # dark | light
-isleap theme scheme vibrant         # tonal-spot, vibrant, expressive, fidelity, content, neutral, monochrome, rainbow, fruit-salad, smart
-isleap theme contrast 0.2           # -1 .. 1
-isleap brightness up 5
-isleap media play-pause             # play-pause | next | prev | stop
-isleap files launch                 # open a new file manager window
-isleap files open ~/Documents       # open a new window at a folder (or select a file)
-isleap files count                  # number of open file manager windows
+# Shell lifecycle and raw IPC (same options as Caelestia's `shell`)
+isleap shell                    # start in foreground (--daemon / -d detaches)
+isleap shell -r                 # kill and restart ( -k kills, -s shows IPC, -l logs )
+isleap shell drawers toggle launcher   # list | toggle | open | close | isOpen
+isleap shell notifs clear              # count | list | clear | dnd [on|off|toggle]
+isleap shell mpris playPause           # play pause playPause stop next previous list
+isleap shell mpris getActive trackTitle   # trackArtist trackAlbum position length identity
+isleap shell wallpaper set ~/Pictures/Wallpapers/17.png   # list | get | set
+isleap shell dashboard tab weather     # dashboard | media | performance | weather
+isleap shell settings page dashboard   # toggle | open | close | page <id>
+isleap shell files launch              # open <path> | toggle | close | count
+isleap shell status [--json]
+
+# Special workspaces (configured in ~/.config/isleap-shell/cli.json `toggles`)
+isleap toggle communication            # also music, sysmon, todo, specialws
+
+# Scheme (named presets, flavours, modes, variants; dynamic uses wallpaper + Matugen)
+isleap scheme list -n                  # -n names, -f flavours, -m modes, -v variants
+isleap scheme get                      # -n / -f / -m / -v print one property
+isleap scheme set -n catppuccin -f mocha -m dark
+isleap scheme set -r                   # random scheme; --notify reports errors via notify-send
+isleap scheme set -v vibrant
+
+# Wallpaper (Caelestia flags)
+isleap wallpaper                       # print current wallpaper
+isleap wallpaper --file ~/Pictures/Wallpapers/17.png
+isleap wallpaper --random              # [DIR] [-n|--no-filter] [-t threshold] [-N|--no-smart]
+isleap wallpaper --print ~/Pictures/Wallpapers/17.png   # scheme JSON for an image
+
+# Desktop tools
+isleap screenshot                      # focused monitor; -r [GEOM] region, -f freeze (shell picker)
+isleap record                          # toggle gpu-screen-recorder; -r region -s sound -p pause -c clipboard
+isleap clipboard                       # cliphist + fuzzel; -d delete
+isleap emoji                           # print glyph data; -p picker, -f fetch from emojibase/nerd-fonts
+isleap resizer pip                     # or --daemon, active/pattern one-shot resize rules
+
+# isleap extras
 isleap lock
-isleap status                       # shell/IPC state, config paths, current appearance
+isleap brightness up 5
+isleap install                         # re-run install.sh
+isleap update                          # git pull --ff-only + install.sh
 ```
 
-Theme and wallpaper changes are written atomically to
-`~/.config/isleap-shell/config.json`; the running shell reloads the file and
-re-applies awww/Matugen live. If the shell is stopped, `wallpaper` and `theme`
-regenerate the palette directly with `matugen-run.sh` and `awww`. IPC commands
-report a clear error when no shell instance is running. Run `isleap --help`
-for the full list; fish tab completion is installed by `install.sh` into
-`~/.config/fish/completions/isleap.fish`. The same actions can still be called
-over raw IPC:
+The CLI owns the colour scheme: `scheme.json`/`colors.json` and the app themes
+are rendered by `scripts/isleap_lib/theme.py` from `matugen/templates/*` and
+optional user templates. `Wallpaper.qml` triggers `isleap scheme apply`
+whenever wallpaper/mode/scheme/contrast/theming settings change. The shell
+reloads `config.json` and awww applies the wallpaper live. IPC commands report
+a clear error when no shell instance is running. Run `isleap --help` (or
+`isleap shell --help`) for everything; fish tab completion is installed by
+`install.sh` into `~/.config/fish/completions/isleap.fish`. The same actions
+can still be called over raw IPC:
 
 ```bash
 qs ipc call drawers list
@@ -308,13 +349,20 @@ from the Trash view; moving files to Trash on other mounts needs `trash-put`
 ## Theming pipeline
 
 1. `services/Wallpaper.qml` sets the wallpaper with `awww img` (starting
-   `awww-daemon` if needed).
-2. `scripts/matugen-run.sh` rewrites `matugen/config.toml` with the
-   `enabled` flags from `theming.apply.*` and calls `matugen image ...`.
-3. `matugen/templates/colors.json` writes
-   `~/.local/state/isleap-shell/colors.json`; `Colors.qml` watches it and
-   crossfades every role. Other templates write Kitty, Starship, btop,
-   GTK/Qt + KDE and Hyprland border Lua files and run their reload hooks.
+   `awww-daemon` if needed) and, whenever the wallpaper or appearance settings
+   change, runs `isleap scheme apply`.
+2. `scripts/isleap_lib/scheme.py` loads the current scheme (`scheme.json` or
+   `config.json`), reading the named preset tables in
+   `scripts/isleap_lib/scheme_data/` or generating the dynamic scheme by
+   running `matugen image --dry-run --json` and mapping its roles.
+3. `scripts/isleap_lib/theme.py` renders `matugen/templates/*` with the
+   `theming.apply.*` flags (colors.json, Kitty, Starship, btop, GTK/Qt + KDE,
+   Hyprland border Lua) plus user templates from `~/.config/isleap-shell/templates/`
+   and runs the app reload hooks. `Colors.qml` watches
+   `~/.local/state/isleap-shell/colors.json` and crossfades every role.
+
+`scripts/matugen-run.sh` is kept as a legacy manual wrapper; the CLI no
+longer calls it. Matugen is now only the dynamic colour extractor.
 
 Include snippets for existing app configs:
 
@@ -332,10 +380,9 @@ Include snippets for existing app configs:
   `~/.config/quickshell/isleap/`) and read the first QML warning/error.
 - **Desktop not clickable**: drawers update the frame's input mask; if a mask
   gets stuck, toggle any drawer closed with `qs ipc call drawers close`.
-- **No colors**: run `matugen image /path/to/wallpaper` (or Settings →
-  Appearance → Regenerate) and check
-  `~/.local/state/isleap-shell/colors.json`. The shell falls back to the
-  palette in `config/Appearance.qml` if the file is missing.
+- **No colors**: run `isleap scheme apply` (or Settings → Appearance →
+  Regenerate) and check `~/.local/state/isleap-shell/colors.json`. The shell
+  falls back to the palette in `config/Appearance.qml` if the file is missing.
 - **GPU card missing**: install `nvidia-utils` so `nvidia-smi` is on `PATH`;
   the Performance GPU card hides automatically when `nvidia-smi` fails or no
   NVIDIA GPU exists.
@@ -352,7 +399,7 @@ Include snippets for existing app configs:
   Wallpaper picker (default `~/Pictures/walls`; this machine is set to
   `~/Pictures/Wallpapers`). Thumbnails are decoded asynchronously at 480×300.
 - **Opening the dashboard**: press `SUPER + X` (default in Settings →
-  Keybinds and `isleap toggle dashboard`), click the clock on the
+  Keybinds and `isleap shell drawers toggle dashboard`), click the clock on the
   bar, or run `qs ipc call drawers toggle dashboard`. Hovering the top frame
   edge also works when the bar is not on the top edge.
 - **Quickshell Qt version warning**: rebuild the `quickshell` package after

@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 
 // Active MPRIS player: prefers whatever is currently playing, then a paused
@@ -149,6 +150,76 @@ Singleton {
             if (root.player)
                 root.player.positionChanged();
             root.tick++;
+        }
+    }
+
+    IpcHandler {
+        target: "mpris"
+
+        function play(): void {
+            if (root.player)
+                root.player.play();
+        }
+
+        function pause(): void {
+            if (root.player)
+                root.player.pause();
+        }
+
+        function playPause(): void {
+            root.toggle();
+        }
+
+        function stop(): void {
+            if (root.player)
+                root.player.stop();
+        }
+
+        function next(): void {
+            root.next();
+        }
+
+        function previous(): void {
+            root.previous();
+        }
+
+        function list(): string {
+            return root.players.map(p => p.identity || "Unknown").join("\n");
+        }
+
+        function getActive(field: string): string {
+            if (!root.player)
+                return "";
+            switch (field) {
+            case "trackTitle":
+                return root.title;
+            case "trackArtist":
+                return root.artist;
+            case "trackAlbum":
+                return root.album;
+            case "position":
+                return String(Math.floor(root.position));
+            case "length":
+                return String(Math.floor(root.length));
+            case "identity":
+                return root.identity;
+            case "status":
+                return root.playing ? "Playing" : (root.player.playbackState === MprisPlaybackState.Stopped ? "Stopped" : "Paused");
+            default:
+                return "";
+            }
+        }
+
+        function info(): string {
+            return JSON.stringify({
+                title: root.title,
+                artist: root.artist,
+                album: root.album,
+                position: Math.floor(root.position),
+                length: Math.floor(root.length),
+                identity: root.identity,
+                status: root.playing ? "Playing" : (root.available ? "Paused" : "Stopped")
+            });
         }
     }
 }
