@@ -104,6 +104,14 @@ var entries = [
     { page: "notifications", title: "Auto-dismiss timeout", description: "Time before a toast hides itself", keywords: "notification toast timeout dismiss auto" },
     { page: "notifications", title: "Do not disturb", description: "Suppress notification toast popups", keywords: "dnd do not disturb notifications silent" },
 
+    { page: "session", title: "Session controls", description: "Enable the power menu and adjust its drag threshold and vim keybinds", keywords: "session power menu enabled drag threshold vim keybinds per monitor" },
+    { page: "session", title: "Power menu icons", description: "Material Symbols icon names for log out, shut down, hibernate and reboot", keywords: "session power menu icons logout shutdown hibernate reboot material symbols" },
+    { page: "session", title: "Power commands", description: "Argv command tokens run for each power menu action", keywords: "session power menu commands logout shutdown hibernate reboot command argv tokens loginctl systemctl" },
+    { page: "session", title: "Session GIF", description: "Animated GIF path and playback speed shown beside the power actions", keywords: "session gif sessionGif speed animation image power menu per monitor" },
+
+    { page: "apps", title: "Default applications", description: "Argv command lists for terminal, audio, playback and file explorer", keywords: "apps default applications terminal audio playback explorer command argv foot pwvucontrol mpv thunar" },
+    { page: "apps", title: "Bar logo", description: "Image shown in the bar launcher slot", keywords: "apps bar logo image icon distro arch picture" },
+
     { page: "wallpaper", title: "Current wallpaper", description: "Preview, choose or regenerate the application palette", keywords: "wallpaper current image choose regenerate palette awww scheme" },
     { page: "wallpaper", title: "In-shell wallpaper", description: "Render static, video and GIF wallpapers inside the shell", keywords: "wallpaper in-shell engine render background video gif awww fallback" },
     { page: "wallpaper", title: "Wallpaper transition", description: "Crossfade, fade, zoom or wipe animation between wallpapers", keywords: "wallpaper transition animation crossfade fade zoom wipe left right up down wipe-left wipe-right wipe-up wipe-down" },
@@ -140,11 +148,14 @@ var entries = [
     { page: "cli", title: "Recorder extra arguments", description: "Additional gpu-screen-recorder arguments for isleap record", keywords: "cli record recorder screen gpu-screen-recorder ffmpeg extra args flags" },
     { page: "cli", title: "CLI configuration", description: "Path and summary of cli.json settings", keywords: "cli config cli.json toggles special workspace resizer rules" },
 
+    { page: "language", title: "UI language", description: "Interface language preference, English only for now", keywords: "language locale english translation region" },
+    { page: "language", title: "Units & time", description: "Weather units, data units and clock format", keywords: "language region units weather units temperature celsius fahrenheit kelvin data binary decimal clock format 12 24 hour time" },
+
     { page: "services", title: "Battery status", description: "Show battery in the bar status capsule", keywords: "services battery bar" },
     { page: "services", title: "Weather service", description: "Optional weather integration preference", keywords: "services weather" },
     { page: "services", title: "Live status", description: "Current Wi-Fi, Bluetooth, audio, brightness state", keywords: "services status live wifi bluetooth audio brightness battery" },
 
-    { page: "about", title: "isleap-shell version", description: "Shell identity and paths", keywords: "about version shell" },
+    { page: "about", title: "isleap-shell version", description: "Shell identity, system information and paths", keywords: "about version shell system information hostname operating system user" },
     { page: "about", title: "Dependencies", description: "Check required commands on PATH", keywords: "about dependencies packages installed missing" },
     { page: "about", title: "Credits", description: "Inspiration and licensing notes", keywords: "about credits license gpl" }
 ];

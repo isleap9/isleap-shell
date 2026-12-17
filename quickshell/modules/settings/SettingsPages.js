@@ -114,6 +114,16 @@ var pages = [
         implemented: true
     },
     {
+        id: "session",
+        perScreen: true,
+        section: "Shell",
+        title: "Session",
+        subtitle: "Power menu behaviour, icons, commands and session GIF",
+        icon: "power_settings_new",
+        keywords: "session power menu logout shutdown hibernate reboot icons commands argv drag threshold vim keybinds gif sessionGif speed per monitor",
+        implemented: true
+    },
+    {
         id: "launcher",
         perScreen: true,
         section: "Features",
@@ -141,6 +151,26 @@ var pages = [
         subtitle: "Start folder, view, hidden files, preview, sorting and shortcuts",
         icon: "folder",
         keywords: "file manager files browser start folder directory view list grid hidden dotfiles preview panel sort name size modified descending reverse shortcuts keys super e",
+        implemented: true
+    },
+    {
+        id: "apps",
+        perScreen: false,
+        section: "Features",
+        title: "Apps",
+        subtitle: "Default terminal, audio, playback and explorer commands plus the bar logo",
+        icon: "apps",
+        keywords: "apps default applications terminal audio playback explorer command argv bar logo image icon distro",
+        implemented: true
+    },
+    {
+        id: "language",
+        perScreen: false,
+        section: "System",
+        title: "Language & Region",
+        subtitle: "UI language note, weather and data units, and clock format",
+        icon: "language",
+        keywords: "language region locale english translation units weather temperature celsius fahrenheit kelvin data binary decimal clock format 12 24 hour",
         implemented: true
     },
     {

@@ -31,6 +31,12 @@ Loader {
             return filesComp;
         case "notifications":
             return notificationsComp;
+        case "session":
+            return sessionComp;
+        case "apps":
+            return appsComp;
+        case "language":
+            return languageComp;
         case "wallpaper":
             return wallpaperComp;
         case "background":
@@ -64,6 +70,9 @@ Loader {
     Component { id: launcherComp; LauncherPage {} }
     Component { id: filesComp; FileManagerPage {} }
     Component { id: notificationsComp; NotificationsPage {} }
+    Component { id: sessionComp; SessionPage {} }
+    Component { id: appsComp; AppsPage {} }
+    Component { id: languageComp; LanguageRegionPage {} }
     Component { id: wallpaperComp; WallpaperPage {} }
     Component { id: backgroundComp; BackgroundPage {} }
     Component { id: animationsComp; AnimationsPage {} }

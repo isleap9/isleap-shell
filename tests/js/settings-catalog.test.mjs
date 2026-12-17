@@ -45,15 +45,15 @@ function loadPages() {
     return context.pages;
 }
 
-test("catalog keeps the 14 existing page ids plus background, sidebar, osd and tokens with perScreen flags and section grouping", () => {
+test("catalog keeps the existing page ids plus new pages with perScreen flags and section grouping", () => {
     const pages = loadPages();
     const ids = pages.map(page => page.id);
 
     assert.deepEqual(ids, [
         "appearance", "wallpaper", "background", "animations", "tokens",
-        "bar", "monitors", "drawers", "sidebar", "osd", "notifications",
-        "launcher", "dashboard", "files",
-        "services", "keybinds", "cli", "about"
+        "bar", "monitors", "drawers", "sidebar", "osd", "notifications", "session",
+        "launcher", "dashboard", "files", "apps",
+        "language", "services", "keybinds", "cli", "about"
     ]);
     assert.equal(new Set(ids).size, ids.length, "catalog has duplicate page ids");
 
@@ -71,7 +71,7 @@ test("catalog keeps the 14 existing page ids plus background, sidebar, osd and t
     }
 
     const scoped = pages.filter(page => page.perScreen).map(page => page.id).sort();
-    assert.deepEqual(scoped, ["background", "bar", "dashboard", "drawers", "launcher", "notifications", "osd", "sidebar", "tokens"]);
+    assert.deepEqual(scoped, ["background", "bar", "dashboard", "drawers", "launcher", "notifications", "osd", "session", "sidebar", "tokens"]);
 
     const sections = [...new Set(pages.map(page => page.section))];
     assert.deepEqual(sections, ["Appearance", "Shell", "Features", "System"]);
@@ -80,9 +80,9 @@ test("catalog keeps the 14 existing page ids plus background, sidebar, osd and t
         bySection[section] = pages.filter(page => page.section === section).map(page => page.id);
     assert.deepEqual(bySection, {
         Appearance: ["appearance", "wallpaper", "background", "animations", "tokens"],
-        Shell: ["bar", "monitors", "drawers", "sidebar", "osd", "notifications"],
-        Features: ["launcher", "dashboard", "files"],
-        System: ["services", "keybinds", "cli", "about"]
+        Shell: ["bar", "monitors", "drawers", "sidebar", "osd", "notifications", "session"],
+        Features: ["launcher", "dashboard", "files", "apps"],
+        System: ["language", "services", "keybinds", "cli", "about"]
     });
 });
 
@@ -166,7 +166,7 @@ test("SettingsContent hosts header, banner, flickable loader and scrollbar with 
     assert.ok(lineCount(src) <= 300, `${contentRel}: ${lineCount(src)} lines`);
 });
 
-test("SettingsPageLoader maps all existing page ids plus tokens and falls back to PlaceholderPage", () => {
+test("SettingsPageLoader maps all existing page ids plus new pages and falls back to PlaceholderPage", () => {
     const src = read(loaderRel);
 
     assert.match(src, /^import QtQuick\s*$/m);
@@ -190,6 +190,9 @@ test("SettingsPageLoader maps all existing page ids plus tokens and falls back t
         tokens: "TokensPage",
         sidebar: "SidebarPage",
         osd: "OsdPage",
+        session: "SessionPage",
+        apps: "AppsPage",
+        language: "LanguageRegionPage",
         keybinds: "KeybindsPage",
         cli: "CliPage",
         services: "ServicesPage",

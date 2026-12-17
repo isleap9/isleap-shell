@@ -48,6 +48,18 @@ ColumnLayout {
     property var installed: ({})
     property bool checking: false
 
+    readonly property var systemRows: [
+        { label: "Host name", icon: "dns", value: root.displayValue(SystemInfo.hostName) },
+        { label: "Operating system", icon: "desktop_windows", value: root.displayValue(SystemInfo.osName) },
+        { label: "OS ID", icon: "tag", value: root.displayValue(SystemInfo.osId) },
+        { label: "User", icon: "person", value: root.displayValue(SystemInfo.userName) }
+    ]
+
+    function displayValue(value): string {
+        const text = String(value ?? "").trim();
+        return text.length > 0 ? text : "--";
+    }
+
     function checkDependencies(): void {
         if (probe.running)
             return;
@@ -150,6 +162,39 @@ ColumnLayout {
             font.family: screenTokens.fonts.mono
             font.pixelSize: 11
             wrapMode: Text.WrapAnywhere
+        }
+    }
+
+    Card {
+        Layout.fillWidth: true
+        title: "System information"
+        subtitle: "Read-only machine facts reported by the shell's system service."
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            Repeater {
+                model: root.systemRows
+
+                delegate: SettingRow {
+                    id: systemRow
+
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    label: systemRow.modelData.label
+                    icon: systemRow.modelData.icon
+
+                    Text {
+                        text: systemRow.modelData.value
+                        color: Colors.on_surface
+                        font.family: screenTokens.fonts.ui
+                        font.pixelSize: screenTokens.fonts.secondary
+                        font.weight: screenTokens.fonts.weightMedium
+                    }
+                }
+            }
         }
     }
 
