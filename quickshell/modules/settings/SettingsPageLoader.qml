@@ -19,6 +19,10 @@ Loader {
             return monitorsComp;
         case "drawers":
             return drawersComp;
+        case "sidebar":
+            return sidebarComp;
+        case "osd":
+            return osdComp;
         case "dashboard":
             return dashboardComp;
         case "launcher":
@@ -29,6 +33,8 @@ Loader {
             return notificationsComp;
         case "wallpaper":
             return wallpaperComp;
+        case "background":
+            return backgroundComp;
         case "animations":
             return animationsComp;
         case "tokens":
@@ -52,11 +58,14 @@ Loader {
     Component { id: barComp; BarPage {} }
     Component { id: monitorsComp; MonitorsPage {} }
     Component { id: drawersComp; DrawersPage {} }
+    Component { id: sidebarComp; SidebarPage {} }
+    Component { id: osdComp; OsdPage {} }
     Component { id: dashboardComp; DashboardPage {} }
     Component { id: launcherComp; LauncherPage {} }
     Component { id: filesComp; FileManagerPage {} }
     Component { id: notificationsComp; NotificationsPage {} }
     Component { id: wallpaperComp; WallpaperPage {} }
+    Component { id: backgroundComp; BackgroundPage {} }
     Component { id: animationsComp; AnimationsPage {} }
     Component { id: tokensComp; TokensPage {} }
     Component { id: keybindsComp; KeybindsPage {} }

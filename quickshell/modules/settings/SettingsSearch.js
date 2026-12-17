@@ -62,6 +62,14 @@ var entries = [
     { page: "drawers", title: "Launcher width", description: "Maximum width of the bottom launcher", keywords: "launcher width drawer size" },
     { page: "drawers", title: "Control center width", description: "Width of the right control center", keywords: "control center width drawer size" },
 
+    { page: "sidebar", title: "Sidebar enabled", description: "Enable the notification sidebar drawer", keywords: "sidebar drawer enabled notifications" },
+    { page: "sidebar", title: "Sidebar hover", description: "Open the sidebar on hover with threshold and drag distance", keywords: "sidebar hover show on hover threshold drag threshold" },
+    { page: "sidebar", title: "Sidebar empty state", description: "Image shown when the notification sidebar has no items", keywords: "sidebar empty state noNotifsPic image picture notification artwork" },
+
+    { page: "osd", title: "OSD enabled", description: "Enable the on-screen display for volume and brightness changes", keywords: "osd on screen display enabled volume brightness" },
+    { page: "osd", title: "OSD hide delay", description: "Milliseconds before the OSD hides itself", keywords: "osd hide delay timeout milliseconds" },
+    { page: "osd", title: "OSD indicators", description: "Brightness and microphone indicators with show on hover", keywords: "osd brightness microphone indicators show on hover" },
+
     { page: "dashboard", title: "Dashboard enabled", description: "Enable the top-edge dashboard drawer", keywords: "dashboard enabled drawer top" },
     { page: "dashboard", title: "Dashboard open on hover", description: "Open the dashboard when hovering the top frame edge", keywords: "dashboard hover open top edge" },
     { page: "dashboard", title: "Dashboard tabs", description: "Show or hide Dashboard, Media, Performance and Weather tabs", keywords: "dashboard tabs dashboard media performance weather show hide" },
@@ -100,6 +108,13 @@ var entries = [
     { page: "wallpaper", title: "Wallpaper folder", description: "Choose the folder scanned for wallpapers", keywords: "wallpaper folder gallery library picker" },
     { page: "wallpaper", title: "Wallpaper library", description: "Pick a wallpaper from folder thumbnails", keywords: "wallpaper grid thumbnails library images set" },
     { page: "wallpaper", title: "Refresh folder", description: "Rescan the wallpaper folder", keywords: "wallpaper refresh rescan folder" },
+
+    { page: "background", title: "Background layer", description: "Enable the in-shell background layer for the desktop clock and visualiser", keywords: "background desktop layer enabled per monitor" },
+    { page: "background", title: "Desktop clock", description: "Enable and scale the desktop clock on the background", keywords: "background desktop clock scale size time clock" },
+    { page: "background", title: "Desktop clock position", description: "Corner or edge where the desktop clock sits", keywords: "background desktop clock position corner top center bottom left right" },
+    { page: "background", title: "Desktop clock colors", description: "Invert clock colors and style its plate and shadow", keywords: "background desktop clock invert colors plate background opacity shadow blur" },
+    { page: "background", title: "Clock shadow", description: "Enable, set opacity and blur the desktop clock shadow", keywords: "background desktop clock shadow opacity blur" },
+    { page: "background", title: "Visualiser", description: "Audio visualiser enabled state, auto-hide, rounding and spacing", keywords: "background visualiser audio bars auto hide rounding spacing center gap" },
 
     { page: "animations", title: "Animation scale", description: "Global multiplier for animation duration", keywords: "animation scale speed duration motion disable" },
     { page: "animations", title: "Curve preset", description: "Material, smooth, snappy or linear easing", keywords: "animation curve easing preset bezier material smooth snappy linear" },

@@ -24,6 +24,16 @@ var pages = [
         implemented: true
     },
     {
+        id: "background",
+        perScreen: true,
+        section: "Appearance",
+        title: "Background",
+        subtitle: "Background layer, desktop clock and audio visualiser",
+        icon: "desktop_windows",
+        keywords: "background desktop clock scale position invert colors plate opacity shadow blur visualiser audio bars rounding spacing center gap auto hide per monitor",
+        implemented: true
+    },
+    {
         id: "animations",
         perScreen: false,
         section: "Appearance",
@@ -71,6 +81,26 @@ var pages = [
         subtitle: "Drawer widths, hover behavior and timing",
         icon: "view_sidebar",
         keywords: "launcher control center toast osd width hover delay",
+        implemented: true
+    },
+    {
+        id: "sidebar",
+        perScreen: true,
+        section: "Shell",
+        title: "Sidebar",
+        subtitle: "Sidebar behavior, hover threshold and empty-state artwork",
+        icon: "view_sidebar",
+        keywords: "sidebar drawer hover threshold drag threshold empty state notification picture image noNotifsPic per monitor",
+        implemented: true
+    },
+    {
+        id: "osd",
+        perScreen: true,
+        section: "Shell",
+        title: "OSD",
+        subtitle: "On-screen display visibility, delay and indicators",
+        icon: "brightness_6",
+        keywords: "osd on screen display volume brightness microphone hide delay timeout show on hover per monitor",
         implemented: true
     },
     {
