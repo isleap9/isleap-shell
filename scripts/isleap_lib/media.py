@@ -37,6 +37,11 @@ def _playerctl(*args: str) -> str:
 def _fallback_value(field: str) -> str:
     if field == "position":
         value = _playerctl("position")
+    elif field == "identity":
+        value = _playerctl("metadata", "--format", "{{playerName}}")
+        if not value:
+            players = _playerctl("-l").splitlines()
+            value = players[0] if players else ""
     elif field in PLAYERCTL_FIELDS:
         value = _playerctl("metadata", "--format", PLAYERCTL_FIELDS[field])
     else:
