@@ -11,13 +11,15 @@ import qs.config
 Scope {
     id: root
 
+    readonly property string windowScreenName: root.modelData ? root.modelData.name : ""
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     required property ShellScreen modelData
 
-    readonly property int frameThickness: Config.appearance.frameThickness
-    readonly property int barThickness: Config.bar.thickness
-    readonly property string barEdge: Config.bar.edge
+    readonly property int frameThickness: screenCfg.appearance.frameThickness
+    readonly property int barThickness: screenCfg.bar.thickness
+    readonly property string barEdge: screenCfg.bar.edge
 
-    readonly property bool barHiddenHere: (Config.monitors.barHidden ?? []).includes(root.modelData.name)
+    readonly property bool barHiddenHere: (screenCfg.monitors.barHidden ?? []).includes(root.modelData.name)
 
     function thicknessFor(edge: string): int {
         return edge === barEdge && !root.barHiddenHere ? barThickness : frameThickness;

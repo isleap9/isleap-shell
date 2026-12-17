@@ -17,6 +17,11 @@ import "../../../services/PopoutHelpers.js" as Helpers
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property var screen: null
     property Item anchorRoot: null
     property bool vertical: true
@@ -25,9 +30,9 @@ StyledRect {
 
     signal trayPopoutRequested(var item, real x, real y)
 
-    readonly property bool hasBackground: Config.bar.tray.background
-    readonly property bool recolour: Config.bar.tray.recolour
-    readonly property bool compactMode: Config.bar.tray.compact
+    readonly property bool hasBackground: screenCfg.bar.tray.background
+    readonly property bool recolour: screenCfg.bar.tray.recolour
+    readonly property bool compactMode: screenCfg.bar.tray.compact
     readonly property int cellSize: 32
     readonly property int padding: root.hasBackground ? 6 : 0
     readonly property int capsuleThickness: 44
@@ -45,7 +50,7 @@ StyledRect {
                 hasMenu: !!item.hasMenu
             });
         }
-        return Helpers.filterTrayEntries(mapped, Config.bar.tray.hiddenIcons ?? []);
+        return Helpers.filterTrayEntries(mapped, screenCfg.bar.tray.hiddenIcons ?? []);
     }
     readonly property int count: root.entries.length
     readonly property bool hasItems: root.count > 0
@@ -53,7 +58,7 @@ StyledRect {
     readonly property bool compactCollapsed: root.hasItems && root.compactMode && !root.expanded
 
     function resolveIcon(id, icon): string {
-        const desc = Helpers.resolveTrayIcon(id, icon ?? "", Config.bar.tray.iconSubs ?? []);
+        const desc = Helpers.resolveTrayIcon(id, icon ?? "", screenCfg.bar.tray.iconSubs ?? []);
         if (desc.source === "image")
             return Qt.resolvedUrl(desc.value);
         if (desc.source === "raw")
@@ -186,7 +191,7 @@ StyledRect {
                         if (!item)
                             return;
                         const p = trayCell.mapToItem(root.anchorRoot || root, trayCell.width / 2, trayCell.height / 2);
-                        const popoutEnabled = !!Config.bar.popouts.tray;
+                        const popoutEnabled = !!screenCfg.bar.popouts.tray;
                         if (mouse.button === Qt.MiddleButton) {
                             item.secondaryActivate();
                             return;

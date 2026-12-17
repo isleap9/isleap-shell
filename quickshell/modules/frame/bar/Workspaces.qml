@@ -13,19 +13,24 @@ import "workspaces"
 // special-workspace view and fluid active-trail motion.
 StyledRect {
     id: root
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property var screen: null
     property bool vertical: true
-    readonly property int count: Math.max(1, Config.bar.workspaceCount)
-    readonly property bool activeIndicator: Config.bar.workspaces.activeIndicator
-    readonly property bool activeTrail: Config.bar.workspaces.activeTrail
-    readonly property bool occupiedBg: Config.bar.workspaces.occupiedBg
-    readonly property bool showUnoccupied: Config.bar.workspaces.showUnoccupied
-    readonly property bool perMonitor: Config.bar.workspaces.perMonitor
-    readonly property int maxWindowIcons: Math.max(0, Config.bar.workspaces.maxWindowIcons)
-    readonly property bool showWindows: Config.bar.workspaces.showWindows && root.maxWindowIcons > 0
-    readonly property var ignoredTags: Config.bar.workspaces.ignoredTags ?? []
+    readonly property int count: Math.max(1, screenCfg.bar.workspaceCount)
+    readonly property bool activeIndicator: screenCfg.bar.workspaces.activeIndicator
+    readonly property bool activeTrail: screenCfg.bar.workspaces.activeTrail
+    readonly property bool occupiedBg: screenCfg.bar.workspaces.occupiedBg
+    readonly property bool showUnoccupied: screenCfg.bar.workspaces.showUnoccupied
+    readonly property bool perMonitor: screenCfg.bar.workspaces.perMonitor
+    readonly property int maxWindowIcons: Math.max(0, screenCfg.bar.workspaces.maxWindowIcons)
+    readonly property bool showWindows: screenCfg.bar.workspaces.showWindows && root.maxWindowIcons > 0
+    readonly property var ignoredTags: screenCfg.bar.workspaces.ignoredTags ?? []
     readonly property string displayType: WorkspaceFormat.resolveDisplayType(
-        Config.bar.workspaces.displayType, Config.bar.workspaceStyle)
+        screenCfg.bar.workspaces.displayType, screenCfg.bar.workspaceStyle)
     readonly property var monitor: Hypr.monitorFor(root.screen)
     readonly property var activeWorkspace: root.monitor?.activeWorkspace ?? null
     readonly property string activeAddress: root.activeWorkspace?.address ?? Hypr.focusedWorkspace?.address ?? ""
@@ -84,16 +89,16 @@ StyledRect {
             name: ws?.name ?? address,
             focused: address === root.activeAddress,
             occupied: root.windowsFor(address).length > 0,
-            label: Config.bar.workspaces.label ?? "",
-            occupiedLabel: Config.bar.workspaces.occupiedLabel ?? "",
-            activeLabel: Config.bar.workspaces.activeLabel ?? "",
-            capitalisation: Config.bar.workspaces.capitalisation ?? "preserve"
+            label: screenCfg.bar.workspaces.label ?? "",
+            occupiedLabel: screenCfg.bar.workspaces.occupiedLabel ?? "",
+            activeLabel: screenCfg.bar.workspaces.activeLabel ?? "",
+            capitalisation: screenCfg.bar.workspaces.capitalisation ?? "preserve"
         });
     }
     function iconFor(address): string {
         const ws = root.workspaceFor(address);
         return IconRules.matchIconRuleList(Hypr.trimWsName(ws?.name ?? address),
-            Config.bar.workspaces.workspaceIcons ?? []);
+            screenCfg.bar.workspaces.workspaceIcons ?? []);
     }
     function isOnOtherMonitor(address): bool {
         if (root.perMonitor)
@@ -283,7 +288,7 @@ StyledRect {
         }
     }
     WheelHandler {
-        enabled: Config.bar.scrollActions.workspaces
+        enabled: screenCfg.bar.scrollActions.workspaces
         onWheel: event => {
             if (event.angleDelta.y === 0)
                 return;

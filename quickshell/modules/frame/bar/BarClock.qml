@@ -9,15 +9,21 @@ import qs.services
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property bool vertical: true
 
     signal clicked
 
-    readonly property bool use12h: Config.bar.clockFormat === "12h"
-    readonly property bool withDate: Config.bar.showDate || Config.bar.clockFormat === "with date"
-    readonly property bool showIcon: Config.bar.clock.showIcon
-    readonly property bool showSeconds: Config.bar.clock.showSeconds
-    readonly property bool background: Config.bar.clock.background
+    readonly property bool use12h: screenCfg.bar.clockFormat === "12h"
+    readonly property bool withDate: screenCfg.bar.showDate || screenCfg.bar.clockFormat === "with date"
+    readonly property bool showIcon: screenCfg.bar.clock.showIcon
+    readonly property bool showSeconds: screenCfg.bar.clock.showSeconds
+    readonly property bool background: screenCfg.bar.clock.background
     readonly property int capsuleThickness: 44
     readonly property int paddingX: root.background ? (root.vertical ? 5 : 12) : 0
     readonly property int paddingY: root.background ? 8 : 0
@@ -78,7 +84,7 @@ StyledRect {
             visible: root.withDate
             text: root.withDate ? root.dateText : ""
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 10
         }
 
@@ -86,7 +92,7 @@ StyledRect {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.hh
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: root.timeSize
             font.weight: Font.Medium
         }
@@ -95,7 +101,7 @@ StyledRect {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.mm
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: root.timeSize
             font.weight: Font.Medium
         }
@@ -105,7 +111,7 @@ StyledRect {
             visible: root.showSeconds
             text: root.showSeconds ? root.ss : ""
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 11
         }
 
@@ -114,7 +120,7 @@ StyledRect {
             visible: root.use12h
             text: root.use12h ? root.suffix : ""
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 10
         }
     }
@@ -137,7 +143,7 @@ StyledRect {
             anchors.verticalCenter: parent.verticalCenter
             text: root.hh + ":" + root.mm
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: root.timeSize
             font.weight: Font.Medium
         }
@@ -147,7 +153,7 @@ StyledRect {
             visible: root.showSeconds
             text: root.showSeconds ? ":" + root.ss : ""
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.mono
+            font.family: screenTokens.fonts.mono
             font.pixelSize: 11
         }
 
@@ -156,7 +162,7 @@ StyledRect {
             visible: root.use12h
             text: root.use12h ? root.suffix : ""
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 10
         }
 
@@ -165,7 +171,7 @@ StyledRect {
             visible: root.withDate
             text: root.withDate ? root.dateText : ""
             color: Colors.on_surface_variant
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 11
         }
     }

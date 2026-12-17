@@ -13,7 +13,7 @@ test("logo module is wired into the bar and settings", () => {
     const page = read("quickshell/modules/settings/pages/BarPage.qml");
     assert.match(bar, /"logo"/);
     assert.match(bar, /logoComp/);
-    assert.match(osIcon, /Config\.general\.logo/);
+    assert.match(osIcon, /screenCfg\.general\.logo/);
     assert.match(osIcon, /ArchIcon/);
     assert.match(page, /knownModules[\s\S]*"logo"/);
     assert.match(page, /logo:\s*\{\s*label:/);

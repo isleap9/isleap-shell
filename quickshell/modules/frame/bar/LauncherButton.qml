@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -7,6 +8,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     property bool active: false
 
     signal clicked
@@ -19,7 +21,7 @@ Item {
         id: background
         anchors.fill: parent
         color: root.active ? Colors.primary : Colors.primary_container
-        radius: mouse.containsMouse ? Appearance.radii.iconHover : 22
+        radius: mouse.containsMouse ? screenTokens.radii.iconHover : 22
         scale: mouse.pressed ? 0.95 : 1.0
 
         Behavior on radius {

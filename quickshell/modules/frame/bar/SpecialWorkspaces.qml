@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import "../../../services/WorkspaceFormat.js" as WorkspaceFormat
@@ -12,6 +13,11 @@ import "workspaces"
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     property var monitor: null
     property bool vertical: true
     property int slot: 32
@@ -23,12 +29,12 @@ Item {
     property var focusedShapes: []
 
     readonly property var addresses: WorkspaceFormat.specialWorkspaces(
-        Hypr.workspaces?.values ?? [], root.monitor, Config.bar.workspaces.perMonitor)
+        Hypr.workspaces?.values ?? [], root.monitor, screenCfg.bar.workspaces.perMonitor)
     readonly property string activeAddress: Hypr.specialWorkspaceFor(root.monitor)?.address ?? ""
     readonly property string displayType: WorkspaceFormat.resolveDisplayType(
-        Config.bar.workspaces.specialDisplayType, "shapes")
-    readonly property var ignoredTags: Config.bar.workspaces.ignoredTags ?? []
-    readonly property int maxWindowIcons: Math.max(0, Config.bar.workspaces.maxWindowIcons)
+        screenCfg.bar.workspaces.specialDisplayType, "shapes")
+    readonly property var ignoredTags: screenCfg.bar.workspaces.ignoredTags ?? []
+    readonly property int maxWindowIcons: Math.max(0, screenCfg.bar.workspaces.maxWindowIcons)
 
     function workspaceFor(address): var {
         return Hypr.workspaceByAddress(address);
@@ -48,14 +54,14 @@ Item {
             label: "",
             occupiedLabel: "",
             activeLabel: "",
-            capitalisation: Config.bar.workspaces.capitalisation ?? "preserve"
+            capitalisation: screenCfg.bar.workspaces.capitalisation ?? "preserve"
         });
     }
 
     function iconFor(address): string {
         const ws = root.workspaceFor(address);
         return IconRules.matchIconRuleList(Hypr.trimWsName(ws?.name ?? address),
-            Config.bar.workspaces.specialWorkspaceIcons ?? []);
+            screenCfg.bar.workspaces.specialWorkspaceIcons ?? []);
     }
 
     MouseArea {
@@ -87,16 +93,16 @@ Item {
                 current: specialCell.address === root.activeAddress
                 windows: specialCell.cellWindows
                 occupied: specialCell.cellWindows.length > 0
-                iconCount: Config.bar.workspaces.showWindowsOnSpecialWorkspaces
-                    && Config.bar.workspaces.showWindows
+                iconCount: screenCfg.bar.workspaces.showWindowsOnSpecialWorkspaces
+                    && screenCfg.bar.workspaces.showWindows
                     ? Math.min(specialCell.cellWindows.length, root.maxWindowIcons)
                     : 0
-                activePill: Config.bar.workspaces.activeIndicator && specialCell.current
+                activePill: screenCfg.bar.workspaces.activeIndicator && specialCell.current
                 vertical: root.vertical
                 displayType: root.displayType
                 labelText: root.labelFor(specialCell.address)
                 iconName: root.iconFor(specialCell.address)
-                occupiedBg: Config.bar.workspaces.occupiedBg
+                occupiedBg: screenCfg.bar.workspaces.occupiedBg
                 maxWindowIcons: root.maxWindowIcons
                 onOtherMonitor: false
                 slot: root.slot

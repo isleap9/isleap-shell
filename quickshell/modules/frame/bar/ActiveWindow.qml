@@ -10,6 +10,12 @@ import "../../../services/PopoutHelpers.js" as Helpers
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property bool vertical: true
     property bool hovered: false
     property Item anchorRoot: null
@@ -18,11 +24,11 @@ Item {
 
     readonly property string popoutMode: Helpers.activeWindowPopoutMode(Config)
 
-    readonly property bool showTitle: Config.bar.activeWindow.showTitle
+    readonly property bool showTitle: screenCfg.bar.activeWindow.showTitle
     readonly property bool titleVisible: root.showTitle
-        && (!Config.bar.activeWindow.showOnHover || root.hovered)
-    readonly property bool inverted: Config.bar.activeWindow.inverted
-    readonly property bool compact: Config.bar.activeWindow.compact
+        && (!screenCfg.bar.activeWindow.showOnHover || root.hovered)
+    readonly property bool inverted: screenCfg.bar.activeWindow.inverted
+    readonly property bool compact: screenCfg.bar.activeWindow.compact
     readonly property int maxTitleLength: root.vertical ? 180 : 200
 
     readonly property string rawTitle: Hypr.activeTitle.length > 0 ? Hypr.activeTitle : "Desktop"
@@ -52,9 +58,9 @@ Item {
     TextMetrics {
         id: titleMetrics
         text: root.title
-        font.family: Appearance.fonts.ui
+        font.family: screenTokens.fonts.ui
         font.pixelSize: 13
-        font.weight: Appearance.fonts.weightMedium
+        font.weight: screenTokens.fonts.weightMedium
     }
 
     HoverHandler {
@@ -76,7 +82,7 @@ Item {
         width: 36
         height: 36
         color: Colors.secondary_container
-        radius: Appearance.radii.small
+        radius: screenTokens.radii.small
 
         Image {
             id: appIcon
@@ -117,9 +123,9 @@ Item {
             text: root.title
             elide: Text.ElideRight
             color: Colors.on_surface
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 13
-            font.weight: Appearance.fonts.weightMedium
+            font.weight: screenTokens.fonts.weightMedium
 
             Behavior on text {
                 SequentialAnimation {
@@ -170,9 +176,9 @@ Item {
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 color: Colors.on_surface
-                font.family: Appearance.fonts.ui
+                font.family: screenTokens.fonts.ui
                 font.pixelSize: 13
-                font.weight: Appearance.fonts.weightMedium
+                font.weight: screenTokens.fonts.weightMedium
 
                 Behavior on text {
                     SequentialAnimation {

@@ -43,3 +43,18 @@ test("shared components use screen-resolved per-monitor tokens", () => {
     }
     assertNoDirectTokens("quickshell/components");
 });
+
+function assertNoDirectConfig(dir) {
+    for (const file of walk(dir)) {
+        const src = codeOnly(read(file));
+        assert.doesNotMatch(src, /\bConfig\.(?!forScreen\b)/, `${file} reads global Config directly`);
+    }
+}
+
+test("frame and bar resolve per-screen config and tokens", () => {
+    assertNoDirectTokens("quickshell/modules/frame");
+    assertNoDirectConfig("quickshell/modules/frame");
+    for (const rel of ["quickshell/modules/frame/Frame.qml", "quickshell/modules/frame/Reserve.qml",
+        "quickshell/modules/frame/Bar.qml", "quickshell/modules/frame/bar/Workspaces.qml"])
+        assert.ok(read(rel).includes("Config.forScreen"), rel);
+});

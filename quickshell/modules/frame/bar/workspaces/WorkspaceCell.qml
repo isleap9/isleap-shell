@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import ".."
 import qs.components
 import qs.config
@@ -11,6 +12,7 @@ import qs.services
 Item {
     id: root
 
+    readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
     required property string address
 
     required property bool current
@@ -171,7 +173,7 @@ Item {
             text: root.labelText
             elide: Text.ElideRight
             color: root.fgColor
-            font.family: Appearance.fonts.ui
+            font.family: screenTokens.fonts.ui
             font.pixelSize: 14
             font.weight: root.current || root.occupied ? Font.Medium : Font.Normal
 

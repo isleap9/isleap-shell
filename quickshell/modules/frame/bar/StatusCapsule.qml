@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -14,6 +15,12 @@ import "../../../services/IconRules.js" as IconRules
 StyledRect {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
+    readonly property var screenTokens: Appearance.forScreen(windowScreenName)
     property bool vertical: true
     property Item anchorRoot: null
 
@@ -27,7 +34,7 @@ StyledRect {
     readonly property int capsuleThickness: 44
 
     readonly property var iconOrder: {
-        const configured = Config.bar.statusIcons ?? [];
+        const configured = screenCfg.bar.statusIcons ?? [];
         const result = [];
         for (const name of configured) {
             if (root.knownIcons.includes(name) && !result.includes(name))
@@ -41,7 +48,7 @@ StyledRect {
     }
 
     readonly property var items: {
-        const disabled = Config.bar.statusDisabled ?? [];
+        const disabled = screenCfg.bar.statusDisabled ?? [];
         const list = [];
         for (const name of root.iconOrder) {
             if (disabled.includes(name))
@@ -77,7 +84,7 @@ StyledRect {
                 list.push({ id: "microphone", icon: Audio.micIcon, text: "", width: 28, muted: !Audio.sourceAvailable || Audio.sourceMuted || Audio.sourceVolume <= 0.001, alert: false });
                 break;
             case "battery":
-                if (Config.services.battery) {
+                if (screenCfg.services.battery) {
                     list.push({
                         id: "battery",
                         icon: Battery.icon,
@@ -154,9 +161,9 @@ StyledRect {
                     visible: statusCell.modelData.text.length > 0
                     text: statusCell.modelData.text
                     color: Colors.on_surface
-                    font.family: Appearance.fonts.mono
+                    font.family: screenTokens.fonts.mono
                     font.pixelSize: 11
-                    font.weight: Appearance.fonts.weightMedium
+                    font.weight: screenTokens.fonts.weightMedium
                 }
 
                 StateLayer {

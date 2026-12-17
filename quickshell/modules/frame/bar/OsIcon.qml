@@ -7,10 +7,15 @@ import qs.services
 Item {
     id: root
 
+    readonly property string windowScreenName: {
+        const w = QsWindow.window;
+        return w && w.screen && w.screen.name ? String(w.screen.name) : "";
+    }
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     signal clicked
 
     readonly property string logoPath: {
-        let value = String(Config.general.logo ?? "").trim();
+        let value = String(screenCfg.general.logo ?? "").trim();
         if (value.startsWith("~/"))
             value = Quickshell.env("HOME") + value.slice(1);
         return value;

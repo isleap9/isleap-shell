@@ -19,6 +19,8 @@ import "../../services/DrawerRules.js" as DrawerRules
 PanelWindow {
     id: root
 
+    readonly property string windowScreenName: root.modelData ? root.modelData.name : ""
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     required property ShellScreen modelData
 
     screen: modelData
@@ -38,10 +40,10 @@ PanelWindow {
         || (Popouts.needsKeyboard && Popouts.screenName === modelData.name))
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    readonly property int frameThickness: Config.appearance.frameThickness
-    readonly property int barThickness: Config.bar.thickness
-    readonly property string barEdge: Config.bar.edge
-    readonly property bool barHiddenHere: (Config.monitors.barHidden ?? []).includes(modelData.name)
+    readonly property int frameThickness: screenCfg.appearance.frameThickness
+    readonly property int barThickness: screenCfg.bar.thickness
+    readonly property string barEdge: screenCfg.bar.edge
+    readonly property bool barHiddenHere: (screenCfg.monitors.barHidden ?? []).includes(modelData.name)
     readonly property int barEdgeThickness: root.barHiddenHere ? frameThickness : barThickness
     onBarHiddenHereChanged: {
         if (root.barHiddenHere && Popouts.screenName === root.modelData.name)
@@ -54,7 +56,7 @@ PanelWindow {
     readonly property int edgeBottom: barEdge === "bottom" ? barEdgeThickness : frameThickness
 
     readonly property real controlCenterInset: drawerHere
-        ? Config.drawers.controlCenterWidth * Drawers.controlCenterProgress
+        ? screenCfg.drawers.controlCenterWidth * Drawers.controlCenterProgress
         : 0
 
     readonly property real cutoutX: edgeLeft
@@ -63,7 +65,7 @@ PanelWindow {
     readonly property real cutoutHeight: Math.max(0, height - edgeTop - edgeBottom)
     readonly property real cutoutRadius: Math.max(
         0,
-        Math.min(Config.appearance.frameRadius, Math.min(cutoutWidth, cutoutHeight) / 2)
+        Math.min(screenCfg.appearance.frameRadius, Math.min(cutoutWidth, cutoutHeight) / 2)
     )
 
     // Frame ring + open partial drawers accept pointer input; the cutout lets
@@ -203,7 +205,7 @@ PanelWindow {
         onLauncherRequested: Drawers.toggle("launcher")
         onPowerRequested: Drawers.toggle("power")
         onLauncherHovered: hovered => {
-            if (hovered && Config.drawers.openOnHover && Drawers.current === "")
+            if (hovered && screenCfg.drawers.openOnHover && Drawers.current === "")
                 launcherHoverTimer.restart();
             else
                 launcherHoverTimer.stop();
@@ -212,10 +214,10 @@ PanelWindow {
 
     Timer {
         id: launcherHoverTimer
-        interval: Math.max(0, Config.drawers.hoverDelayMs)
+        interval: Math.max(0, screenCfg.drawers.hoverDelayMs)
         repeat: false
         onTriggered: {
-            if (Config.drawers.openOnHover && Drawers.current === "")
+            if (screenCfg.drawers.openOnHover && Drawers.current === "")
                 Drawers.open("launcher");
         }
     }

@@ -15,6 +15,8 @@ import "bar"
 Item {
     id: root
 
+    readonly property string windowScreenName: root.screen ? root.screen.name : ""
+    readonly property var screenCfg: Config.forScreen(windowScreenName)
     anchors.fill: parent
 
     required property ShellScreen screen
@@ -32,18 +34,18 @@ Item {
 
     readonly property bool vertical: edge === "left" || edge === "right"
     readonly property bool popoutOpenHere: Popouts.hasCurrent && Popouts.screenName === root.screen.name
-    readonly property bool autoHidden: Config.bar.autoHide && !root.revealBar && !root.popoutOpenHere
+    readonly property bool autoHidden: screenCfg.bar.autoHide && !root.revealBar && !root.popoutOpenHere
 
     readonly property int trayItemCount: {
         const raw = SystemTray.items ? SystemTray.items.values : [];
         const entries = raw.map(item => ({ id: item.id, passive: item.status === Status.Passive }));
-        return Helpers.filterTrayEntries(entries, Config.bar.tray.hiddenIcons ?? []).length;
+        return Helpers.filterTrayEntries(entries, screenCfg.bar.tray.hiddenIcons ?? []).length;
     }
 
     readonly property var enabledModules: {
         const known = ["logo", "launcher", "workspaces", "activeWindow", "spacer", "tray", "resources", "status", "clock", "power"];
-        const disabled = Config.bar.disabled ?? [];
-        const configured = Config.bar.modules ?? [];
+        const disabled = screenCfg.bar.disabled ?? [];
+        const configured = screenCfg.bar.modules ?? [];
         const list = configured.filter(name => known.includes(name) && !disabled.includes(name));
 
         // Older config files predate the tray module: keep it visible by
@@ -58,7 +60,7 @@ Item {
 
         // Optional compact resource rings are controlled by the dashboard
         // settings (off by default) and sit before the status capsule.
-        if (Config.dashboard.resources.barModule && !disabled.includes("resources") && !list.includes("resources")) {
+        if (screenCfg.dashboard.resources.barModule && !disabled.includes("resources") && !list.includes("resources")) {
             const statusIndex = list.indexOf("status");
             if (statusIndex === -1)
                 list.push("resources");
@@ -205,7 +207,7 @@ Item {
         MouseArea {
             id: dragRevealArea
             anchors.fill: parent
-            enabled: Config.bar.autoHide && !Config.bar.showOnHover && root.autoHidden
+            enabled: screenCfg.bar.autoHide && !screenCfg.bar.showOnHover && root.autoHidden
             preventStealing: true
             property point pressPos: Qt.point(0, 0)
 
@@ -213,7 +215,7 @@ Item {
             onPositionChanged: event => {
                 if (!pressed)
                     return;
-                const threshold = Math.max(0, Config.bar.dragThreshold);
+                const threshold = Math.max(0, screenCfg.bar.dragThreshold);
                 let away = false;
                 if (root.edge === "left")
                     away = event.x - pressPos.x > threshold;
@@ -235,12 +237,12 @@ Item {
         HoverHandler {
             id: stripHover
             onHoveredChanged: {
-                if (!Config.bar.autoHide) {
+                if (!screenCfg.bar.autoHide) {
                     root.revealBar = false;
                     root.dragArmed = false;
                     return;
                 }
-                if (Config.bar.showOnHover) {
+                if (screenCfg.bar.showOnHover) {
                     root.revealBar = hovered;
                     root.dragArmed = false;
                     return;
@@ -258,7 +260,7 @@ Item {
         // adjusts brightness (when enabled in Config.bar.scrollActions).
         WheelHandler {
             id: barScroll
-            enabled: Config.bar.scrollActions.volume || Config.bar.scrollActions.brightness
+            enabled: screenCfg.bar.scrollActions.volume || screenCfg.bar.scrollActions.brightness
             onWheel: event => {
                 const delta = event.angleDelta.y;
                 if (delta === 0)
@@ -266,13 +268,13 @@ Item {
                 const along = root.vertical ? event.y : event.x;
                 const extent = root.vertical ? root.stripHeight : root.stripWidth;
                 const firstHalf = along < extent / 2;
-                if (firstHalf && Config.bar.scrollActions.volume) {
+                if (firstHalf && screenCfg.bar.scrollActions.volume) {
                     if (delta > 0)
                         Audio.increment(0.05);
                     else
                         Audio.decrement(0.05);
                     event.accepted = true;
-                } else if (!firstHalf && Config.bar.scrollActions.brightness) {
+                } else if (!firstHalf && screenCfg.bar.scrollActions.brightness) {
                     if (delta > 0)
                         Brightness.increment(5);
                     else
