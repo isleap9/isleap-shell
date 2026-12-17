@@ -4,17 +4,31 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "KbLayoutParse.js" as Parse
 
-// Keyboard lock-key and layout state for the bar status capsule. Polls
-// hyprctl devices (the main keyboard entry) at a low rate; Hyprland has no
-// lock-key event on the IPC socket.
+// Keyboard lock-key, layout list and switching state for the bar status
+// capsule and keyboard-layout popout. Polls hyprctl devices at a low rate
+// (Hyprland has no lock-key event on the IPC socket); XKB rule names load
+// from base.lst with an evdev.lst fallback.
 Singleton {
     id: root
 
     property bool capsLock: false
     property bool numLock: false
     property string layout: ""
+    property var layouts: []
+    property int activeLayoutIndex: -1
+    property string activeLayoutLabel: ""
     property bool _seeded: false
+    property var _tokens: []
+    property var _xkbMap: ({})
+    property string _rulesPath: "/usr/share/X11/xkb/rules/base.lst"
+
+    function rebuildLayouts(): void {
+        root.layouts = Parse.buildLayouts(root._tokens, root._xkbMap);
+        const active = root.layouts.find(entry => entry.layoutIndex === root.activeLayoutIndex);
+        root.activeLayoutLabel = active ? active.label : "";
+    }
 
     function parse(text: string): void {
         try {
@@ -27,9 +41,9 @@ Singleton {
                 const kb = keyboards.find(entry => entry.main) ?? keyboards[0];
                 nextCaps = !!kb.capsLock;
                 nextNum = !!kb.numLock;
-                const layouts = String(kb.layout ?? "").split(",").map(value => value.trim());
+                const layoutTokens = String(kb.layout ?? "").split(",").map(value => value.trim());
                 const index = Number(kb.active_layout_index ?? 0);
-                const code = layouts[index] || layouts[0] || "";
+                const code = layoutTokens[index] || layoutTokens[0] || "";
                 if (code.length > 0) {
                     nextLayout = code.toUpperCase();
                 } else {
@@ -48,9 +62,40 @@ Singleton {
             root.capsLock = nextCaps;
             root.numLock = nextNum;
             root.layout = nextLayout;
+
+            const info = Parse.parseDevicesLayout(text);
+            root._tokens = info.tokens;
+            root.activeLayoutIndex = info.activeIndex;
+            root.rebuildLayouts();
             root._seeded = true;
         } catch (error) {
             // hyprctl unavailable or unexpected output; keep the last state.
+        }
+    }
+
+    function refreshLayouts(): void {
+        if (!pollProc.running)
+            pollProc.running = true;
+    }
+
+    function switchToLayout(index: int): void {
+        if (index < 0 || index > 3 || switchProc.running)
+            return;
+        switchProc.command = ["hyprctl", "switchxkblayout", "all", String(index)];
+        switchProc.running = true;
+    }
+
+    FileView {
+        id: rulesFile
+
+        path: root._rulesPath
+        onLoaded: {
+            root._xkbMap = Parse.parseRuleList(text());
+            root.rebuildLayouts();
+        }
+        onLoadFailed: {
+            if (root._rulesPath.endsWith("base.lst"))
+                root._rulesPath = "/usr/share/X11/xkb/rules/evdev.lst";
         }
     }
 
@@ -59,6 +104,14 @@ Singleton {
         command: ["hyprctl", "-j", "devices"]
         stdout: StdioCollector {
             onStreamFinished: root.parse(this.text)
+        }
+    }
+
+    Process {
+        id: switchProc
+        onExited: (exitCode, exitStatus) => {
+            if (!pollProc.running)
+                pollProc.running = true;
         }
     }
 
