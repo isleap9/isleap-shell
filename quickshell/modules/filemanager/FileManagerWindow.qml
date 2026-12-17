@@ -1100,7 +1100,7 @@ FloatingWindow {
     // ---- Window surface ----------------------------------------------------
     Rectangle {
         anchors.fill: parent
-        radius: screenTokens.radii.cardLarge
+        radius: Hypr.windowRounding
         color: Colors.surface
         antialiasing: true
 

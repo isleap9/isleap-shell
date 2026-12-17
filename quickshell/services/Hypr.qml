@@ -20,6 +20,10 @@ Singleton {
     // null until the first activewindow event after startup.
     property string activeAddress: ""
 
+    // Mirrors Hyprland's decoration:rounding so shell windows match tiled
+    // window corners. Falls back to the setup's value until hyprctl answers.
+    property int windowRounding: 15
+
     readonly property HyprlandWorkspace focusedWorkspace: Hyprland.focusedWorkspace
     readonly property HyprlandMonitor focusedMonitor: Hyprland.focusedMonitor
     readonly property var workspaces: Hyprland.workspaces
@@ -207,13 +211,39 @@ Singleton {
         Quickshell.execDetached(["hyprctl", "reload"]);
     }
 
+    function refreshWindowRounding(): void {
+        if (roundingProbe.running)
+            return;
+        roundingProbe.running = true;
+    }
+
+    Component.onCompleted: refreshWindowRounding()
+
     Connections {
         target: Hyprland
         function onRawEvent(event) {
             if (event.name === "activewindowv2")
                 root.activeAddress = root.normalizeAddress(event.data);
-            else if (event.name === "configreloaded")
+            else if (event.name === "configreloaded") {
                 root.configReloaded();
+                root.refreshWindowRounding();
+            }
+        }
+    }
+
+    Process {
+        id: roundingProbe
+        command: ["hyprctl", "getoption", "decoration:rounding", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const data = JSON.parse(this.text || "{}");
+                    if (typeof data.int === "number" && Number.isFinite(data.int))
+                        root.windowRounding = Math.max(0, Math.round(data.int));
+                } catch (error) {
+                    // hyprctl unavailable or unexpected output; keep fallback.
+                }
+            }
         }
     }
 
