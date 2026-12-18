@@ -6,17 +6,28 @@ import qs.services
 import qs.modules.settings
 import "../SettingsDefaults.js" as Defaults
 
-// Drawer settings: hover behavior, hover delay and drawer widths.
+// Drawer settings: hover behavior, hover delay and drawer widths. All rows
+// edit the active monitor scope through SettingsScope.config and reset only
+// restores global defaults.
 ColumnLayout {
     id: root
+    readonly property var cfg: SettingsScope.config
 
     spacing: 16
 
     function resetPage(): void {
-        Config.drawers.openOnHover = Defaults.drawers.openOnHover;
-        Config.drawers.hoverDelayMs = Defaults.drawers.hoverDelayMs;
-        Config.drawers.launcherWidth = Defaults.drawers.launcherWidth;
-        Config.drawers.controlCenterWidth = Defaults.drawers.controlCenterWidth;
+        if (SettingsScope.isScreen)
+            return;
+        // JsonObject properties cannot be reassigned as plain JS objects, so
+        // deep-clone defaults and apply every field through global Config in
+        // one synchronous batch.
+        const defaults = JSON.parse(JSON.stringify(Defaults.drawers));
+        Config.batchUpdate(() => {
+            Config.drawers.openOnHover = defaults.openOnHover;
+            Config.drawers.hoverDelayMs = defaults.hoverDelayMs;
+            Config.drawers.launcherWidth = defaults.launcherWidth;
+            Config.drawers.controlCenterWidth = defaults.controlCenterWidth;
+        });
     }
 
     Card {
@@ -26,18 +37,20 @@ ColumnLayout {
 
         SettingRow {
             Layout.fillWidth: true
+            scopePath: "drawers.openOnHover"
             label: "Open on hover"
             description: "Open drawers when hovering their bar controls."
 
             M3Switch {
-                checked: Config.drawers.openOnHover
-                onToggled: checked => Config.drawers.openOnHover = checked
+                checked: cfg.drawers.openOnHover
+                onToggled: checked => cfg.drawers.openOnHover = checked
             }
         }
 
         SettingRow {
             Layout.fillWidth: true
-            enabled: Config.drawers.openOnHover
+            scopePath: "drawers.hoverDelayMs"
+            enabled: cfg.drawers.openOnHover
             label: "Hover delay"
             description: "Milliseconds to wait before a hover opens the drawer."
 
@@ -47,9 +60,9 @@ ColumnLayout {
                 step: 25
                 decimals: 0
                 suffix: " ms"
-                value: Config.drawers.hoverDelayMs
+                value: cfg.drawers.hoverDelayMs
                 sliderWidth: 200
-                onMoved: value => Config.drawers.hoverDelayMs = Math.round(value)
+                onMoved: value => cfg.drawers.hoverDelayMs = Math.round(value)
             }
         }
     }
@@ -57,10 +70,11 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         title: "Drawer sizes"
-        subtitle: "Widths apply live; the launcher and control center animate from their frame edge."
+        subtitle: "Widths apply live on this monitor; the launcher and control center animate from their frame edge."
 
         SettingRow {
             Layout.fillWidth: true
+            scopePath: "drawers.launcherWidth"
             label: "Launcher width"
             description: "Maximum width of the bottom launcher drawer."
 
@@ -70,14 +84,15 @@ ColumnLayout {
                 step: 10
                 decimals: 0
                 suffix: " px"
-                value: Config.drawers.launcherWidth
+                value: cfg.drawers.launcherWidth
                 sliderWidth: 200
-                onMoved: value => Config.drawers.launcherWidth = Math.round(value)
+                onMoved: value => cfg.drawers.launcherWidth = Math.round(value)
             }
         }
 
         SettingRow {
             Layout.fillWidth: true
+            scopePath: "drawers.controlCenterWidth"
             label: "Control center width"
             description: "Width of the full-height right control center drawer."
 
@@ -87,9 +102,9 @@ ColumnLayout {
                 step: 8
                 decimals: 0
                 suffix: " px"
-                value: Config.drawers.controlCenterWidth
+                value: cfg.drawers.controlCenterWidth
                 sliderWidth: 200
-                onMoved: value => Config.drawers.controlCenterWidth = Math.round(value)
+                onMoved: value => cfg.drawers.controlCenterWidth = Math.round(value)
             }
         }
     }

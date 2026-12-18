@@ -15,6 +15,7 @@ var entries = [
     { page: "appearance", title: "Starship theming", description: "Generated prompt palette", keywords: "starship prompt theming colors" },
     { page: "appearance", title: "GTK / Qt theming", description: "Application theme colors and KDE scheme", keywords: "gtk qt kde dolphin theming colors" },
     { page: "appearance", title: "btop theming", description: "System monitor theme", keywords: "btop system monitor theming" },
+    { page: "appearance", title: "Unsupported appearance keys", description: "Transparency and custom seed are not implemented or exposed in isleap", keywords: "appearance transparency custom seed customSeed unsupported not implemented not exposed" },
 
     { page: "bar", title: "Bar edge", description: "Move the bar to left, top, right or bottom", keywords: "edge left top right bottom position bar preview per monitor" },
     { page: "bar", title: "Bar thickness", description: "Width of the bar strip on its edge", keywords: "thickness width size bar per monitor" },
@@ -71,10 +72,11 @@ var entries = [
     { page: "monitors", title: "Popup monitor", description: "Open shell popups on focused or main monitor", keywords: "monitors popups launcher control center main focused" },
     { page: "monitors", title: "Monitor advanced color", description: "Bit depth, color management, HDR brightness and ICC profile", keywords: "monitors advanced hdr color management bit depth icc srgb wide gamut" },
 
-    { page: "drawers", title: "Open on hover", description: "Open drawers when hovering bar controls", keywords: "drawer hover open" },
-    { page: "drawers", title: "Hover delay", description: "Delay before hover opens a drawer", keywords: "hover delay timeout drawer" },
-    { page: "drawers", title: "Launcher width", description: "Maximum width of the bottom launcher", keywords: "launcher width drawer size" },
-    { page: "drawers", title: "Control center width", description: "Width of the right control center", keywords: "control center width drawer size" },
+    { page: "drawers", title: "Drawer scope", description: "Edit drawer hover behaviour and widths globally or per monitor with the scope selector", keywords: "drawers scope global per monitor per-monitor override reset monitor" },
+    { page: "drawers", title: "Open on hover", description: "Open drawers when hovering bar controls on this monitor", keywords: "drawer hover open per monitor scope" },
+    { page: "drawers", title: "Hover delay", description: "Delay before hover opens a drawer on this monitor", keywords: "hover delay timeout drawer per monitor scope" },
+    { page: "drawers", title: "Launcher width", description: "Maximum width of the bottom launcher on this monitor", keywords: "launcher width drawer size per monitor scope" },
+    { page: "drawers", title: "Control center width", description: "Width of the right control center on this monitor", keywords: "control center width drawer size per monitor scope" },
 
     { page: "sidebar", title: "Sidebar enabled", description: "Enable the notification sidebar drawer", keywords: "sidebar drawer enabled notifications" },
     { page: "sidebar", title: "Sidebar hover", description: "Open the sidebar on hover with threshold and drag distance", keywords: "sidebar hover show on hover threshold drag threshold" },
@@ -178,15 +180,16 @@ var entries = [
     { page: "background", title: "Clock shadow", description: "Enable, set opacity and blur the desktop clock shadow", keywords: "background desktop clock shadow opacity blur" },
     { page: "background", title: "Visualiser", description: "Audio visualiser enabled state, auto-hide, rounding and spacing", keywords: "background visualiser audio bars auto hide rounding spacing center gap" },
 
-    { page: "animations", title: "Animation scale", description: "Global multiplier for animation duration", keywords: "animation scale speed duration motion disable" },
-    { page: "animations", title: "Curve preset", description: "Material, smooth, snappy or linear easing", keywords: "animation curve easing preset bezier material smooth snappy linear" },
+    { page: "animations", title: "Animation scale", description: "Global multiplier for animation duration", keywords: "animation scale speed duration motion disable transform" },
+    { page: "animations", title: "Curve preset", description: "Material, smooth, snappy or linear easing", keywords: "animation curve easing preset bezier material smooth snappy linear transform" },
     { page: "animations", title: "Motion preview", description: "Preview standard and emphasized animations", keywords: "animation preview motion curve test" },
+    { page: "animations", title: "Raw motion tokens", description: "Raw animation duration and curve tokens are edited on Tokens → Motion and are global-only", keywords: "animation motion tokens raw duration curve global-only monitor scale preset" },
 
     { page: "tokens", title: "Design tokens", description: "Radii, spacing, typography and motion token overrides", keywords: "tokens design override per monitor global tokens.json" },
     { page: "tokens", title: "Corner radii", description: "Rounding tokens for cards, drawers, icons and flares", keywords: "radii radius corner rounding card drawer flare icon hover shape" },
     { page: "tokens", title: "Spacing tokens", description: "Layout spacing steps from extra small to double extra large", keywords: "spacing gap padding layout xs sm md lg xl xxl" },
     { page: "tokens", title: "Typography", description: "Interface and mono font families, text sizes and weights", keywords: "typography font fonts family ui mono terminal text size weight body caption clock" },
-    { page: "tokens", title: "Motion tokens", description: "Raw animation durations and cubic-bezier curves", keywords: "motion animation duration curve easing bezier spatial effects emphasized standard global" },
+    { page: "tokens", title: "Motion tokens", description: "Raw animation durations and cubic-bezier curves", keywords: "motion animation duration curve easing bezier spatial effects emphasized standard global global-only locked per monitor" },
 
     { page: "keybinds", title: "Include keybinds", description: "How to include the generated Lua file", keywords: "keybind keybindings lua hyprland include dofile hypr-user" },
     { page: "keybinds", title: "Action keybinds", description: "Edit shell action key combinations", keywords: "keybind keybindings shortcuts actions launcher media brightness lock" },

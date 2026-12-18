@@ -89,6 +89,21 @@ ColumnLayout {
 
     Card {
         Layout.fillWidth: true
+        title: "Raw motion tokens"
+        subtitle: "Fine-grained duration and cubic-bezier curve tokens are edited on Tokens → Motion."
+
+        Text {
+            Layout.fillWidth: true
+            text: "Raw animation duration and curve overrides on Tokens → Motion are global-only, not per-monitor: they stay locked in monitor scope. The Motion scale and curve preset on this page still apply on top of and transform those raw tokens at runtime."
+            color: Colors.on_surface_variant
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
+            wrapMode: Text.WordWrap
+        }
+    }
+
+    Card {
+        Layout.fillWidth: true
         title: "Motion preview"
         subtitle: "Watch the default spatial and emphasized curves with the current scale."
 

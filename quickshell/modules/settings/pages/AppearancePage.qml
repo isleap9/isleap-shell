@@ -185,4 +185,19 @@ ColumnLayout {
             }
         }
     }
+
+    Card {
+        Layout.fillWidth: true
+        title: "Not exposed in isleap"
+        subtitle: "Transparency (appearance.transparency.*) and custom seed colour (appearance.customSeed) are not implemented or exposed as controls here."
+
+        Text {
+            Layout.fillWidth: true
+            text: "The shell follows the generated Material palette from the active scheme; transparency and custom seed are not wired in isleap."
+            color: Colors.on_surface_variant
+            font.family: screenTokens.fonts.ui
+            font.pixelSize: screenTokens.fonts.caption
+            wrapMode: Text.WordWrap
+        }
+    }
 }
