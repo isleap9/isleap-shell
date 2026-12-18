@@ -58,9 +58,9 @@ var pages = [
         perScreen: true,
         section: "Shell",
         title: "Bar",
-        subtitle: "Bar edge, behavior, modules, workspaces, tray, status icons, clock and scroll actions",
+        subtitle: "Per-monitor bar edge, frame sizes, behavior, modules, workspaces, tray, popouts, status icons, clock and scroll actions",
         icon: "toolbar",
-        keywords: "edge left top right bottom thickness frame persistent auto hide show on hover drag threshold modules order reorder launcher workspaces active window spacer system tray tray background recolour compact status icons lock keys keyboard layout microphone clock power workspace style shapes material caelestia count active indicator trail occupied background unoccupied per monitor windows max window icons category icons show title compact inverted seconds icon background scroll actions volume brightness date",
+        keywords: "edge left top right bottom thickness frame frame thickness frame radius frameThickness frameRadius corner radius persistent auto hide show on hover drag threshold modules order reorder launcher workspaces active window spacer system tray tray background recolour compact status icons lock keys keyboard layout microphone clock power workspace style shapes material caelestia count active indicator trail occupied background unoccupied per monitor per-monitor windows max window icons special workspace showWindowsOnSpecialWorkspaces category icons show title compact inverted seconds icon background scroll actions volume brightness date popouts popup popouts active window popout activeWindow tray popout status popout statusIcons scope global override",
         implemented: true
     },
     {

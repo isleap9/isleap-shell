@@ -11,13 +11,15 @@ test("logo module is wired into the bar and settings", () => {
     const bar = read("quickshell/modules/frame/Bar.qml");
     const osIcon = read("quickshell/modules/frame/bar/OsIcon.qml");
     const page = read("quickshell/modules/settings/pages/BarPage.qml");
+    const modulesCard = read("quickshell/modules/settings/pages/bar/BarModulesCard.qml");
     assert.match(bar, /"logo"/);
     assert.match(bar, /logoComp/);
     assert.match(osIcon, /screenCfg\.general\.logo/);
     assert.match(osIcon, /ArchIcon/);
-    assert.match(page, /knownModules[\s\S]*"logo"/);
-    assert.match(page, /logo:\s*\{\s*label:/);
-    assert.match(page, /Config\.bar\.modules\s*=/);
+    assert.match(page, /BarModulesCard\s*\{/);
+    assert.match(modulesCard, /knownModules[\s\S]*"logo"/);
+    assert.match(modulesCard, /logo:\s*\{\s*label:/);
+    assert.match(modulesCard, /cfg\.bar\.modules\s*=/);
 });
 
 test("tray filters hidden/passive icons and exposes popout signals", () => {
