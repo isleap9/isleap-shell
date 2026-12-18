@@ -83,10 +83,11 @@ sparse file:
 
 Only the keys you write need to be present; every other key inherits from the
 global `config.json`, key by key. Files are watched and applied live, and
-writes (for example through the `Config.forScreen(screen)` API used by future
-settings pages) stay sparse, create the monitor directory on first write, and
-preserve unrelated keys. Malformed JSON or a non-object root is ignored (the
-screen falls back to global values) and its writes are refused until fixed;
+writes stay sparse, create the monitor directory on first write, and preserve
+unrelated keys. The settings window writes these sparse overlays through the
+`Config.forScreen(screen)` API when a monitor scope is selected (see “Settings
+window” below). Malformed JSON or a non-object root is ignored (the screen
+falls back to global values) and its writes are refused until fixed;
 wrong-typed entries in a valid file are ignored per key and preserved on
 unrelated writes. Empty `""` is the writable global root; invalid screen names
 (for example ones containing `/`, `\` or `..`) resolve read-only to globals
@@ -125,9 +126,21 @@ build step is required.
 Useful `Config` APIs: `Config.forScreen(screen)`,
 `Config.screenError(screen)`, `Config.resetScreenOption(screen, "section.key")`
 (removes one override so it inherits global again), `Config.resetScreen(screen)`
-(clears the monitor file) and `Config.isGlobalOnly("section.key")`. The
-existing settings window still edits the global `config.json` only; a
-per-monitor editor is planned for the Settings/Nexus slice. Global edits do
+(clears the monitor file) and `Config.isGlobalOnly("section.key")`.
+
+The settings window edits per-monitor settings through a **Global / monitor
+scope selector** shown in the header of every per-screen page (Background,
+Tokens, Bar, Drawers, Sidebar, Utilities, OSD, Notifications, Session,
+Launcher, Dashboard). In Global scope controls write the global
+`config.json`/`tokens.json` as before; selecting a monitor writes only that
+screen's sparse `monitors/<screen>/config.json` (plus `tokens.json` for
+tokens). Global-only rows are visibly locked in monitor scope instead of
+writing an ignored overlay key. Rows whose value comes from a monitor override
+show an override badge with a per-row reset action, and **Reset monitor**
+clears both the selected screen's config and token overlays without touching
+other monitors or the global files. A malformed overlay file surfaces an
+error banner naming the file and disables editing for that monitor (writes
+are refused) until it is fixed; Global scope keeps working. Global edits do
 not remove existing per-monitor overrides.
 
 ### Shell tokens
@@ -186,16 +199,48 @@ rather than clobbering the file). All keys and built-in defaults:
   `Appearance.resetOption(screen, "radii.card")` and
   `Appearance.resetScreen(screen)` (`""` targets the global `tokens.json` and
   resets to built-in defaults), plus `Appearance.isGlobalOnly(path)`. Writes
-  are sparse and validated; there is no token settings page yet.
+  are sparse and validated.
+
+Settings → Tokens edits these tokens with live previews: corner radii,
+spacing, and typography (text sizes and weights plus the per-monitor
+`appearance.fontUi`/`appearance.fontMono` font families) follow the Global /
+monitor scope selector and write sparse overlays for the selected scope.
+Motion duration and curve tokens are global-only, shown locked in monitor
+scope, and edited in Global scope only; invalid curve text is rejected inline
+and never saved. In Global scope a malformed `tokens.json` shows a load-error
+note on the Tokens page; a malformed per-monitor token overlay uses the shared
+monitor error banner and disables editing for that monitor. Animations →
+Motion scale and Curve preset still apply on top of these raw tokens at
+runtime.
 
 The settings window is opened from the control center header or with
-`qs ipc call settings toggle`. Its sidebar groups pages under Appearance
-(Appearance, Wallpaper, Animations), Shell (Bar, Monitors, Drawers,
-Notifications), Features (Launcher, Dashboard, File Manager) and System
-(Keybinds, CLI, Services, About), with cross-page search, a scrollbar and
-per-page reset. Appearance → Theme selects dynamic or named CLI schemes,
-flavours, modes, Matugen variants and contrast; the CLI page edits the
-post-hooks and recorder arguments stored in `cli.json`.
+`qs ipc call settings toggle` (or `settings open`/`close`/`showPage <id>` over
+raw IPC). Its sidebar groups pages under Appearance (Appearance, Wallpaper,
+Background, Animations, Tokens), Shell (Bar, Monitors, Drawers, Sidebar,
+Utilities, OSD, Notifications, Session), Features (Launcher, Dashboard, File
+Manager, Apps) and System (Power, Language & Region, Services, Keybinds, CLI,
+About), with cross-page search, a scrollbar, per-page reset in Global scope,
+the Global/monitor scope selector with override badges and per-row reset,
+Reset monitor, and the malformed-overlay error banner described above.
+Appearance → Theme selects dynamic or named CLI schemes, flavours, modes,
+Matugen variants and contrast; the CLI page edits the post-hooks and recorder
+arguments stored in `cli.json`. The Background, Sidebar, Utilities, OSD,
+Session, Apps, Power, Language & Region, Tokens and expanded
+Bar/Dashboard/Launcher/Services/Notifications pages expose every live slice 1–6
+setting, including focused list/map editors; Network, Bluetooth and Audio
+management stay in the bar popouts, control center and `isleap` CLI (there are
+no Nexus connectivity/management pages).
+
+Unsupported or deliberately unexposed keys remain accepted in `config.json`
+for compatibility but have no active controls in the settings window:
+`appearance.transparency.*`, `appearance.customSeed`, `general.language`
+(English only), `general.showOverFullscreen`, the backdrop blur flags
+`background.desktopClock.background.blur` and `background.visualiser.blur`,
+`nexus.wallpapersPerRow`, `nexus.maxNetworksShown`, `launcher.maxWallpapers`,
+`services.smartScheme`, `services.sensorUnits`, `services.gpuType`, `lock.*`
+(waiting for the Lock slice) and `paths.lockNoNotifsPic`. The clock shadow blur
+(`background.desktopClock.shadow.blur`) is supported and is separate from the
+ignored backdrop blur flags.
 
 ## Hyprland Lua setup
 
@@ -677,10 +722,11 @@ from the Trash view; moving files to Trash on other mounts needs `trash-put`
    `quickshell/modules/frame/Bar.qml`, add a `Component { id: myModuleComp;
    MyModule { vertical: root.vertical } }`, and a `case "myModule":` in the
    `Loader` source switch.
-3. Add its settings row in `SettingsDefaults.js`, `SettingsSearch.js` and if it
-   should be toggleable in `pages/BarPage.qml` add it to `knownModules` and
-   `moduleMeta`.
-4. Add it to `bar.modules` in `config.json` or the Bar settings page.
+3. Add its settings row in `SettingsDefaults.js` and `SettingsSearch.js`; if it
+   should be toggleable, add it to `knownModules` and `moduleMeta` in
+   `quickshell/modules/settings/pages/bar/BarModulesCard.qml`. Page metadata
+   lives in `SettingsPages.js` and the page loader in `SettingsPageLoader.qml`.
+4. Add it to `bar.modules` in `config.json` or Settings → Bar.
 
 ## Theming pipeline
 
