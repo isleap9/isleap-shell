@@ -138,9 +138,9 @@ var pages = [
         perScreen: true,
         section: "Features",
         title: "Launcher",
-        subtitle: "Result count, filter chips, prefixes and wallpaper grid",
+        subtitle: "Behaviour, results, app library, prefixes and wallpaper grid",
         icon: "apps",
-        keywords: "launcher results chips actions calculator emoji prefixes wallpapers folder grid columns rows aspect palette preview",
+        keywords: "launcher enabled disable opening behaviour behavior show on hover showOnHover drag threshold dragThreshold vim keybinds vimKeybinds special prefix specialPrefix dangerous actions enableDangerousActions favourite favorites favouriteApps hidden apps hiddenApps app library fuzzy search matching useFuzzy results chips actions calculator emoji prefixes wallpapers folder grid columns rows aspect palette preview per monitor",
         implemented: true
     },
     {
