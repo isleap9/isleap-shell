@@ -148,6 +148,11 @@ var entries = [
     { page: "cli", title: "Recorder extra arguments", description: "Additional gpu-screen-recorder arguments for isleap record", keywords: "cli record recorder screen gpu-screen-recorder ffmpeg extra args flags" },
     { page: "cli", title: "CLI configuration", description: "Path and summary of cli.json settings", keywords: "cli config cli.json toggles special workspace resizer rules" },
 
+    { page: "power", title: "Idle inhibition", description: "Inhibit idle timeouts on audio playback or while charging and lock before sleep", keywords: "power idle inhibit inhibitors audio charging lock sleep" },
+    { page: "power", title: "Idle timeouts", description: "Per-timeout enabled state, seconds and idle and return action commands", keywords: "power idle timeout timeouts seconds action return lock dpms suspend hibernate command argv inhibit respect inhibitors audio charging" },
+    { page: "power", title: "Critical battery level", description: "Battery percentage treated as the critical level", keywords: "power battery critical level percent" },
+    { page: "power", title: "Battery warning levels", description: "Warning thresholds with title, message, icon and critical flag", keywords: "power battery warn levels warning notifications critical threshold title message icon" },
+
     { page: "language", title: "UI language", description: "Interface language preference, English only for now", keywords: "language locale english translation region" },
     { page: "language", title: "Units & time", description: "Weather units, data units and clock format", keywords: "language region units weather units temperature celsius fahrenheit kelvin data binary decimal clock format 12 24 hour time" },
 

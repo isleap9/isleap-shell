@@ -53,7 +53,7 @@ test("catalog keeps the existing page ids plus new pages with perScreen flags an
         "appearance", "wallpaper", "background", "animations", "tokens",
         "bar", "monitors", "drawers", "sidebar", "osd", "notifications", "session",
         "launcher", "dashboard", "files", "apps",
-        "language", "services", "keybinds", "cli", "about"
+        "power", "language", "services", "keybinds", "cli", "about"
     ]);
     assert.equal(new Set(ids).size, ids.length, "catalog has duplicate page ids");
 
@@ -82,7 +82,7 @@ test("catalog keeps the existing page ids plus new pages with perScreen flags an
         Appearance: ["appearance", "wallpaper", "background", "animations", "tokens"],
         Shell: ["bar", "monitors", "drawers", "sidebar", "osd", "notifications", "session"],
         Features: ["launcher", "dashboard", "files", "apps"],
-        System: ["language", "services", "keybinds", "cli", "about"]
+        System: ["power", "language", "services", "keybinds", "cli", "about"]
     });
 });
 
@@ -192,6 +192,7 @@ test("SettingsPageLoader maps all existing page ids plus new pages and falls bac
         osd: "OsdPage",
         session: "SessionPage",
         apps: "AppsPage",
+        power: "PowerPage",
         language: "LanguageRegionPage",
         keybinds: "KeybindsPage",
         cli: "CliPage",

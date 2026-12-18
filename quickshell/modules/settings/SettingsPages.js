@@ -164,6 +164,16 @@ var pages = [
         implemented: true
     },
     {
+        id: "power",
+        perScreen: false,
+        section: "System",
+        title: "Power",
+        subtitle: "Idle inhibition, idle timeout actions and battery warning levels",
+        icon: "power_settings_new",
+        keywords: "power idle timeout timeouts inhibit inhibitors audio charging lock sleep suspend hibernate dpms battery critical level warn levels warning message icon notification",
+        implemented: true
+    },
+    {
         id: "language",
         perScreen: false,
         section: "System",

@@ -35,6 +35,8 @@ Loader {
             return sessionComp;
         case "apps":
             return appsComp;
+        case "power":
+            return powerComp;
         case "language":
             return languageComp;
         case "wallpaper":
@@ -72,6 +74,7 @@ Loader {
     Component { id: notificationsComp; NotificationsPage {} }
     Component { id: sessionComp; SessionPage {} }
     Component { id: appsComp; AppsPage {} }
+    Component { id: powerComp; PowerPage {} }
     Component { id: languageComp; LanguageRegionPage {} }
     Component { id: wallpaperComp; WallpaperPage {} }
     Component { id: backgroundComp; BackgroundPage {} }
