@@ -16,9 +16,6 @@ ColumnLayout {
 
     spacing: 16
 
-    property var _resetSteps: []
-    property int _resetStep: 0
-
     component SectionLabel: Text {
         Layout.fillWidth: true
         color: Colors.on_surface
@@ -35,40 +32,23 @@ ColumnLayout {
         wrapMode: Text.WordWrap
     }
 
-    Timer {
-        id: resetTimer
-        interval: 25
-        repeat: true
-        onTriggered: {
-            if (root._resetStep >= root._resetSteps.length) {
-                resetTimer.stop();
-                return;
-            }
-            const step = root._resetSteps[root._resetStep++];
-            step();
-        }
-    }
-
     function resetPage(): void {
         if (SettingsScope.isScreen)
             return;
         // JsonObject properties cannot be reassigned as plain JS objects, so
         // deep-clone the defaults and assign each field through global Config.
-        // Config's FileView saves the adapter on every property change, so
-        // space the writes across event-loop ticks to avoid losing fields to
-        // overlapping save/reload operations.
+        // Apply the whole reset as one batch so Config writes once and all
+        // fields persist even if the page is left immediately afterwards.
         const idle = JSON.parse(JSON.stringify(Defaults.general.idle));
         const battery = JSON.parse(JSON.stringify(Defaults.general.battery));
-        root._resetSteps = [
-            () => { Config.general.idle.lockBeforeSleep = idle.lockBeforeSleep; },
-            () => { Config.general.idle.inhibitWhenAudio = idle.inhibitWhenAudio; },
-            () => { Config.general.idle.inhibitWhenCharging = idle.inhibitWhenCharging; },
-            () => { Config.general.idle.timeouts = idle.timeouts; },
-            () => { Config.general.battery.criticalLevel = battery.criticalLevel; },
-            () => { Config.general.battery.warnLevels = battery.warnLevels; }
-        ];
-        root._resetStep = 0;
-        resetTimer.restart();
+        Config.batchUpdate(() => {
+            Config.general.idle.lockBeforeSleep = idle.lockBeforeSleep;
+            Config.general.idle.inhibitWhenAudio = idle.inhibitWhenAudio;
+            Config.general.idle.inhibitWhenCharging = idle.inhibitWhenCharging;
+            Config.general.idle.timeouts = idle.timeouts;
+            Config.general.battery.criticalLevel = battery.criticalLevel;
+            Config.general.battery.warnLevels = battery.warnLevels;
+        });
     }
 
     Card {

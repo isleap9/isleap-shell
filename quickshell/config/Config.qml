@@ -38,6 +38,10 @@ Singleton {
     property bool loaded: false
     property string loadError: ""
 
+    // Set while batchUpdate() applies several property changes so FileView
+    // writes once after all edits instead of after each property change.
+    property bool _adapterWritesSuspended: false
+
     property var _screenLayers: ({})
     property var _screenProxies: ({})
 
@@ -122,6 +126,23 @@ Singleton {
         return typeof current === "function" ? undefined : current;
     }
 
+    // Apply several adapter property changes and persist them with a single
+    // FileView.writeAdapter() call. Writing on every property change can race
+    // with FileView's asynchronous save/reload cycle and drop some values.
+    function batchUpdate(update): void {
+        if (typeof update !== "function")
+            return;
+        const wasSuspended = root._adapterWritesSuspended;
+        root._adapterWritesSuspended = true;
+        try {
+            update();
+        } finally {
+            root._adapterWritesSuspended = wasSuspended;
+            if (!wasSuspended)
+                configFile.writeAdapter();
+        }
+    }
+
     function hasScreenOverride(screenName: string, dottedPath: string): bool {
         if (typeof screenName !== "string" || screenName.length === 0)
             return false;
@@ -147,7 +168,10 @@ Singleton {
         printErrors: false
 
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: {
+            if (!root._adapterWritesSuspended)
+                writeAdapter();
+        }
         onLoaded: {
             // Upgrade an older config.json once so newly added sections get
             // written back with their defaults; later reloads never rewrite.

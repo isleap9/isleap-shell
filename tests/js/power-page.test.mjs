@@ -9,6 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
 const pagesRel = "quickshell/modules/settings/SettingsPages.js";
 const loaderRel = "quickshell/modules/settings/SettingsPageLoader.qml";
+const configRel = "quickshell/config/Config.qml";
 const searchRel = "quickshell/modules/settings/SettingsSearch.js";
 const defaultsRel = "quickshell/modules/settings/SettingsDefaults.js";
 const powerRel = "quickshell/modules/settings/pages/PowerPage.qml";
@@ -200,9 +201,9 @@ test("PowerPage resetPage guards monitor scope and restores deep-cloned idle/bat
     assert.doesNotMatch(resetBody, /Config\.general\.battery\s*=/);
     assert.match(resetBody, /JSON\.parse\(JSON\.stringify\(Defaults\.general\.idle\)\)/);
     assert.match(resetBody, /JSON\.parse\(JSON\.stringify\(Defaults\.general\.battery\)\)/);
-    assert.match(src, /Timer\s*\{[\s\S]{0,200}id:\s*resetTimer/);
-    assert.match(resetBody, /_resetSteps\s*=/);
-    assert.match(resetBody, /resetTimer\.restart\(\)/);
+    assert.match(resetBody, /Config\.batchUpdate\(\s*\(\s*\)\s*=>\s*\{/, "resetPage must apply one synchronous Config batch");
+    assert.doesNotMatch(resetBody, /\bTimer\b|Qt\.callLater|setTimeout/, "resetPage must complete synchronously without a page-local timer");
+    assert.doesNotMatch(src, /\bTimer\s*\{/, "PowerPage must not own a reset Timer");
 
     for (const key of ["lockBeforeSleep", "inhibitWhenAudio", "inhibitWhenCharging", "timeouts"]) {
         assert.match(
@@ -218,6 +219,23 @@ test("PowerPage resetPage guards monitor scope and restores deep-cloned idle/bat
             `resetPage missing general.battery.${key}`
         );
     }
+});
+
+test("Config.qml supports a guarded synchronous batch update with a single adapter write", () => {
+    const config = read(configRel);
+    const batchBody = functionBody(config, "function batchUpdate(");
+
+    assert.match(config, /property\s+bool\s+_adapterWritesSuspended\s*:\s*false/);
+    assert.match(batchBody, /typeof update !== "function"/);
+    assert.match(batchBody, /root\._adapterWritesSuspended\s*=\s*true\s*;/);
+    assert.match(batchBody, /try\s*\{[\s\S]{0,40}update\(\)\s*;/);
+    assert.match(batchBody, /finally\s*\{[\s\S]{0,120}root\._adapterWritesSuspended\s*=\s*wasSuspended\s*;/);
+    assert.match(batchBody, /if\s*\(!wasSuspended\)\s*configFile\.writeAdapter\(\)\s*;/);
+    assert.match(
+        config,
+        /onFileChanged:\s*reload\(\)\s*\n\s*onAdapterUpdated:\s*\{[\s\S]{0,140}if\s*\(!root\._adapterWritesSuspended\)\s*writeAdapter\(\)\s*;[\s\S]{0,40}\}/,
+        "per-property adapter writes must be skipped while a batch is active"
+    );
 });
 
 for (const [rel, label] of [
