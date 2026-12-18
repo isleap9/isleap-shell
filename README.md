@@ -379,11 +379,12 @@ The shell never edits your main Hyprland config.
     Lock, Sleep, Settings, Control Center, Files, Reload Hyprland); a non-empty
     list replaces them with `{ name, icon, description, command, enabled,
     dangerous }` entries. Dangerous actions (shutdown/reboot/logout) are hidden
-    unless `launcher.enableDangerousActions` is on. Commands support
-    `["autocomplete", "calc|scheme|variant|wallpaper"]`,
-    `["setMode", "light|dark"]`, and session commands (`poweroff`, `reboot`,
-    `logout`, `suspendThenHibernate`) through `SessionManager`, with detached
-    execution as fallback.
+    unless `launcher.enableDangerousActions` is on. Commands are the source of
+    truth: the settings editor's Autocomplete and Set mode dropdowns read and
+    write `["autocomplete", "calc|scheme|variant|wallpaper"]` and
+    `["setMode", "light|dark"]` command tokens, alongside session commands
+    (`poweroff`, `reboot`, `logout`, `suspendThenHibernate`) through
+    `SessionManager`, with detached execution as fallback.
   - **Calculator**: `qalc` async with 150 ms debounce and stale-result
     discard, falling back to the built-in recursive parser when `qalc` is
     missing. Enter/click copies the raw result; the hover-expanding "Open in

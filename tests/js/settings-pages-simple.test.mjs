@@ -356,8 +356,11 @@ test("SidebarPage covers sidebar keys and scoped empty-state image path", () => 
     assert.match(src, /FilePicker\s*\{/);
     assert.match(src, /onAccepted:\s*path\s*=>\s*\{?\s*cfg\.paths\.noNotifsPic\s*=\s*path/);
 
-    assertSliderRange(rowBlock(src, "sidebar.minHoverThreshold"), "sidebar.minHoverThreshold", 0, 1000, 10);
-    assertSliderRange(rowBlock(src, "sidebar.dragThreshold"), "sidebar.dragThreshold", 0, 300, 5);
+    const hoverRow = rowBlock(src, "sidebar.minHoverThreshold");
+    assertSliderRange(hoverRow, "sidebar.minHoverThreshold", 200, 1000, 10);
+    assert.match(hoverRow, /hover strip/i, "minHoverThreshold should describe the edge hover strip height");
+    assert.match(hoverRow, /screen edge/i);
+    assertSliderRange(rowBlock(src, "sidebar.dragThreshold"), "sidebar.dragThreshold", 5, 300, 5);
 });
 
 test("OsdPage covers OSD keys with exact delay range and resets use global Config defaults", () => {

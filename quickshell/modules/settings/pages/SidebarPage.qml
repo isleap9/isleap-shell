@@ -19,11 +19,13 @@ ColumnLayout {
     function resetPage(): void {
         if (SettingsScope.isScreen)
             return;
-        Config.sidebar.enabled = Defaults.sidebar.enabled;
-        Config.sidebar.showOnHover = Defaults.sidebar.showOnHover;
-        Config.sidebar.minHoverThreshold = Defaults.sidebar.minHoverThreshold;
-        Config.sidebar.dragThreshold = Defaults.sidebar.dragThreshold;
-        Config.paths.noNotifsPic = Defaults.paths.noNotifsPic;
+        Config.batchUpdate(() => {
+            Config.sidebar.enabled = Defaults.sidebar.enabled;
+            Config.sidebar.showOnHover = Defaults.sidebar.showOnHover;
+            Config.sidebar.minHoverThreshold = Defaults.sidebar.minHoverThreshold;
+            Config.sidebar.dragThreshold = Defaults.sidebar.dragThreshold;
+            Config.paths.noNotifsPic = Defaults.paths.noNotifsPic;
+        });
     }
 
     FilePicker {
@@ -67,10 +69,10 @@ ColumnLayout {
             Layout.fillWidth: true
             scopePath: "sidebar.minHoverThreshold"
             label: "Minimum hover threshold"
-            description: "Pixels from the screen edge that count as hovering the sidebar."
+            description: "Height in pixels of the hover strip along the screen edge that opens the sidebar."
 
             SettingsSlider {
-                minimum: 0
+                minimum: 200
                 maximum: 1000
                 step: 10
                 decimals: 0
@@ -88,7 +90,7 @@ ColumnLayout {
             description: "Pixels dragged from the edge before the sidebar starts sliding open."
 
             SettingsSlider {
-                minimum: 0
+                minimum: 5
                 maximum: 300
                 step: 5
                 decimals: 0

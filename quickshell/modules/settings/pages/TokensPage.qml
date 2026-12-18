@@ -5,6 +5,7 @@ import qs.components
 import qs.config
 import qs.services
 import "tokens"
+import "../SettingsDefaults.js" as Defaults
 
 // Design token settings: corner radii, spacing, typography and global-only
 // motion tokens. Values resolve through SettingsScope: Global edits write
@@ -21,7 +22,11 @@ ColumnLayout {
     function resetPage(): void {
         if (SettingsScope.isScreen)
             return;
-        Appearance.resetScreen("");
+        Config.batchUpdate(() => {
+            Config.appearance.fontUi = Defaults.appearance.fontUi;
+            Config.appearance.fontMono = Defaults.appearance.fontMono;
+            Appearance.resetScreen("");
+        });
     }
 
     StyledRect {

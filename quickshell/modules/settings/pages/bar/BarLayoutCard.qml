@@ -25,16 +25,25 @@ ColumnLayout {
             onEdgePicked: edge => cfg.bar.edge = edge
         }
 
-        Segmented {
+        RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            options: [
-                { value: "left", label: "Left" },
-                { value: "top", label: "Top" },
-                { value: "right", label: "Right" },
-                { value: "bottom", label: "Bottom" }
-            ]
-            value: cfg.bar.edge
-            onSelected: value => cfg.bar.edge = value
+            spacing: 8
+
+            Segmented {
+                options: [
+                    { value: "left", label: "Left" },
+                    { value: "top", label: "Top" },
+                    { value: "right", label: "Right" },
+                    { value: "bottom", label: "Bottom" }
+                ]
+                value: cfg.bar.edge
+                onSelected: value => cfg.bar.edge = value
+            }
+
+            ScopeOverrideBadge {
+                Layout.alignment: Qt.AlignVCenter
+                scopePath: "bar.edge"
+            }
         }
     }
 

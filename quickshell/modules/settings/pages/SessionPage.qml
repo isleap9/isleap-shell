@@ -20,19 +20,21 @@ ColumnLayout {
     function resetPage(): void {
         if (SettingsScope.isScreen)
             return;
-        Config.session.enabled = Defaults.session.enabled;
-        Config.session.dragThreshold = Defaults.session.dragThreshold;
-        Config.session.vimKeybinds = Defaults.session.vimKeybinds;
-        Config.session.icons.logout = Defaults.session.icons.logout;
-        Config.session.icons.shutdown = Defaults.session.icons.shutdown;
-        Config.session.icons.hibernate = Defaults.session.icons.hibernate;
-        Config.session.icons.reboot = Defaults.session.icons.reboot;
-        Config.session.commands.logout = Defaults.session.commands.logout.slice();
-        Config.session.commands.shutdown = Defaults.session.commands.shutdown.slice();
-        Config.session.commands.hibernate = Defaults.session.commands.hibernate.slice();
-        Config.session.commands.reboot = Defaults.session.commands.reboot.slice();
-        Config.paths.sessionGif = Defaults.paths.sessionGif;
-        Config.general.sessionGifSpeed = Defaults.general.sessionGifSpeed;
+        Config.batchUpdate(() => {
+            Config.session.enabled = Defaults.session.enabled;
+            Config.session.dragThreshold = Defaults.session.dragThreshold;
+            Config.session.vimKeybinds = Defaults.session.vimKeybinds;
+            Config.session.icons.logout = Defaults.session.icons.logout;
+            Config.session.icons.shutdown = Defaults.session.icons.shutdown;
+            Config.session.icons.hibernate = Defaults.session.icons.hibernate;
+            Config.session.icons.reboot = Defaults.session.icons.reboot;
+            Config.session.commands.logout = Defaults.session.commands.logout.slice();
+            Config.session.commands.shutdown = Defaults.session.commands.shutdown.slice();
+            Config.session.commands.hibernate = Defaults.session.commands.hibernate.slice();
+            Config.session.commands.reboot = Defaults.session.commands.reboot.slice();
+            Config.paths.sessionGif = Defaults.paths.sessionGif;
+            Config.general.sessionGifSpeed = Defaults.general.sessionGifSpeed;
+        });
     }
 
     FilePicker {
@@ -67,7 +69,7 @@ ColumnLayout {
             description: "Pixels dragged down on the power menu before it starts closing."
 
             SettingsSlider {
-                minimum: 0
+                minimum: 5
                 maximum: 200
                 step: 5
                 decimals: 0

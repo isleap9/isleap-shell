@@ -432,7 +432,7 @@ test("DashboardGeneralCard scopes opening and tab rows and keeps media interval 
 
     const dragRow = rowBlock(src, "dashboard.dragThreshold");
     assert.match(dragRow, /label:\s*"Drag threshold"/);
-    assertSliderRange(dragRow, "dashboard.dragThreshold", 0, 200, 5);
+    assertSliderRange(dragRow, "dashboard.dragThreshold", 5, 200, 5);
     const dragSlider = blockAfter(dragRow, dragRow.indexOf("SettingsSlider"));
     assert.match(dragSlider, /value:\s*cfg\.dashboard\.dragThreshold\b/);
     assert.match(dragSlider, /suffix:\s*" px"/);

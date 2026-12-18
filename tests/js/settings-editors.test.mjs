@@ -8,6 +8,7 @@ import { loadQmlLibrary } from "../lib/qml-library.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const editorsRel = "quickshell/modules/settings/SettingsEditors.js";
 const listRel = "quickshell/modules/settings/editors/StringListEditor.qml";
+const textFieldRel = "quickshell/modules/settings/SettingTextField.qml";
 const editorsPath = path.join(root, editorsRel);
 const listPath = path.join(root, listRel);
 
@@ -195,6 +196,17 @@ test("StringListEditor imports required modules, exposes props and uses Settings
     assert.match(src, /property\s+var\s+entries\s*:/);
 });
 
+test("SettingTextField exposes editingFinished emitted when the internal TextInput loses active focus", () => {
+    const src = read(textFieldRel);
+    assert.match(src, /signal\s+edited\s*\(\s*string\s+value\s*\)/);
+    assert.match(src, /signal\s+accepted\b/);
+    assert.match(src, /signal\s+editingFinished\s*\(\s*\)/);
+    const input = blockAfter(src, src.indexOf("TextInput {"));
+    assert.match(input, /onActiveFocusChanged\s*:\s*\{/);
+    assert.match(input, /if\s*\(\s*!activeFocus\s*\)/);
+    assert.match(input, /root\.editingFinished\(\)/);
+});
+
 test("StringListEditor syncs via Qt.callLater, emits fresh arrays and never mutates value in place", () => {
     const src = read(listRel);
     assert.match(src, /function\s+syncFromValue\s*\(/);
@@ -209,6 +221,9 @@ test("StringListEditor syncs via Qt.callLater, emits fresh arrays and never muta
         assert.match(body, /root\.entries\s*=/, `${fn}: must update local entries`);
         assert.match(body, /Editors\.asArray\(root\.entries\)/, `${fn}: must copy entries before mutating`);
     }
+
+    const updateBody = functionBody(src, "function update(");
+    assert.match(updateBody, /if\s*\(trimmed\s*===\s*String\(root\.entries\[index\]\)\)\s*return;/, "update must skip no-op edits");
 
     assert.doesNotMatch(src, /\broot\.value\s*\.\s*(push|pop|shift|unshift|splice|sort|reverse)\s*\(/);
     assert.doesNotMatch(src, /\broot\.value\s*\[[^\]]+\]\s*=/);
@@ -225,6 +240,8 @@ test("StringListEditor renders 40 px entry rows and an add row with pill button"
     assert.match(src, /placeholderText:\s*root\.placeholder/);
     assert.match(src, /onAccepted\s*:\s*[\s\S]{0,120}root\.add\(/);
     assert.match(src, /onAccepted\s*:\s*[\s\S]{0,120}root\.update\(/);
+    assert.match(src, /onEditingFinished\s*:\s*\{[\s\S]{0,160}root\.update\(entryRow\.index,\s*entryRow\.draft\)/);
+    assert.match(src, /entryRow\.draft\s*=\s*String\(entryRow\.modelData\)/);
     assert.match(src, /onClicked\s*:\s*[\s\S]{0,120}root\.remove\(/);
     assert.match(src, /opacity:\s*root\.interactive\s*\?/);
     assert.match(src, /enabled:\s*root\.interactive|interactive:\s*root\.interactive/);

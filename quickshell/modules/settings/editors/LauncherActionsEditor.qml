@@ -9,8 +9,9 @@ import "../SettingsEditors.js" as Editors
 
 // Editable list of custom launcher action objects. Emits `edited(list)` with
 // fresh deep copies whenever an action is added, changed or removed; `value`
-// is never mutated. Optional autocomplete/setMode keys are omitted when empty
-// or invalid.
+// is never mutated. Autocomplete and Set mode dropdowns derive from and write
+// command tokens (["autocomplete", mode] / ["setMode", mode]); legacy separate
+// action fields are dropped.
 ColumnLayout {
     id: root
     readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
@@ -100,7 +101,18 @@ ColumnLayout {
     function setCommand(index: int, text: string): void {
         if (!root.interactive || index < 0 || index >= root.rows.length)
             return;
-        root.rows[index].command = Editors.parseCommandTokens(text === undefined || text === null ? "" : String(text));
+        const copy = cloneRows();
+        copy[index].command = Editors.parseCommandTokens(text === undefined || text === null ? "" : String(text));
+        root.rows = Editors.normalizeLauncherActions(copy);
+        root.commit();
+    }
+
+    function setCommandTokens(index: int, tokens): void {
+        if (!root.interactive || index < 0 || index >= root.rows.length)
+            return;
+        const copy = cloneRows();
+        copy[index].command = Editors.asArray(tokens).map(token => String(token));
+        root.rows = Editors.normalizeLauncherActions(copy);
         root.commit();
     }
 
@@ -109,19 +121,6 @@ ColumnLayout {
             return;
         const copy = cloneRows();
         copy[index][field] = checked === true;
-        root.rows = Editors.normalizeLauncherActions(copy);
-        root.commit();
-    }
-
-    function setOption(index: int, field: string, value): void {
-        if (!root.interactive || index < 0 || index >= root.rows.length)
-            return;
-        const copy = cloneRows();
-        const selected = value === undefined || value === null ? "" : String(value);
-        if (selected.length > 0)
-            copy[index][field] = selected;
-        else
-            delete copy[index][field];
         root.rows = Editors.normalizeLauncherActions(copy);
         root.commit();
     }
@@ -254,8 +253,12 @@ ColumnLayout {
                         Layout.fillWidth: true
                         implicitWidth: 220
                         options: root.autocompleteOptions
-                        current: actionCard.modelData.autocomplete ?? ""
-                        onSelected: value => root.setOption(actionCard.index, "autocomplete", value)
+                        current: Editors.launcherModeFromCommand(actionCard.modelData.command, "autocomplete")
+                        onSelected: value => {
+                            const tokens = Editors.launcherCommandWithMode(actionCard.modelData.command, "autocomplete", value);
+                            actionCard.commandDraft = Editors.formatCommandTokens(tokens);
+                            root.setCommandTokens(actionCard.index, tokens);
+                        }
                     }
 
                     FieldLabel { text: "Set mode" }
@@ -263,9 +266,19 @@ ColumnLayout {
                         Layout.fillWidth: true
                         implicitWidth: 220
                         options: root.setModeOptions
-                        current: actionCard.modelData.setMode ?? ""
-                        onSelected: value => root.setOption(actionCard.index, "setMode", value)
+                        current: Editors.launcherModeFromCommand(actionCard.modelData.command, "setMode")
+                        onSelected: value => {
+                            const tokens = Editors.launcherCommandWithMode(actionCard.modelData.command, "setMode", value);
+                            actionCard.commandDraft = Editors.formatCommandTokens(tokens);
+                            root.setCommandTokens(actionCard.index, tokens);
+                        }
                     }
+                }
+
+                CaptionText {
+                    Layout.fillWidth: true
+                    text: "Autocomplete and Set mode write equivalent command tokens ([\"autocomplete\", …], [\"setMode\", …]); Command is the source of truth and updates both dropdowns."
+                    wrapMode: Text.WordWrap
                 }
             }
         }

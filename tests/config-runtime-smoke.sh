@@ -34,11 +34,12 @@ MON="$CFG/monitors"
 printf '{"general":{},"lock":{},"utilities":{},"bar":{"edge":"left","thickness":64}}\n' >"$CFG/config.json"
 printf '{"radii":{"card":30},"spacing":{"md":13},"anim":{"small":250}}\n' >"$CFG/tokens.json"
 
-for name in TOK-1 TOK-BAD RACE-1 RACE-2 RACE-3 S3 S5 S6 S7 S8; do
+for name in TOK-1 TOK-BAD TOK-P RACE-1 RACE-2 RACE-3 S3 S5 S6 S7 S8; do
     mkdir -p "$MON/$name"
 done
 printf '{"radii":{"card":40,"small":9},"anim":{"small":999}}\n' >"$MON/TOK-1/tokens.json"
 printf '{"radii":\n' >"$MON/TOK-BAD/tokens.json"
+printf '{"radii":{"card":41}}\n' >"$MON/TOK-P/tokens.json"
 printf '{"bar":{"edge":"left","thickness":72,"bogus":9},"extra":{"keep":true}}\n' >"$MON/RACE-1/config.json"
 printf '{"bar":\n' >"$MON/RACE-2/config.json"
 printf '[]\n' >"$MON/RACE-3/config.json"
@@ -122,6 +123,13 @@ for name in 123 true; do
 done
 [ ! -e "$CFG/DP-1" ] || { echo "path traversal created $CFG/DP-1" >&2; exit 1; }
 
+ipc batchSet 0.25 true 999 >/dev/null
+sleep 0.4
+check_json "$CFG/config.json" "data['appearance']['contrast'] == 0.25 and data['bar']['autoHide'] is True and data['drawers']['hoverDelayMs'] == 999"
+ipc batchSet 0.0 false 150 >/dev/null
+sleep 0.4
+check_json "$CFG/config.json" "data['appearance']['contrast'] == 0 and data['bar']['autoHide'] is False and data['drawers']['hoverDelayMs'] == 150"
+
 wait_eq 30 ipc globalTokenCard
 [ "$(ipc tokenInvalidErrors)" = "invalid screen name|invalid screen name|invalid screen name|invalid screen name|invalid screen name" ]
 [ "$(ipc tokenInvalidRead)" = "30|30|30|30" ]
@@ -132,6 +140,40 @@ check_json "$CFG/tokens.json" "data['radii']['card'] == 30"
 for name in 123 true; do
     [ ! -e "$MON/$name" ] || { echo "invalid token screen name created monitors/$name" >&2; exit 1; }
 done
+
+wait_eq 30 ipc globalTokenValue radii.card
+wait_eq 41 ipc tokenValueAt TOK-P radii.card
+[ "$(ipc tokenValueAt TOK-P radii.small)" = "12" ]
+[ "$(ipc hasGlobalTokenOverride radii.card)" = "true" ]
+[ "$(ipc hasTokenOverride TOK-P radii.card)" = "true" ]
+[ "$(ipc hasTokenOverride TOK-P radii.small)" = "false" ]
+[ "$(ipc hasTokenOverride TOK-P anim.small)" = "false" ]
+[ "$(ipc tokenValueAt TOK-P anim.small)" = "250" ]
+[ "$(ipc setTokenValue TOK-P radii.small 15)" = "true" ]
+wait_eq 15 ipc tokenValueAt TOK-P radii.small
+[ "$(ipc hasTokenOverride TOK-P radii.small)" = "true" ]
+sleep 0.35
+check_json "$MON/TOK-P/tokens.json" "data['radii'] == {'card': 41, 'small': 15}"
+check_json "$CFG/tokens.json" "data['radii']['card'] == 30 and 'small' not in data.get('radii', {})"
+[ "$(ipc globalTokenValue radii.small)" = "12" ]
+[ "$(ipc setTokenValue TOK-P anim.small 260)" = "false" ]
+[ "$(ipc hasTokenOverride TOK-P anim.small)" = "false" ]
+[ "$(ipc tokenValueAt TOK-P anim.small)" = "250" ]
+[ "$(ipc setGlobalTokenValue anim.small 260)" = "true" ]
+wait_eq 260 ipc globalTokenValue anim.small
+[ "$(ipc hasGlobalTokenOverride anim.small)" = "true" ]
+wait_eq 260 ipc tokenValueAt TOK-P anim.small
+sleep 0.35
+check_json "$CFG/tokens.json" "data['anim']['small'] == 260"
+[ "$(ipc setGlobalTokenValue anim.small 250)" = "true" ]
+wait_eq 250 ipc globalTokenValue anim.small
+sleep 0.35
+check_json "$CFG/tokens.json" "data['anim']['small'] == 250"
+ipc tokenResetOption TOK-P radii.small >/dev/null
+sleep 0.35
+check_json "$MON/TOK-P/tokens.json" "data == {'radii': {'card': 41}}"
+[ "$(ipc hasTokenOverride TOK-P radii.small)" = "false" ]
+wait_eq 12 ipc tokenValueAt TOK-P radii.small
 
 wait_eq 40 ipc tokenCard TOK-1
 [ "$(ipc tokenSmall TOK-1)" = "9" ]
@@ -160,6 +202,9 @@ sleep 0.35
 assert_text "$MON/TOK-1/tokens.json" $'{}\n'
 wait_eq 33 ipc tokenCard TOK-BAD
 wait_eq "invalid json" ipc tokenError TOK-BAD
+[ "$(ipc setTokenValue TOK-BAD radii.card 50)" = "false" ]
+[ "$(ipc hasTokenOverride TOK-BAD radii.card)" = "false" ]
+[ "$(ipc tokenValueAt TOK-BAD radii.card)" = "33" ]
 cp "$MON/TOK-BAD/tokens.json" "$TMP/tokbad.orig"
 ipc setTokenCard TOK-BAD 50 >/dev/null
 sleep 0.35
@@ -251,6 +296,16 @@ sleep 0.35
 check_json "$MON/S6/config.json" "data == {'bar': {'edge': 'top'}, 'keep': {'x': 1}}"
 
 wait_eq top ipc cfgEdge S7
+[ "$(ipc hasCfgOverride S7 bar.edge)" = "true" ]
+[ "$(ipc hasCfgOverride S7 bar.thickness)" = "true" ]
+[ "$(ipc hasCfgOverride S7 bar.dragThreshold)" = "false" ]
+[ "$(ipc hasCfgOverride S7 services.weather)" = "false" ]
+[ "$(ipc hasCfgOverride S7 appearance.mode)" = "false" ]
+[ "$(ipc hasCfgOverride S7 bar.workspaces)" = "false" ]
+[ "$(ipc hasCfgOverride S5 bar.thickness)" = "false" ]
+[ "$(ipc hasCfgOverride S5 bar.edge)" = "true" ]
+[ "$(ipc hasCfgOverride RACE-2 bar.edge)" = "false" ]
+[ "$(ipc hasCfgOverrideInvalid)" = "false|false|false|false|false|false" ]
 ipc cfgResetOption S7 bar.edge >/dev/null
 sleep 0.35
 check_json "$MON/S7/config.json" "data == {'bar': {'thickness': 70}, 'extra': 1}"

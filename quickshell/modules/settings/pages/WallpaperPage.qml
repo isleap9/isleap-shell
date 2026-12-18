@@ -23,9 +23,11 @@ ColumnLayout {
     }
 
     function resetPage(): void {
-        Config.appearance.wallpaperDir = "";
-        Config.background.wallpaperEnabled = Defaults.background.wallpaperEnabled;
-        Config.background.wallpaperTransition = Defaults.background.wallpaperTransition;
+        Config.batchUpdate(() => {
+            Config.appearance.wallpaperDir = "";
+            Config.background.wallpaperEnabled = Defaults.background.wallpaperEnabled;
+            Config.background.wallpaperTransition = Defaults.background.wallpaperTransition;
+        });
         Wallpaper.refreshFolder();
     }
 

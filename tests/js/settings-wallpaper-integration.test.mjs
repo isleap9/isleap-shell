@@ -200,6 +200,7 @@ test("resetPage only runs globally and restores wallpaper rendering defaults", (
     const page = read(pageRel);
     const resetBody = functionBody(page, "function resetPage(): void");
     assert.match(resetBody, /if\s*\(\s*SettingsScope\.isScreen\s*\)\s*return;/);
+    assert.match(resetBody, /Config\.batchUpdate\(\s*\(\s*\)\s*=>\s*\{/);
     assert.doesNotMatch(resetBody, /\bcfg\./, "resetPage must write global Config");
 
     const defaults = loadLibrary(defaultsRel);

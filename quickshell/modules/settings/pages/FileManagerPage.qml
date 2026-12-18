@@ -17,12 +17,14 @@ ColumnLayout {
     spacing: 16
 
     function resetPage(): void {
-        Config.fileManager.startDir = Defaults.fileManager.startDir;
-        Config.fileManager.view = Defaults.fileManager.view;
-        Config.fileManager.showHidden = Defaults.fileManager.showHidden;
-        Config.fileManager.showPreview = Defaults.fileManager.showPreview;
-        Config.fileManager.sortBy = Defaults.fileManager.sortBy;
-        Config.fileManager.sortDescending = Defaults.fileManager.sortDescending;
+        Config.batchUpdate(() => {
+            Config.fileManager.startDir = Defaults.fileManager.startDir;
+            Config.fileManager.view = Defaults.fileManager.view;
+            Config.fileManager.showHidden = Defaults.fileManager.showHidden;
+            Config.fileManager.showPreview = Defaults.fileManager.showPreview;
+            Config.fileManager.sortBy = Defaults.fileManager.sortBy;
+            Config.fileManager.sortDescending = Defaults.fileManager.sortDescending;
+        });
     }
 
     FilePicker {

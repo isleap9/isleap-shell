@@ -26,27 +26,28 @@ ColumnLayout {
         { value: "bottom-center", label: "Bottom center" },
         { value: "bottom-right", label: "Bottom right" }
     ]
-
     function resetPage(): void {
         if (SettingsScope.isScreen)
             return;
-        Config.background.enabled = Defaults.background.enabled;
-        Config.background.wallpaperEnabled = Defaults.background.wallpaperEnabled;
-        Config.background.wallpaperTransition = Defaults.background.wallpaperTransition;
-        Config.background.desktopClock.enabled = Defaults.background.desktopClock.enabled;
-        Config.background.desktopClock.scale = Defaults.background.desktopClock.scale;
-        Config.background.desktopClock.position = Defaults.background.desktopClock.position;
-        Config.background.desktopClock.invertColors = Defaults.background.desktopClock.invertColors;
-        Config.background.desktopClock.background.enabled = Defaults.background.desktopClock.background.enabled;
-        Config.background.desktopClock.background.opacity = Defaults.background.desktopClock.background.opacity;
-        Config.background.desktopClock.shadow.enabled = Defaults.background.desktopClock.shadow.enabled;
-        Config.background.desktopClock.shadow.opacity = Defaults.background.desktopClock.shadow.opacity;
-        Config.background.desktopClock.shadow.blur = Defaults.background.desktopClock.shadow.blur;
-        Config.background.visualiser.enabled = Defaults.background.visualiser.enabled;
-        Config.background.visualiser.autoHide = Defaults.background.visualiser.autoHide;
-        Config.background.visualiser.rounding = Defaults.background.visualiser.rounding;
-        Config.background.visualiser.spacing = Defaults.background.visualiser.spacing;
-        Config.background.visualiser.centerGap = Defaults.background.visualiser.centerGap;
+        Config.batchUpdate(() => {
+            Config.background.enabled = Defaults.background.enabled;
+            Config.background.wallpaperEnabled = Defaults.background.wallpaperEnabled;
+            Config.background.wallpaperTransition = Defaults.background.wallpaperTransition;
+            Config.background.desktopClock.enabled = Defaults.background.desktopClock.enabled;
+            Config.background.desktopClock.scale = Defaults.background.desktopClock.scale;
+            Config.background.desktopClock.position = Defaults.background.desktopClock.position;
+            Config.background.desktopClock.invertColors = Defaults.background.desktopClock.invertColors;
+            Config.background.desktopClock.background.enabled = Defaults.background.desktopClock.background.enabled;
+            Config.background.desktopClock.background.opacity = Defaults.background.desktopClock.background.opacity;
+            Config.background.desktopClock.shadow.enabled = Defaults.background.desktopClock.shadow.enabled;
+            Config.background.desktopClock.shadow.opacity = Defaults.background.desktopClock.shadow.opacity;
+            Config.background.desktopClock.shadow.blur = Defaults.background.desktopClock.shadow.blur;
+            Config.background.visualiser.enabled = Defaults.background.visualiser.enabled;
+            Config.background.visualiser.autoHide = Defaults.background.visualiser.autoHide;
+            Config.background.visualiser.rounding = Defaults.background.visualiser.rounding;
+            Config.background.visualiser.spacing = Defaults.background.visualiser.spacing;
+            Config.background.visualiser.centerGap = Defaults.background.visualiser.centerGap;
+        });
     }
 
     Card {

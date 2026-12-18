@@ -13,7 +13,7 @@ Card {
     id: root
 
     title: "Launcher actions"
-    subtitle: "Custom actions shown in launcher action results. Actions are global and shared across all monitors. Empty list uses built-in default actions."
+    subtitle: "Custom actions shown in launcher action results. Actions are global and shared across all monitors. Empty list uses built-in default actions. Autocomplete and Set mode map to command tokens, and command is the source of truth."
 
     function resetActions(): void {
         if (SettingsScope.isScreen)
@@ -26,7 +26,7 @@ Card {
         Layout.fillWidth: true
         scopePath: "launcher.actions"
         label: "Custom actions"
-        description: "Define your own launcher actions with command arguments, optional autocomplete and light/dark mode switching. Empty list uses built-in default actions."
+        description: "Define your own launcher actions with command arguments. Autocomplete and Set mode selections write the equivalent command tokens ([\"autocomplete\", …] or [\"setMode\", …]); command is the source of truth. Empty list uses built-in default actions."
     }
 
     LauncherActionsEditor {

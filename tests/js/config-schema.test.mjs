@@ -92,3 +92,10 @@ test("SettingsDefaults.js mirrors the new sections", () => {
     assert.match(defaults, /weatherUnits: "auto"/);
     assert.match(defaults, /visualiserBars: 60/);
 });
+
+test("SettingsDefaults.js mirrors appearance font family defaults from Config.qml", () => {
+    assert.ok(config.includes('property string fontUi: "Rubik"'));
+    assert.ok(config.includes('property string fontMono: "JetBrains Mono"'));
+    assert.match(defaults, /fontUi: "Rubik"/);
+    assert.match(defaults, /fontMono: "JetBrains Mono"/);
+});

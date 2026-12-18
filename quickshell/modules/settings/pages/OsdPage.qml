@@ -19,11 +19,13 @@ ColumnLayout {
     function resetPage(): void {
         if (SettingsScope.isScreen)
             return;
-        Config.osd.enabled = Defaults.osd.enabled;
-        Config.osd.hideDelay = Defaults.osd.hideDelay;
-        Config.osd.enableBrightness = Defaults.osd.enableBrightness;
-        Config.osd.enableMicrophone = Defaults.osd.enableMicrophone;
-        Config.osd.showOnHover = Defaults.osd.showOnHover;
+        Config.batchUpdate(() => {
+            Config.osd.enabled = Defaults.osd.enabled;
+            Config.osd.hideDelay = Defaults.osd.hideDelay;
+            Config.osd.enableBrightness = Defaults.osd.enableBrightness;
+            Config.osd.enableMicrophone = Defaults.osd.enableMicrophone;
+            Config.osd.showOnHover = Defaults.osd.showOnHover;
+        });
     }
 
     Card {

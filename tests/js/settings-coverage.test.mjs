@@ -602,6 +602,56 @@ test("resetPage functions only reference defaults that exist in SettingsDefaults
     assert.ok(checkedAssignments > 100, `expected to verify reset defaults for many controls, saw ${checkedAssignments}`);
 });
 
+test("every multi-write resetPage wraps all Config writes in Config.batchUpdate", () => {
+    const pageFiles = fs.readdirSync(path.join(settingsRoot, "pages"))
+        .filter(name => name.endsWith(".qml"))
+        .map(name => `${settingsRel}/pages/${name}`)
+        .sort();
+    let checkedPages = 0;
+
+    for (const rel of pageFiles) {
+        const src = settingsSources.get(rel);
+        const resetBody = functionBody(src, "function resetPage(): void");
+        if (!resetBody)
+            continue;
+        const assignments = resetBody.match(/\bConfig\.[A-Za-z0-9_.]+\s*=/g) || [];
+        if (assignments.length <= 1)
+            continue;
+        checkedPages++;
+        assert.match(
+            resetBody,
+            /Config\.batchUpdate\(/,
+            `${rel}: resetPage with ${assignments.length} Config writes must use Config.batchUpdate`
+        );
+        const batchBody = blockAfter(resetBody, resetBody.indexOf("Config.batchUpdate("));
+        const inside = batchBody.match(/\bConfig\.[A-Za-z0-9_.]+\s*=/g) || [];
+        assert.equal(
+            inside.length,
+            assignments.length,
+            `${rel}: all Config reset writes must be inside Config.batchUpdate`
+        );
+    }
+
+    assert.ok(checkedPages >= 15, `expected many multi-write reset pages, saw ${checkedPages}`);
+});
+
+test("settings reset runtime smoke script is executable and covers the batched reset pages", () => {
+    const rel = "tests/settings-reset-runtime-smoke.sh";
+    const file = path.join(root, rel);
+    assert.ok(fs.existsSync(file), `${rel} should exist`);
+    assert.ok((fs.statSync(file).mode & 0o111) !== 0, `${rel} must be executable`);
+    assert.ok(fs.existsSync(path.join(root, "tests/fixtures/settings-reset-probe/shell.qml")), "missing reset probe shell");
+    assert.ok(fs.existsSync(path.join(root, "tests/fixtures/settings-reset-probe/checks.py")), "missing reset probe checks");
+    const src = fs.readFileSync(file, "utf8");
+    assert.match(src, /^#!\/usr\/bin\/env bash/);
+    assert.match(src, /mktemp\s+-d/);
+    assert.match(src, /export HOME="\$TMP\/home"/);
+    for (const page of ["appearance", "animations", "wallpaper", "background", "sidebar",
+        "osd", "session", "apps", "language", "files", "tokens"])
+        assert.match(src, new RegExp(`reset_page\\s+${page}\\s+`), `reset probe missing page ${page}`);
+    assert.match(src, /grep -E "ERROR\|WARN"/, "reset probe must fail on unclean logs");
+});
+
 test("settings smoke script is executable and covers every catalog page in isolation", () => {
     const rel = "tests/settings-smoke.sh";
     const file = path.join(root, rel);

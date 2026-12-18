@@ -164,9 +164,11 @@ function parseOptionValue(text) {
 var launcherAutocompleteModes = ["calc", "scheme", "variant", "wallpaper"];
 var launcherSetModes = ["light", "dark"];
 var launcherActionFields = [
-    "name", "icon", "description", "command", "enabled", "dangerous",
-    "autocomplete", "setMode"
+    "name", "icon", "description", "command", "enabled", "dangerous"
 ];
+// Legacy action fields are dropped; LauncherActions.js derives behaviour from
+// command tokens instead.
+var launcherRemovedFields = ["autocomplete", "setMode"];
 
 function copyJsonValue(value) {
     if (value === undefined || value === null)
@@ -186,10 +188,41 @@ function launcherCommandTokens(value) {
     return asArray(value).map(token => String(token));
 }
 
+function launcherModeValues(kind) {
+    if (kind === "autocomplete")
+        return launcherAutocompleteModes;
+    if (kind === "setMode")
+        return launcherSetModes;
+    return [];
+}
+
+// Derives the dropdown value from a launcher action's command tokens, matching
+// LauncherActions.js actionMode(): ["autocomplete", mode] or ["setMode", mode].
+function launcherModeFromCommand(command, kind) {
+    const tokens = launcherCommandTokens(command);
+    if (tokens.length < 2 || tokens[0] !== kind)
+        return "";
+    return launcherModeValues(kind).indexOf(tokens[1]) !== -1 ? tokens[1] : "";
+}
+
+// Maps a dropdown selection to command tokens. Non-empty selections write the
+// canonical token pair; None clears only a matching mode command, leaving an
+// unrelated command untouched.
+function launcherCommandWithMode(command, kind, selected) {
+    const tokens = launcherCommandTokens(command);
+    const value = selected === undefined || selected === null ? "" : String(selected);
+    if (value.length > 0) {
+        if (launcherModeValues(kind).indexOf(value) === -1)
+            return tokens;
+        return [kind, value];
+    }
+    return launcherModeFromCommand(tokens, kind).length > 0 ? [] : tokens;
+}
+
 // Normalizes custom launcher action entries for the settings editor and for
 // emitted config lists. Returns fresh objects/arrays, keeps unknown extra
-// fields, and only keeps optional autocomplete/setMode keys when they match
-// the identifiers supported by LauncherActions.js.
+// fields, and drops legacy autocomplete/setMode fields because command tokens
+// are the sole source of truth.
 function normalizeLauncherActions(value) {
     const source = asArray(value);
     const out = [];
@@ -204,12 +237,8 @@ function normalizeLauncherActions(value) {
             enabled: item.enabled !== false,
             dangerous: !!item.dangerous
         };
-        if (typeof item.autocomplete === "string" && launcherAutocompleteModes.indexOf(item.autocomplete) !== -1)
-            action.autocomplete = item.autocomplete;
-        if (typeof item.setMode === "string" && launcherSetModes.indexOf(item.setMode) !== -1)
-            action.setMode = item.setMode;
         for (const key of Object.keys(item)) {
-            if (launcherActionFields.indexOf(key) === -1)
+            if (launcherActionFields.indexOf(key) === -1 && launcherRemovedFields.indexOf(key) === -1)
                 action[key] = copyJsonValue(item[key]);
         }
         out.push(action);

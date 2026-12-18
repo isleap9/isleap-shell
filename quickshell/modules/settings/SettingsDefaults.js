@@ -12,6 +12,8 @@ var appearance = {
     curvePreset: "material",
     frameThickness: 12,
     frameRadius: 28,
+    fontUi: "Rubik",
+    fontMono: "JetBrains Mono",
     transparency: {
         enabled: false,
         base: 0.85,

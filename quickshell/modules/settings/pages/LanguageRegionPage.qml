@@ -36,9 +36,11 @@ ColumnLayout {
     function resetPage(): void {
         if (SettingsScope.isScreen)
             return;
-        Config.services.weatherUnits = Defaults.services.weatherUnits;
-        Config.services.dataUnits = Defaults.services.dataUnits;
-        Config.services.clockFormat = Defaults.services.clockFormat;
+        Config.batchUpdate(() => {
+            Config.services.weatherUnits = Defaults.services.weatherUnits;
+            Config.services.dataUnits = Defaults.services.dataUnits;
+            Config.services.clockFormat = Defaults.services.clockFormat;
+        });
     }
 
     Card {

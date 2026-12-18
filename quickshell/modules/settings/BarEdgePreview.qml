@@ -7,22 +7,34 @@ import qs.services
 import qs.modules.frame
 
 // Live miniature preview of the frame and bar. The real Bar component is
-// rendered at a reduced scale inside the preview cutout, using the current
-// Config values so edge, thickness, module order/visibility, workspace style
-// and clock format all match the actual bar.
+// rendered at a reduced scale inside the preview cutout, using the active
+// scope's Config values and matching screen so edge, thickness, module
+// order/visibility, workspace style and clock format all match the actual bar.
 Item {
     id: root
 
     property string edge: "left"
     signal edgePicked(string value)
 
+    readonly property var cfg: SettingsScope.config
+    readonly property var previewScreen: {
+        const screens = Quickshell.screens || [];
+        if (SettingsScope.screen.length > 0) {
+            for (let i = 0; i < screens.length; i++) {
+                const candidate = screens[i];
+                if (candidate && String(candidate.name) === SettingsScope.screen)
+                    return candidate;
+            }
+        }
+        return screens.length > 0 ? screens[0] : null;
+    }
     readonly property bool vertical: edge === "left" || edge === "right"
     // 560x320 preview at 0.45 gives a virtual 1244x711 canvas, enough for the
     // full bar with all modules even at the maximum workspace count.
     readonly property real stageScale: 0.45
-    readonly property real previewBar: Config.bar.thickness * root.stageScale
-    readonly property real previewFrame: Config.appearance.frameThickness * root.stageScale
-    readonly property real previewRadius: Config.appearance.frameRadius * root.stageScale
+    readonly property real previewBar: Number(cfg.bar.thickness) * root.stageScale
+    readonly property real previewFrame: Number(cfg.appearance.frameThickness) * root.stageScale
+    readonly property real previewRadius: Number(cfg.appearance.frameRadius) * root.stageScale
     readonly property string hoveredEdge: hoverArea.edge
 
     implicitWidth: 560
@@ -158,9 +170,9 @@ Item {
 
         Bar {
             anchors.fill: parent
-            screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
+            screen: root.previewScreen
             edge: root.edge
-            thickness: Config.bar.thickness
+            thickness: Number(root.cfg.bar.thickness)
             revealBar: true
             enabled: false
         }

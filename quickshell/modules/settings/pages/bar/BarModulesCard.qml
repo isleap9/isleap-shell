@@ -70,23 +70,30 @@ Card {
         const nextDisabled = enabled
             ? disabled.filter(entry => entry !== name)
             : (disabled.includes(name) ? disabled : disabled.concat([name]));
-        cfg.bar.disabled = nextDisabled;
-        if (enabled) {
-            const current = root.moduleList(cfg.bar.modules);
-            if (!current.includes(name)) {
-                const orderIndex = root.knownModules.indexOf(name);
-                if (orderIndex !== -1) {
-                    const insertAt = current.findIndex(existing => {
-                        const index = root.knownModules.indexOf(existing);
-                        return index > orderIndex;
-                    });
-                    const nextModules = insertAt === -1
-                        ? current.concat([name])
-                        : current.slice(0, insertAt).concat([name], current.slice(insertAt));
-                    cfg.bar.modules = nextModules;
-                }
+        const disabledChanged = nextDisabled.length !== disabled.length
+            || nextDisabled.some((entry, index) => entry !== disabled[index]);
+        const current = root.moduleList(cfg.bar.modules);
+        let nextModules = null;
+        if (enabled && !current.includes(name)) {
+            const orderIndex = root.knownModules.indexOf(name);
+            if (orderIndex !== -1) {
+                const insertAt = current.findIndex(existing => {
+                    const index = root.knownModules.indexOf(existing);
+                    return index > orderIndex;
+                });
+                nextModules = insertAt === -1
+                    ? current.concat([name])
+                    : current.slice(0, insertAt).concat([name], current.slice(insertAt));
             }
         }
+        if (!disabledChanged && nextModules === null)
+            return;
+        Config.batchUpdate(() => {
+            if (disabledChanged)
+                cfg.bar.disabled = nextDisabled;
+            if (nextModules !== null)
+                cfg.bar.modules = nextModules;
+        });
     }
 
     function moveModule(index: int, delta: int): void {
@@ -107,6 +114,11 @@ Card {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 10
+
+        ScopeOverrideBadge {
+            Layout.fillWidth: true
+            scopePath: "bar.disabled"
+        }
 
         Repeater {
             model: root.moduleOrder

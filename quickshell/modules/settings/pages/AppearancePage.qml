@@ -18,18 +18,20 @@ ColumnLayout {
     spacing: 16
 
     function resetPage(): void {
-        Config.appearance.mode = Defaults.appearance.mode;
-        Config.appearance.schemeType = Defaults.appearance.schemeType;
-        Config.appearance.schemeName = Defaults.appearance.schemeName;
-        Config.appearance.schemeFlavour = Defaults.appearance.schemeFlavour;
-        Config.appearance.contrast = Defaults.appearance.contrast;
-        Config.appearance.avatar = Defaults.appearance.avatar;
-        Config.theming.apply.quickshell = Defaults.themingApply.quickshell;
-        Config.theming.apply.hyprland = Defaults.themingApply.hyprland;
-        Config.theming.apply.kitty = Defaults.themingApply.kitty;
-        Config.theming.apply.starship = Defaults.themingApply.starship;
-        Config.theming.apply.gtkqt = Defaults.themingApply.gtkqt;
-        Config.theming.apply.btop = Defaults.themingApply.btop;
+        Config.batchUpdate(() => {
+            Config.appearance.mode = Defaults.appearance.mode;
+            Config.appearance.schemeType = Defaults.appearance.schemeType;
+            Config.appearance.schemeName = Defaults.appearance.schemeName;
+            Config.appearance.schemeFlavour = Defaults.appearance.schemeFlavour;
+            Config.appearance.contrast = Defaults.appearance.contrast;
+            Config.appearance.avatar = Defaults.appearance.avatar;
+            Config.theming.apply.quickshell = Defaults.themingApply.quickshell;
+            Config.theming.apply.hyprland = Defaults.themingApply.hyprland;
+            Config.theming.apply.kitty = Defaults.themingApply.kitty;
+            Config.theming.apply.starship = Defaults.themingApply.starship;
+            Config.theming.apply.gtkqt = Defaults.themingApply.gtkqt;
+            Config.theming.apply.btop = Defaults.themingApply.btop;
+        });
     }
 
     FilePicker {

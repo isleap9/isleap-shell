@@ -79,7 +79,7 @@ var entries = [
     { page: "drawers", title: "Control center width", description: "Width of the right control center on this monitor", keywords: "control center width drawer size per monitor scope" },
 
     { page: "sidebar", title: "Sidebar enabled", description: "Enable the notification sidebar drawer", keywords: "sidebar drawer enabled notifications" },
-    { page: "sidebar", title: "Sidebar hover", description: "Open the sidebar on hover with threshold and drag distance", keywords: "sidebar hover show on hover threshold drag threshold" },
+    { page: "sidebar", title: "Sidebar hover", description: "Open the sidebar on hover with edge strip height and drag distance", keywords: "sidebar hover show on hover threshold hover strip height drag threshold" },
     { page: "sidebar", title: "Sidebar empty state", description: "Image shown when the notification sidebar has no items", keywords: "sidebar empty state noNotifsPic image picture notification artwork" },
 
     { page: "utilities", title: "Utilities panel", description: "Enable the utilities panel, show it on hover and set the maximum status toasts", keywords: "utilities panel drawer enabled show on hover max toasts cards per monitor" },
@@ -131,9 +131,9 @@ var entries = [
     { page: "launcher", title: "Wallpaper folder", description: "Folder browsed by the launcher wallpaper grid", keywords: "launcher wallpapers folder directory grid picker :w wall" },
     { page: "launcher", title: "Wallpaper grid size", description: "Columns, visible rows and card aspect", keywords: "launcher wallpapers grid columns rows aspect cards thumbnails" },
     { page: "launcher", title: "Wallpaper palette preview", description: "Show Matugen palette swatches on hover", keywords: "launcher wallpapers palette preview colors matugen" },
-    { page: "launcher", title: "Launcher actions", description: "Add, edit, remove or reset custom shell actions with command arguments and options", keywords: "launcher actions custom action shell actions command argv enabled dangerous autocomplete setMode light dark reset defaults" },
-    { page: "launcher", title: "Action autocomplete", description: "Autocomplete mode for a custom launcher action: calculator, scheme, variant or wallpaper", keywords: "launcher action custom action autocomplete calc scheme variant wallpaper mode" },
-    { page: "launcher", title: "Action setMode", description: "Switch light or dark mode when a launcher action runs", keywords: "launcher action custom action setMode set mode light dark theme switch" },
+    { page: "launcher", title: "Launcher actions", description: "Add, edit, remove or reset custom shell actions; command tokens are the source of truth", keywords: "launcher actions custom action shell actions command argv tokens enabled dangerous autocomplete setMode light dark reset defaults" },
+    { page: "launcher", title: "Action autocomplete", description: "Autocomplete dropdown writes [\"autocomplete\", mode] command tokens for calculator, scheme, variant or wallpaper", keywords: "launcher action custom action autocomplete command tokens calc scheme variant wallpaper mode" },
+    { page: "launcher", title: "Action setMode", description: "Set mode dropdown writes [\"setMode\", light|dark] command tokens to switch the theme when an action runs", keywords: "launcher action custom action setMode set mode command tokens light dark theme switch" },
 
     { page: "files", title: "Start folder", description: "Folder new file manager windows open in", keywords: "file manager files start folder directory home startup browse" },
     { page: "files", title: "Default view", description: "List rows or grid cards in the file manager", keywords: "file manager files view list grid layout cards" },

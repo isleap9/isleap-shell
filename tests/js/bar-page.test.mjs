@@ -16,6 +16,7 @@ const screenConfigRel = "quickshell/config/ScreenConfig.js";
 const pageRel = "quickshell/modules/settings/pages/BarPage.qml";
 const cardsDir = "quickshell/modules/settings/pages/bar";
 const layoutRel = `${cardsDir}/BarLayoutCard.qml`;
+const previewRel = "quickshell/modules/settings/BarEdgePreview.qml";
 const behaviourRel = `${cardsDir}/BarBehaviourCard.qml`;
 const modulesRel = `${cardsDir}/BarModulesCard.qml`;
 const workspacesRel = `${cardsDir}/BarWorkspacesCard.qml`;
@@ -625,6 +626,9 @@ test("BarLayoutCard keeps the edge preview and scopes bar thickness, frame thick
     for (const [value, label] of [["left", "Left"], ["top", "Top"], ["right", "Right"], ["bottom", "Bottom"]])
         assert.match(segmented, new RegExp(`value:\\s*"${value}"[^}]*label:\\s*"${label}"`));
 
+    const edgeBadge = findComponentBlock(src, "ScopeOverrideBadge", /scopePath:\s*"bar\.edge"/, "bar edge override badge");
+    assert.match(edgeBadge, /scopePath:\s*"bar\.edge"/);
+
     assertScopedSlider(src, "bar.thickness", "cfg.bar.thickness", 44, 96, 2, {
         label: "Bar thickness",
         suffix: " px"
@@ -639,6 +643,23 @@ test("BarLayoutCard keeps the edge preview and scopes bar thickness, frame thick
     });
     assert.match(radiusRow, /corner radius|rounding/i);
     assert.doesNotMatch(src, /\bConfig\./);
+});
+
+test("BarEdgePreview renders the active scope config and matching preview screen", () => {
+    assert.ok(fs.existsSync(path.join(root, previewRel)), `${previewRel} should exist`);
+    const src = read(previewRel);
+    assert.ok(lineCount(src) <= 300, `${previewRel}: ${lineCount(src)} lines`);
+    assert.match(src, /readonly\s+property\s+var\s+cfg\s*:\s*SettingsScope\.config\b/);
+    assert.match(src, /SettingsScope\.screen/);
+    assert.match(src, /Quickshell\.screens/);
+    assert.match(src, /Number\(cfg\.bar\.thickness\)\s*\*\s*root\.stageScale/);
+    assert.match(src, /Number\(cfg\.appearance\.frameThickness\)\s*\*\s*root\.stageScale/);
+    assert.match(src, /Number\(cfg\.appearance\.frameRadius\)\s*\*\s*root\.stageScale/);
+    const bar = blockAfter(src, src.indexOf("Bar {"));
+    assert.match(bar, /screen:\s*root\.previewScreen\b/);
+    assert.match(bar, /thickness:\s*Number\(root\.cfg\.bar\.thickness\)/);
+    assert.match(src, /return screens\.length\s*>\s*0\s*\?\s*screens\[0\]\s*:\s*null/, "Global/missing screen falls back to first screen");
+    assert.doesNotMatch(src, /\bConfig\./, "preview must resolve values through SettingsScope.config");
 });
 
 test("BarBehaviourCard scopes persistent, show on hover and drag threshold with enabled states", () => {
@@ -680,6 +701,9 @@ test("BarModulesCard preserves module metadata and reorder logic using fresh sco
         assert.match(src, new RegExp(`\\b${name}:\\s*\\{\\s*label:`), `moduleMeta missing ${name}`);
     }
 
+    const disabledBadge = findComponentBlock(src, "ScopeOverrideBadge", /scopePath:\s*"bar\.disabled"/, "bar disabled override badge");
+    assert.match(disabledBadge, /scopePath:\s*"bar\.disabled"/);
+
     const row = rowBlock(src, "bar.modules");
     assert.match(src, /Repeater\s*\{[\s\S]*?model:\s*root\.moduleOrder/, "modules must iterate moduleOrder");
     findComponentBlock(row, "M3Switch", /checked:\s*root\.isModuleEnabled\(moduleRow\.modelData\)/, "module switch");
@@ -709,12 +733,15 @@ test("BarModulesCard preserves module metadata and reorder logic using fresh sco
     const setEnabledBody = functionBody(src, "function setModuleEnabled(");
     assert.match(setEnabledBody, /root\.moduleList\(cfg\.bar\.disabled\)/);
     assert.match(setEnabledBody, /root\.moduleList\(cfg\.bar\.modules\)/);
+    assert.match(setEnabledBody, /const disabledChanged\s*=/);
+    assert.match(setEnabledBody, /if\s*\(!disabledChanged\s*&&\s*nextModules\s*===\s*null\)\s*return;/);
+    assert.match(setEnabledBody, /Config\.batchUpdate\(\s*\(\s*\)\s*=>\s*\{/);
     assert.match(setEnabledBody, /cfg\.bar\.disabled\s*=\s*nextDisabled\s*;/);
     assert.match(setEnabledBody, /cfg\.bar\.modules\s*=\s*nextModules\s*;/);
     assert.match(setEnabledBody, /\.filter\(/);
     assert.match(setEnabledBody, /\.concat\(/);
     assert.doesNotMatch(setEnabledBody, /\.(?:push|splice|pop|shift|unshift)\(/, "list helpers must build fresh arrays");
-    assert.doesNotMatch(setEnabledBody, /\bConfig\./);
+    assert.doesNotMatch(setEnabledBody, /Config\.(?:bar|appearance)\./, "bar cards must not bind global Config directly");
 
     const moveBody = functionBody(src, "function moveModule(");
     assert.match(moveBody, /root\.moduleList\(cfg\.bar\.modules\)/);
@@ -878,6 +905,14 @@ test("BarStatusCard preserves status icon metadata and reorder logic using fresh
         assert.match(src, new RegExp(`\\b${name}:\\s*\\{\\s*label:`), `statusMeta missing ${name}`);
     }
 
+    const statusDisabledBadge = findComponentBlock(
+        src,
+        "ScopeOverrideBadge",
+        /scopePath:\s*"bar\.statusDisabled"/,
+        "bar statusDisabled override badge"
+    );
+    assert.match(statusDisabledBadge, /scopePath:\s*"bar\.statusDisabled"/);
+
     const row = rowBlock(src, "bar.statusIcons");
     assert.match(src, /Repeater\s*\{[\s\S]*?model:\s*root\.statusOrder/);
     findComponentBlock(row, "M3Switch", /checked:\s*root\.isStatusEnabled\(statusRow\.modelData\)/, "status switch");
@@ -903,6 +938,8 @@ test("BarStatusCard preserves status icon metadata and reorder logic using fresh
 
     const setEnabledBody = functionBody(src, "function setStatusEnabled(");
     assert.match(setEnabledBody, /root\.statusList\(cfg\.bar\.statusDisabled\)/);
+    assert.match(setEnabledBody, /const changed\s*=/);
+    assert.match(setEnabledBody, /if\s*\(!changed\)\s*return;/);
     assert.match(setEnabledBody, /cfg\.bar\.statusDisabled\s*=\s*nextDisabled\s*;/);
     assert.match(setEnabledBody, /\.filter\(/);
     assert.match(setEnabledBody, /\.concat\(/);
@@ -957,7 +994,8 @@ test("cards cover every bar key with cfg bindings and scopePaths and stay within
     }
 
     const combined = cardRels.map(read).join("\n");
-    assert.doesNotMatch(combined, /\bConfig\./, "bar cards must not bind global Config directly");
+    const withoutBatching = combined.replace(/Config\.batchUpdate\(/g, "");
+    assert.doesNotMatch(withoutBatching, /\bConfig\./, "bar cards must not bind global Config directly");
 
     for (const scopePath of directScopePaths) {
         assert.match(combined, new RegExp(`scopePath:\\s*"${escapeRegex(scopePath)}"`), `missing scopePath ${scopePath}`);

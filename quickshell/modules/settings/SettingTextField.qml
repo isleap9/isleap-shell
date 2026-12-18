@@ -15,6 +15,7 @@ Item {
 
     signal edited(string value)
     signal accepted
+    signal editingFinished()
 
     implicitWidth: 120
     implicitHeight: 40
@@ -68,6 +69,10 @@ Item {
         maximumLength: root.maximumLength
 
         onTextEdited: root.edited(text)
+        onActiveFocusChanged: {
+            if (!activeFocus)
+                root.editingFinished();
+        }
         Keys.onReturnPressed: event => {
             root.accepted();
             input.focus = false;

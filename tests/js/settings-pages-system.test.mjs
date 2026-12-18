@@ -264,7 +264,7 @@ test("SessionPage binds scoped session keys through cfg with exact ranges and li
     assert.match(vimRow, /M3Switch\s*\{[\s\S]*?checked:\s*cfg\.session\.vimKeybinds/);
     assert.match(vimRow, /onToggled:\s*checked\s*=>\s*cfg\.session\.vimKeybinds\s*=\s*checked/);
 
-    assertSliderRange(rowBlock(src, "session.dragThreshold"), "session.dragThreshold", 0, 200, 5);
+    assertSliderRange(rowBlock(src, "session.dragThreshold"), "session.dragThreshold", 5, 200, 5);
 
     for (const name of ["logout", "shutdown", "hibernate", "reboot"]) {
         const iconRow = rowBlock(src, `session.icons.${name}`);

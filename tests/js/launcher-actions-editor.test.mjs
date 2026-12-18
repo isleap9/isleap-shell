@@ -81,7 +81,11 @@ function loadLibrary(rel) {
 }
 
 function loadEditors() {
-    return loadQmlLibrary(editorsPath, ["normalizeLauncherActions"]);
+    return loadQmlLibrary(editorsPath, [
+        "normalizeLauncherActions",
+        "launcherModeFromCommand",
+        "launcherCommandWithMode"
+    ]);
 }
 
 function rowBlock(src, scopePath) {
@@ -110,7 +114,7 @@ function optionsValues(src, propertyName) {
     return vm.runInNewContext("[" + bracketAfter(src, `property var ${propertyName}`) + "]", {});
 }
 
-test("normalizeLauncherActions emits fresh normalized copies preserving valid optional fields and unknown keys", () => {
+test("normalizeLauncherActions emits fresh normalized copies preserving unknown keys and dropping legacy fields", () => {
     const normalize = loadEditors().normalizeLauncherActions;
     const input = [{
         name: "Foo",
@@ -132,14 +136,13 @@ test("normalizeLauncherActions emits fresh normalized copies preserving valid op
         command: ["echo", "a b"],
         enabled: false,
         dangerous: true,
-        autocomplete: "calc",
-        setMode: "dark",
         extra: { nested: [1, { x: 2 }] }
     }]);
     assert.deepEqual(Object.keys(out[0]), [
-        "name", "icon", "description", "command", "enabled", "dangerous",
-        "autocomplete", "setMode", "extra"
+        "name", "icon", "description", "command", "enabled", "dangerous", "extra"
     ]);
+    assert.equal("autocomplete" in out[0], false, "legacy autocomplete field must not be stored");
+    assert.equal("setMode" in out[0], false, "legacy setMode field must not be stored");
     assert.notStrictEqual(out, input);
     assert.notStrictEqual(out[0], input[0]);
     assert.notStrictEqual(out[0].command, input[0].command);
@@ -161,30 +164,52 @@ test("normalizeLauncherActions emits fresh normalized copies preserving valid op
         command: ["echo", "a b"],
         enabled: false,
         dangerous: true,
-        autocomplete: "calc",
-        setMode: "dark",
         extra: { nested: [1, { x: 2 }] }
     });
     assert.notStrictEqual(again, out);
     assert.notStrictEqual(again[0], out[0]);
 });
 
-test("normalizeLauncherActions accepts only valid autocomplete and setMode ids and omits empty ones", () => {
+test("normalizeLauncherActions drops autocomplete and setMode fields for every value", () => {
     const normalize = loadEditors().normalizeLauncherActions;
 
-    for (const mode of ["calc", "scheme", "variant", "wallpaper"]) {
-        const row = normalize([{ autocomplete: mode }])[0];
-        assert.equal(row.autocomplete, mode, `autocomplete ${mode} should be kept`);
+    for (const mode of ["calc", "scheme", "variant", "wallpaper", "light", "dark", "", "bogus", 1, null, undefined]) {
+        const row = normalize([{ autocomplete: mode, setMode: mode, extra: "kept" }])[0];
+        assert.equal("autocomplete" in row, false, `autocomplete ${JSON.stringify(mode)} must be dropped`);
+        assert.equal("setMode" in row, false, `setMode ${JSON.stringify(mode)} must be dropped`);
+        assert.equal(row.extra, "kept");
     }
-    for (const mode of ["light", "dark"]) {
-        const row = normalize([{ setMode: mode }])[0];
-        assert.equal(row.setMode, mode, `setMode ${mode} should be kept`);
-    }
-    for (const bad of ["", "bogus", "CALC", "Light", "calc ", 1, null, undefined]) {
-        const row = normalize([{ autocomplete: bad, setMode: bad }])[0];
-        assert.equal("autocomplete" in row, false, `autocomplete ${JSON.stringify(bad)} must be omitted`);
-        assert.equal("setMode" in row, false, `setMode ${JSON.stringify(bad)} must be omitted`);
-    }
+});
+
+test("launcher mode helpers derive dropdown values and map selections to command tokens", () => {
+    const { launcherModeFromCommand, launcherCommandWithMode } = loadEditors();
+
+    assert.equal(launcherModeFromCommand(["autocomplete", "calc"], "autocomplete"), "calc");
+    for (const mode of ["calc", "scheme", "variant", "wallpaper"])
+        assert.equal(launcherModeFromCommand(["autocomplete", mode], "autocomplete"), mode);
+    for (const mode of ["light", "dark"])
+        assert.equal(launcherModeFromCommand(["setMode", mode], "setMode"), mode);
+    assert.equal(launcherModeFromCommand([], "autocomplete"), "");
+    assert.equal(launcherModeFromCommand(["autocomplete"], "autocomplete"), "");
+    assert.equal(launcherModeFromCommand(["autocomplete", "bogus"], "autocomplete"), "");
+    assert.equal(launcherModeFromCommand(["setMode", "purple"], "setMode"), "");
+    assert.equal(launcherModeFromCommand(["echo", "calc"], "autocomplete"), "");
+    assert.equal(launcherModeFromCommand(["autocomplete", "calc"], "setMode"), "");
+    assert.equal(launcherModeFromCommand("echo hi", "autocomplete"), "");
+
+    const current = ["autocomplete", "calc"];
+    const next = launcherCommandWithMode(current, "autocomplete", "wallpaper");
+    assert.deepEqual(next, ["autocomplete", "wallpaper"]);
+    assert.deepEqual(current, ["autocomplete", "calc"], "input command tokens must not be mutated");
+    assert.deepEqual(launcherCommandWithMode(["echo", "hi"], "setMode", "dark"), ["setMode", "dark"]);
+    assert.deepEqual(launcherCommandWithMode(["echo", "hi"], "autocomplete", "calc"), ["autocomplete", "calc"]);
+
+    assert.deepEqual(launcherCommandWithMode(["autocomplete", "calc"], "autocomplete", ""), []);
+    assert.deepEqual(launcherCommandWithMode(["setMode", "light"], "setMode", ""), []);
+    assert.deepEqual(launcherCommandWithMode(["echo", "hi"], "autocomplete", ""), ["echo", "hi"]);
+    assert.deepEqual(launcherCommandWithMode(["autocomplete", "bogus"], "autocomplete", ""), ["autocomplete", "bogus"]);
+    assert.deepEqual(launcherCommandWithMode(["setMode", "dark"], "autocomplete", ""), ["setMode", "dark"]);
+    assert.deepEqual(launcherCommandWithMode(["echo", "hi"], "autocomplete", "bogus"), ["echo", "hi"]);
 });
 
 test("normalizeLauncherActions applies defaults and command coercion and accepts list models", () => {
@@ -286,20 +311,26 @@ test("LauncherActionsEditor exposes value/edited, options and command parse/form
     assert.match(setFieldBody, /root\.commit\(\)/);
 
     const setCommandBody = functionBody(src, "function setCommand(");
+    assert.match(setCommandBody, /cloneRows\(\)/);
     assert.match(setCommandBody, /Editors\.parseCommandTokens\(/);
-    assert.match(setCommandBody, /root\.rows\[index\]\.command\s*=/);
+    assert.match(setCommandBody, /copy\[index\]\.command\s*=/);
+    assert.match(setCommandBody, /root\.rows\s*=\s*Editors\.normalizeLauncherActions\(copy\)/);
     assert.match(setCommandBody, /root\.commit\(\)/);
+
+    const setCommandTokensBody = functionBody(src, "function setCommandTokens(");
+    assert.match(setCommandTokensBody, /cloneRows\(\)/);
+    assert.match(setCommandTokensBody, /Editors\.asArray\(tokens\)/);
+    assert.match(setCommandTokensBody, /copy\[index\]\.command\s*=/);
+    assert.match(setCommandTokensBody, /root\.rows\s*=\s*Editors\.normalizeLauncherActions\(copy\)/);
+    assert.match(setCommandTokensBody, /root\.commit\(\)/);
 
     const setBooleanBody = functionBody(src, "function setBoolean(");
     assert.match(setBooleanBody, /cloneRows\(\)/);
     assert.match(setBooleanBody, /checked\s*===\s*true/);
     assert.match(setBooleanBody, /root\.commit\(\)/);
 
-    const setOptionBody = functionBody(src, "function setOption(");
-    assert.match(setOptionBody, /cloneRows\(\)/);
-    assert.match(setOptionBody, /delete copy\[index\]\[field\]/);
-    assert.match(setOptionBody, /Editors\.normalizeLauncherActions\(copy\)/);
-    assert.match(setOptionBody, /root\.commit\(\)/);
+    assert.doesNotMatch(src, /function\s+setOption\s*\(/, "legacy separate option field writer must be removed");
+    assert.doesNotMatch(src, /modelData\.(?:autocomplete|setMode)\b/);
 
     const addBody = functionBody(src, "function addRow(");
     assert.match(addBody, /cloneRows\(\)/);
@@ -377,11 +408,16 @@ test("LauncherActionsEditor renders all action fields, switches, dropdowns, remo
         /options:\s*root\.autocompleteOptions\b/,
         "autocomplete dropdown"
     );
-    assert.match(autocompleteDropdown, /current:\s*actionCard\.modelData\.autocomplete\b/);
     assert.match(
         autocompleteDropdown,
-        /onSelected:[^\n]*setOption\(actionCard\.index,\s*"autocomplete",\s*\w+\)/
+        /current:\s*Editors\.launcherModeFromCommand\(\s*actionCard\.modelData\.command,\s*"autocomplete"\s*\)/
     );
+    assert.match(
+        autocompleteDropdown,
+        /Editors\.launcherCommandWithMode\(\s*actionCard\.modelData\.command,\s*"autocomplete",\s*value\s*\)/
+    );
+    assert.match(autocompleteDropdown, /actionCard\.commandDraft\s*=\s*Editors\.formatCommandTokens\(\s*tokens\s*\)/);
+    assert.match(autocompleteDropdown, /root\.setCommandTokens\(\s*actionCard\.index,\s*tokens\s*\)/);
 
     const setModeDropdown = findComponentBlock(
         src,
@@ -389,11 +425,17 @@ test("LauncherActionsEditor renders all action fields, switches, dropdowns, remo
         /options:\s*root\.setModeOptions\b/,
         "setMode dropdown"
     );
-    assert.match(setModeDropdown, /current:\s*actionCard\.modelData\.setMode\b/);
     assert.match(
         setModeDropdown,
-        /onSelected:[^\n]*setOption\(actionCard\.index,\s*"setMode",\s*\w+\)/
+        /current:\s*Editors\.launcherModeFromCommand\(\s*actionCard\.modelData\.command,\s*"setMode"\s*\)/
     );
+    assert.match(
+        setModeDropdown,
+        /Editors\.launcherCommandWithMode\(\s*actionCard\.modelData\.command,\s*"setMode",\s*value\s*\)/
+    );
+    assert.match(setModeDropdown, /actionCard\.commandDraft\s*=\s*Editors\.formatCommandTokens\(\s*tokens\s*\)/);
+    assert.match(setModeDropdown, /root\.setCommandTokens\(\s*actionCard\.index,\s*tokens\s*\)/);
+    assert.match(src, /command tokens/i, "editor should explain dropdowns write command tokens");
 
     const removeButton = findComponentBlock(
         src,

@@ -22,8 +22,10 @@ ColumnLayout {
     ]
 
     function resetPage(): void {
-        Config.appearance.animScale = Defaults.appearance.animScale;
-        Config.appearance.curvePreset = Defaults.appearance.curvePreset;
+        Config.batchUpdate(() => {
+            Config.appearance.animScale = Defaults.appearance.animScale;
+            Config.appearance.curvePreset = Defaults.appearance.curvePreset;
+        });
     }
 
     Card {

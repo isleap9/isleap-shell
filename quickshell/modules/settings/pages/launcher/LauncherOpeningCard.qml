@@ -47,7 +47,7 @@ Card {
         description: "Pixels dragged from the screen edge before the launcher starts opening."
 
         SettingsSlider {
-            minimum: 0
+            minimum: 5
             maximum: 200
             step: 5
             decimals: 0

@@ -21,11 +21,13 @@ ColumnLayout {
     function resetPage(): void {
         if (SettingsScope.isScreen)
             return;
-        Config.general.apps.terminal = Defaults.general.apps.terminal.slice();
-        Config.general.apps.audio = Defaults.general.apps.audio.slice();
-        Config.general.apps.playback = Defaults.general.apps.playback.slice();
-        Config.general.apps.explorer = Defaults.general.apps.explorer.slice();
-        Config.general.logo = Defaults.general.logo;
+        Config.batchUpdate(() => {
+            Config.general.apps.terminal = Defaults.general.apps.terminal.slice();
+            Config.general.apps.audio = Defaults.general.apps.audio.slice();
+            Config.general.apps.playback = Defaults.general.apps.playback.slice();
+            Config.general.apps.explorer = Defaults.general.apps.explorer.slice();
+            Config.general.logo = Defaults.general.logo;
+        });
     }
 
     FilePicker {

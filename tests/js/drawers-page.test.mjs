@@ -304,6 +304,7 @@ test("AnimationsPage documents raw Motion tokens as global-only while preserving
     findComponentBlock(src, "CurvePreview", /Layout\.fillWidth:\s*true/, "motion preview");
 
     const resetBody = functionBody(src, "function resetPage(): void");
+    assert.match(resetBody, /Config\.batchUpdate\(\s*\(\s*\)\s*=>\s*\{/);
     assert.match(resetBody, /Config\.appearance\.animScale\s*=\s*Defaults\.appearance\.animScale\s*;/);
     assert.match(resetBody, /Config\.appearance\.curvePreset\s*=\s*Defaults\.appearance\.curvePreset\s*;/);
     assert.equal((resetBody.match(/Config\.appearance\.\w+\s*=/g) || []).length, 2, "AnimationsPage reset should keep restoring only the two animation settings");
@@ -348,6 +349,7 @@ test("AppearancePage notes unsupported transparency and custom seed without chan
     }
 
     const resetBody = functionBody(src, "function resetPage(): void");
+    assert.match(resetBody, /Config\.batchUpdate\(\s*\(\s*\)\s*=>\s*\{/);
     for (const [key, defaultPath] of [
         ["appearance.mode", "appearance.mode"],
         ["appearance.schemeType", "appearance.schemeType"],
@@ -365,7 +367,7 @@ test("AppearancePage notes unsupported transparency and custom seed without chan
         const pattern = `Config.${key} = Defaults.${defaultPath};`;
         assert.ok(resetBody.includes(pattern), `AppearancePage reset missing ${pattern}`);
     }
-    assert.doesNotMatch(resetBody, /\bSettingsScope\b|\bTimer\b|batchUpdate|transparency|customSeed/);
+    assert.doesNotMatch(resetBody, /\bSettingsScope\b|\bTimer\b|transparency|customSeed/);
 });
 
 test("search index covers the new scope and notes, references valid pages and production files stay within 300 lines", () => {

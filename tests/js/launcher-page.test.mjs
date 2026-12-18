@@ -371,7 +371,7 @@ test("LauncherOpeningCard binds opening rows via cfg and advanced rows to global
     assert.match(rowBlock(src, "launcher.enabled"), /Enable launcher|Enable the launcher/i);
 
     const dragRow = rowBlock(src, "launcher.dragThreshold");
-    assertSliderRange(dragRow, "launcher.dragThreshold", 0, 200, 5);
+    assertSliderRange(dragRow, "launcher.dragThreshold", 5, 200, 5);
     const dragSlider = blockAfter(dragRow, dragRow.indexOf("SettingsSlider"));
     assert.match(dragSlider, /value:\s*cfg\.launcher\.dragThreshold\b/);
     assert.match(dragSlider, /suffix:\s*" px"/);

@@ -48,6 +48,8 @@ ColumnLayout {
         const trimmed = String(text === undefined || text === null ? "" : text).trim();
         if (trimmed.length === 0)
             return;
+        if (trimmed === String(root.entries[index]))
+            return;
         const copy = Editors.asArray(root.entries);
         copy[index] = trimmed;
         root.entries = copy;
@@ -112,6 +114,11 @@ ColumnLayout {
                 text: entryRow.draft
                 onEdited: value => entryRow.draft = value
                 onAccepted: root.update(entryRow.index, entryRow.draft)
+                onEditingFinished: {
+                    root.update(entryRow.index, entryRow.draft);
+                    if (String(entryRow.draft).trim().length === 0)
+                        entryRow.draft = String(entryRow.modelData);
+                }
             }
 
             IconButton {

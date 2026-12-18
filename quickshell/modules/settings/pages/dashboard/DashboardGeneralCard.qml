@@ -58,7 +58,7 @@ Card {
         description: "Pixels dragged from the top frame edge before the dashboard opens or closes."
 
         SettingsSlider {
-            minimum: 0
+            minimum: 5
             maximum: 200
             step: 5
             decimals: 0

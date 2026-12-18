@@ -56,6 +56,10 @@ Card {
         const nextDisabled = enabled
             ? disabled.filter(entry => entry !== name)
             : (disabled.includes(name) ? disabled : disabled.concat([name]));
+        const changed = nextDisabled.length !== disabled.length
+            || nextDisabled.some((entry, index) => entry !== disabled[index]);
+        if (!changed)
+            return;
         cfg.bar.statusDisabled = nextDisabled;
     }
 
@@ -76,6 +80,11 @@ Card {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 10
+
+        ScopeOverrideBadge {
+            Layout.fillWidth: true
+            scopePath: "bar.statusDisabled"
+        }
 
         Repeater {
             model: root.statusOrder

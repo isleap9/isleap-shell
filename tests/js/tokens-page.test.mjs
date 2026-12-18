@@ -104,12 +104,21 @@ test("catalog and loader register tokens as a per-screen Appearance page after a
     );
 });
 
-test("TokensPage clears global token overrides in resetPage and surfaces global load errors", () => {
+test("TokensPage clears global token overrides and resets fonts in resetPage and surfaces global load errors", () => {
     const src = read(pageRel);
+    assert.match(src, /import\s+["'][^"']*SettingsDefaults\.js["']\s+as\s+Defaults/);
     const resetBody = functionBody(src, "function resetPage(): void");
     assert.match(resetBody, /if\s*\(\s*SettingsScope\.isScreen\s*\)\s*return;/);
+    assert.match(resetBody, /Config\.batchUpdate\(\s*\(\s*\)\s*=>\s*\{/);
+    assert.match(resetBody, /Config\.appearance\.fontUi\s*=\s*Defaults\.appearance\.fontUi\s*;/);
+    assert.match(resetBody, /Config\.appearance\.fontMono\s*=\s*Defaults\.appearance\.fontMono\s*;/);
     assert.match(resetBody, /Appearance\.resetScreen\(""\)/);
+    const batchBody = blockAfter(resetBody, resetBody.indexOf("Config.batchUpdate("));
+    assert.match(batchBody, /Appearance\.resetScreen\(""\)/);
     assert.doesNotMatch(resetBody, /resetMonitor\s*\(/, "monitor reset belongs to the shared header");
+    const defaults = loadLibrary("quickshell/modules/settings/SettingsDefaults.js").appearance;
+    assert.equal(defaults.fontUi, "Rubik");
+    assert.equal(defaults.fontMono, "JetBrains Mono");
 
     // Monitor reset stays wired through the shared content header path.
     const content = read(contentRel);

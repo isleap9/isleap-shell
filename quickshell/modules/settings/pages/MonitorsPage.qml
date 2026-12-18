@@ -191,9 +191,11 @@ ColumnLayout {
     }
 
     function resetPage(): void {
-        Config.monitors.main = Defaults.monitors.main;
-        Config.monitors.barHidden = Defaults.monitors.barHidden.slice();
-        Config.monitors.popups = Defaults.monitors.popups;
+        Config.batchUpdate(() => {
+            Config.monitors.main = Defaults.monitors.main;
+            Config.monitors.barHidden = Defaults.monitors.barHidden.slice();
+            Config.monitors.popups = Defaults.monitors.popups;
+        });
         page.selectedName = "";
         page.advanced = false;
         page.problem = "";
