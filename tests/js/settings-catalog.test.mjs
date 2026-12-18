@@ -51,7 +51,7 @@ test("catalog keeps the existing page ids plus new pages with perScreen flags an
 
     assert.deepEqual(ids, [
         "appearance", "wallpaper", "background", "animations", "tokens",
-        "bar", "monitors", "drawers", "sidebar", "osd", "notifications", "session",
+        "bar", "monitors", "drawers", "sidebar", "utilities", "osd", "notifications", "session",
         "launcher", "dashboard", "files", "apps",
         "power", "language", "services", "keybinds", "cli", "about"
     ]);
@@ -71,7 +71,7 @@ test("catalog keeps the existing page ids plus new pages with perScreen flags an
     }
 
     const scoped = pages.filter(page => page.perScreen).map(page => page.id).sort();
-    assert.deepEqual(scoped, ["background", "bar", "dashboard", "drawers", "launcher", "notifications", "osd", "session", "sidebar", "tokens"]);
+    assert.deepEqual(scoped, ["background", "bar", "dashboard", "drawers", "launcher", "notifications", "osd", "session", "sidebar", "tokens", "utilities"]);
 
     const sections = [...new Set(pages.map(page => page.section))];
     assert.deepEqual(sections, ["Appearance", "Shell", "Features", "System"]);
@@ -80,7 +80,7 @@ test("catalog keeps the existing page ids plus new pages with perScreen flags an
         bySection[section] = pages.filter(page => page.section === section).map(page => page.id);
     assert.deepEqual(bySection, {
         Appearance: ["appearance", "wallpaper", "background", "animations", "tokens"],
-        Shell: ["bar", "monitors", "drawers", "sidebar", "osd", "notifications", "session"],
+        Shell: ["bar", "monitors", "drawers", "sidebar", "utilities", "osd", "notifications", "session"],
         Features: ["launcher", "dashboard", "files", "apps"],
         System: ["power", "language", "services", "keybinds", "cli", "about"]
     });
@@ -189,6 +189,7 @@ test("SettingsPageLoader maps all existing page ids plus new pages and falls bac
         animations: "AnimationsPage",
         tokens: "TokensPage",
         sidebar: "SidebarPage",
+        utilities: "UtilitiesPage",
         osd: "OsdPage",
         session: "SessionPage",
         apps: "AppsPage",

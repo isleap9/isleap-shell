@@ -21,6 +21,8 @@ Loader {
             return drawersComp;
         case "sidebar":
             return sidebarComp;
+        case "utilities":
+            return utilitiesComp;
         case "osd":
             return osdComp;
         case "dashboard":
@@ -67,6 +69,7 @@ Loader {
     Component { id: monitorsComp; MonitorsPage {} }
     Component { id: drawersComp; DrawersPage {} }
     Component { id: sidebarComp; SidebarPage {} }
+    Component { id: utilitiesComp; UtilitiesPage {} }
     Component { id: osdComp; OsdPage {} }
     Component { id: dashboardComp; DashboardPage {} }
     Component { id: launcherComp; LauncherPage {} }

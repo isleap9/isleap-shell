@@ -94,6 +94,16 @@ var pages = [
         implemented: true
     },
     {
+        id: "utilities",
+        perScreen: true,
+        section: "Shell",
+        title: "Utilities",
+        subtitle: "Utilities panel, cards, quick toggles and status toasts",
+        icon: "widgets",
+        keywords: "utilities panel drawer enabled show on hover max toasts cards keep awake recorder quick toggles order reorder wifi bluetooth microphone settings game mode wallpaper playback dnd do not disturb vpn status toasts fullscreen config loaded charging changed audio output input caps lock num lock keyboard layout limit now playing per monitor",
+        implemented: true
+    },
+    {
         id: "osd",
         perScreen: true,
         section: "Shell",

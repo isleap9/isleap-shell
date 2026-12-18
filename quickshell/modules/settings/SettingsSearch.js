@@ -66,6 +66,11 @@ var entries = [
     { page: "sidebar", title: "Sidebar hover", description: "Open the sidebar on hover with threshold and drag distance", keywords: "sidebar hover show on hover threshold drag threshold" },
     { page: "sidebar", title: "Sidebar empty state", description: "Image shown when the notification sidebar has no items", keywords: "sidebar empty state noNotifsPic image picture notification artwork" },
 
+    { page: "utilities", title: "Utilities panel", description: "Enable the utilities panel, show it on hover and set the maximum status toasts", keywords: "utilities panel drawer enabled show on hover max toasts cards per monitor" },
+    { page: "utilities", title: "Utility cards", description: "Show or hide the keep awake, recorder and quick toggle cards", keywords: "utilities cards keep awake recorder quick toggles show hide" },
+    { page: "utilities", title: "Quick toggles", description: "Enable, disable and reorder quick toggles in the utilities panel", keywords: "quick toggles order reorder wifi bluetooth microphone mic settings game mode wallpaper playback dnd do not disturb vpn" },
+    { page: "utilities", title: "Status toasts", description: "Global fullscreen behaviour and event flags for status toasts", keywords: "status toasts global fullscreen off important all config loaded charging changed game mode dnd audio output input caps lock num lock keyboard layout limit vpn changed now playing" },
+
     { page: "osd", title: "OSD enabled", description: "Enable the on-screen display for volume and brightness changes", keywords: "osd on screen display enabled volume brightness" },
     { page: "osd", title: "OSD hide delay", description: "Milliseconds before the OSD hides itself", keywords: "osd hide delay timeout milliseconds" },
     { page: "osd", title: "OSD indicators", description: "Brightness and microphone indicators with show on hover", keywords: "osd brightness microphone indicators show on hover" },
