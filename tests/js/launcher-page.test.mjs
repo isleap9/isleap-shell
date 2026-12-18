@@ -18,8 +18,9 @@ const openingRel = `${cardsDir}/LauncherOpeningCard.qml`;
 const resultsRel = `${cardsDir}/LauncherResultsCard.qml`;
 const appLibraryRel = `${cardsDir}/LauncherAppLibraryCard.qml`;
 const prefixesRel = `${cardsDir}/LauncherPrefixesCard.qml`;
+const actionsRel = `${cardsDir}/LauncherActionsCard.qml`;
 const wallpaperRel = `${cardsDir}/LauncherWallpaperCard.qml`;
-const cardRels = [openingRel, resultsRel, appLibraryRel, prefixesRel, wallpaperRel];
+const cardRels = [openingRel, resultsRel, appLibraryRel, prefixesRel, actionsRel, wallpaperRel];
 const allRels = [pageRel, ...cardRels];
 
 const scopedKeys = [
@@ -48,6 +49,7 @@ const globalOnlyKeys = [
     "useFuzzy.schemes",
     "useFuzzy.variants",
     "useFuzzy.wallpapers",
+    "actions",
     "wallpapers.dir"
 ];
 
@@ -280,7 +282,7 @@ test("launcher defaults and screen scope classification cover every live key", (
     }
 });
 
-test("LauncherPage mounts the five cards, keeps FilePicker wiring and resets launcher defaults atomically", () => {
+test("LauncherPage mounts the six cards, keeps FilePicker wiring and resets launcher defaults atomically", () => {
     assert.ok(fs.existsSync(path.join(root, pageRel)), `${pageRel} should exist`);
     const src = read(pageRel);
     assert.ok(lineCount(src) <= 300, `${pageRel}: ${lineCount(src)} lines`);
@@ -291,10 +293,10 @@ test("LauncherPage mounts the five cards, keeps FilePicker wiring and resets lau
     assert.match(src, /import\s+["'][^"']*SettingsDefaults\.js["']\s+as\s+Defaults/);
     assert.match(src, /readonly\s+property\s+var\s+cfg\s*:\s*SettingsScope\.config\b/);
 
-    for (const card of ["LauncherOpeningCard", "LauncherResultsCard", "LauncherAppLibraryCard", "LauncherPrefixesCard", "LauncherWallpaperCard"])
+    for (const card of ["LauncherOpeningCard", "LauncherResultsCard", "LauncherAppLibraryCard", "LauncherPrefixesCard", "LauncherActionsCard", "LauncherWallpaperCard"])
         assert.match(src, new RegExp(`\\b${card}\\s*\\{[^}]*Layout\\.fillWidth:\\s*true`), `missing ${card}`);
-    assert.match(src, /\/\/[^\n]*LauncherActionsCard/, "LauncherPage should leave a placeholder comment for LauncherActionsCard");
-    assert.doesNotMatch(src, /\bLauncherActionsCard\s*\{/, "LauncherActionsCard is added in Task 15");
+    assert.ok(src.indexOf("LauncherPrefixesCard") < src.indexOf("LauncherActionsCard"), "LauncherActionsCard should follow LauncherPrefixesCard");
+    assert.ok(src.indexOf("LauncherActionsCard") < src.indexOf("LauncherWallpaperCard"), "LauncherActionsCard should precede LauncherWallpaperCard");
 
     assert.match(src, /FilePicker\s*\{/);
     assert.match(src, /title:\s*"Choose wallpaper folder"/);

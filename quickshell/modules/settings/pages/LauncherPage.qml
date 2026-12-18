@@ -81,7 +81,10 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
-    // LauncherActionsCard (custom shell actions) is added by the actions task.
+    LauncherActionsCard {
+        Layout.fillWidth: true
+    }
+
     LauncherWallpaperCard {
         Layout.fillWidth: true
         onChooseFolderRequested: folderDialog.open()

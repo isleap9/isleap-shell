@@ -161,6 +161,62 @@ function parseOptionValue(text) {
     return trimmed;
 }
 
+var launcherAutocompleteModes = ["calc", "scheme", "variant", "wallpaper"];
+var launcherSetModes = ["light", "dark"];
+var launcherActionFields = [
+    "name", "icon", "description", "command", "enabled", "dangerous",
+    "autocomplete", "setMode"
+];
+
+function copyJsonValue(value) {
+    if (value === undefined || value === null)
+        return value;
+    if (Array.isArray(value))
+        return value.map(item => copyJsonValue(item));
+    if (typeof value === "object")
+        return JSON.parse(JSON.stringify(value));
+    return value;
+}
+
+function launcherCommandTokens(value) {
+    if (value === undefined || value === null || value === "")
+        return [];
+    if (typeof value === "string")
+        return [value];
+    return asArray(value).map(token => String(token));
+}
+
+// Normalizes custom launcher action entries for the settings editor and for
+// emitted config lists. Returns fresh objects/arrays, keeps unknown extra
+// fields, and only keeps optional autocomplete/setMode keys when they match
+// the identifiers supported by LauncherActions.js.
+function normalizeLauncherActions(value) {
+    const source = asArray(value);
+    const out = [];
+    for (let i = 0; i < source.length; i++) {
+        const entry = source[i];
+        const item = entry !== null && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
+        const action = {
+            name: item.name === undefined || item.name === null ? "" : String(item.name),
+            icon: item.icon === undefined || item.icon === null ? "" : String(item.icon),
+            description: item.description === undefined || item.description === null ? "" : String(item.description),
+            command: launcherCommandTokens(item.command),
+            enabled: item.enabled !== false,
+            dangerous: !!item.dangerous
+        };
+        if (typeof item.autocomplete === "string" && launcherAutocompleteModes.indexOf(item.autocomplete) !== -1)
+            action.autocomplete = item.autocomplete;
+        if (typeof item.setMode === "string" && launcherSetModes.indexOf(item.setMode) !== -1)
+            action.setMode = item.setMode;
+        for (const key of Object.keys(item)) {
+            if (launcherActionFields.indexOf(key) === -1)
+                action[key] = copyJsonValue(item[key]);
+        }
+        out.push(action);
+    }
+    return out;
+}
+
 function clampNumber(value, min, max, fallback) {
     let number;
     if (typeof value === "number")

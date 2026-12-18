@@ -107,6 +107,9 @@ var entries = [
     { page: "launcher", title: "Wallpaper folder", description: "Folder browsed by the launcher wallpaper grid", keywords: "launcher wallpapers folder directory grid picker :w wall" },
     { page: "launcher", title: "Wallpaper grid size", description: "Columns, visible rows and card aspect", keywords: "launcher wallpapers grid columns rows aspect cards thumbnails" },
     { page: "launcher", title: "Wallpaper palette preview", description: "Show Matugen palette swatches on hover", keywords: "launcher wallpapers palette preview colors matugen" },
+    { page: "launcher", title: "Launcher actions", description: "Add, edit, remove or reset custom shell actions with command arguments and options", keywords: "launcher actions custom action shell actions command argv enabled dangerous autocomplete setMode light dark reset defaults" },
+    { page: "launcher", title: "Action autocomplete", description: "Autocomplete mode for a custom launcher action: calculator, scheme, variant or wallpaper", keywords: "launcher action custom action autocomplete calc scheme variant wallpaper mode" },
+    { page: "launcher", title: "Action setMode", description: "Switch light or dark mode when a launcher action runs", keywords: "launcher action custom action setMode set mode light dark theme switch" },
 
     { page: "files", title: "Start folder", description: "Folder new file manager windows open in", keywords: "file manager files start folder directory home startup browse" },
     { page: "files", title: "Default view", description: "List rows or grid cards in the file manager", keywords: "file manager files view list grid layout cards" },
