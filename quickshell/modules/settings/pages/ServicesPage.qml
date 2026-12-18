@@ -5,9 +5,11 @@ import qs.components
 import qs.config
 import qs.services
 import qs.modules.settings
+import "services"
 import "../SettingsDefaults.js" as Defaults
 
-// Services settings: optional services plus a read-only live status overview.
+// Services settings: optional services, global polling/media/input/tuning
+// cards and a read-only live status overview.
 ColumnLayout {
     id: root
     readonly property var screenTokens: Appearance.forScreen(QsWindow.window && QsWindow.window.screen ? QsWindow.window.screen.name : "")
@@ -62,8 +64,30 @@ ColumnLayout {
     ]
 
     function resetPage(): void {
-        Config.services.weather = Defaults.services.weather;
-        Config.services.battery = Defaults.services.battery;
+        if (SettingsScope.isScreen)
+            return;
+        // JsonObject properties cannot be reassigned as plain JS objects, so
+        // deep-clone defaults and write every field through global Config in
+        // one synchronous batch.
+        const servicesDefaults = JSON.parse(JSON.stringify(Defaults.services));
+        const dashboardDefaults = JSON.parse(JSON.stringify(Defaults.dashboard));
+        const nexusDefaults = JSON.parse(JSON.stringify(Defaults.nexus));
+        const playerAliases = JSON.parse(JSON.stringify(Defaults.services.playerAliases));
+        Config.batchUpdate(() => {
+            Config.services.weather = servicesDefaults.weather;
+            Config.services.battery = servicesDefaults.battery;
+            Config.services.lyricsBackend = servicesDefaults.lyricsBackend;
+            Config.services.defaultPlayer = servicesDefaults.defaultPlayer;
+            Config.services.playerAliases = playerAliases;
+            Config.services.audioIncrement = servicesDefaults.audioIncrement;
+            Config.services.brightnessIncrement = servicesDefaults.brightnessIncrement;
+            Config.services.maxVolume = servicesDefaults.maxVolume;
+            Config.services.visualiserBars = servicesDefaults.visualiserBars;
+            Config.dashboard.mediaUpdateInterval = dashboardDefaults.mediaUpdateInterval;
+            Config.dashboard.resources.intervalMs = dashboardDefaults.resources.intervalMs;
+            Config.nexus.networkRescanInterval = nexusDefaults.networkRescanInterval;
+            Config.paths.lyricsDir = Defaults.paths.lyricsDir;
+        });
     }
 
     Card {
@@ -92,6 +116,22 @@ ColumnLayout {
                 onToggled: checked => Config.services.weather = checked
             }
         }
+    }
+
+    ServicesPollingCard {
+        Layout.fillWidth: true
+    }
+
+    ServicesMediaCard {
+        Layout.fillWidth: true
+    }
+
+    ServicesInputCard {
+        Layout.fillWidth: true
+    }
+
+    ServicesTuningCard {
+        Layout.fillWidth: true
     }
 
     Card {

@@ -198,9 +198,9 @@ var pages = [
         perScreen: false,
         section: "System",
         title: "Services",
-        subtitle: "Weather, battery and other optional services",
+        subtitle: "Optional services, polling intervals, media and lyrics, input increments and tuning",
         icon: "dns",
-        keywords: "services weather battery",
+        keywords: "services optional weather battery polling intervals media update mediaUpdateInterval resources intervalMs network rescan networkRescanInterval cpu gpu ram sampling lyrics lyricsBackend default player defaultPlayer player aliases playerAliases lyrics directory lyricsDir audio increment audioIncrement brightness increment brightnessIncrement max volume maxVolume visualiser bars visualiserBars smartScheme sensorUnits gpuType status live wifi bluetooth audio brightness notifications",
         implemented: true
     },
     {

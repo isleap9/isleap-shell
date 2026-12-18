@@ -217,6 +217,28 @@ function normalizeLauncherActions(value) {
     return out;
 }
 
+// Normalizes MPRIS player alias rows for the settings editor and emitted
+// config lists. Returns fresh objects/arrays, keeps unknown extra fields deep
+// copied, coerces from/to to strings and keeps partial/empty rows.
+function normalizePlayerAliases(value) {
+    const source = asArray(value);
+    const out = [];
+    for (let i = 0; i < source.length; i++) {
+        const entry = source[i];
+        const item = entry !== null && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
+        const row = {
+            from: item.from === undefined || item.from === null ? "" : String(item.from),
+            to: item.to === undefined || item.to === null ? "" : String(item.to)
+        };
+        for (const key of Object.keys(item)) {
+            if (key !== "from" && key !== "to")
+                row[key] = copyJsonValue(item[key]);
+        }
+        out.push(row);
+    }
+    return out;
+}
+
 function clampNumber(value, min, max, fallback) {
     let number;
     if (typeof value === "number")
