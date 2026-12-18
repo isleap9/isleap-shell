@@ -97,11 +97,19 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
+    BarWorkspaceAdvancedCard {
+        Layout.fillWidth: true
+    }
+
     BarActiveWindowCard {
         Layout.fillWidth: true
     }
 
     BarTrayCard {
+        Layout.fillWidth: true
+    }
+
+    BarTrayAdvancedCard {
         Layout.fillWidth: true
     }
 
