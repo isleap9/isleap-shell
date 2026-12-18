@@ -11,7 +11,15 @@ const listRel = "quickshell/modules/settings/editors/StringListEditor.qml";
 const editorsPath = path.join(root, editorsRel);
 const listPath = path.join(root, listRel);
 
-const E = loadQmlLibrary(editorsPath, ["asArray", "parseCurveText", "formatCurveText", "clampNumber"]);
+const E = loadQmlLibrary(editorsPath, [
+    "asArray",
+    "parseCurveText",
+    "formatCurveText",
+    "clampNumber",
+    "parseCommandTokens",
+    "formatCommandTokens",
+    "parseOptionValue"
+]);
 
 function read(rel) {
     return fs.readFileSync(path.join(root, rel), "utf8");
@@ -109,6 +117,65 @@ test("clampNumber parses, clamps and falls back safely", () => {
     assert.strictEqual(E.clampNumber(50, 0, 10, 2), 10);
     assert.strictEqual(E.clampNumber("x", 0, 10, 2), 2);
     assert.strictEqual(E.clampNumber(NaN, 0, 10, 2), 2);
+});
+
+test("parseCommandTokens groups single and double quoted arguments like a shell", () => {
+    assert.deepEqual(E.parseCommandTokens('wg-quick up "my iface"'), ["wg-quick", "up", "my iface"]);
+    assert.deepEqual(E.parseCommandTokens("pkexec wg-quick up '/etc/wire guard/wg0.conf'"), [
+        "pkexec", "wg-quick", "up", "/etc/wire guard/wg0.conf"
+    ]);
+    assert.deepEqual(E.parseCommandTokens('  cmd   "a b" \'c d\'  '), ["cmd", "a b", "c d"]);
+    assert.deepEqual(E.parseCommandTokens('echo "" x'), ["echo", "", "x"]);
+    assert.deepEqual(E.parseCommandTokens("printf 'a\"b' \"c'd\""), ["printf", 'a"b', "c'd"]);
+    assert.deepEqual(E.parseCommandTokens("tool --flag=value path/to/file"), ["tool", "--flag=value", "path/to/file"]);
+});
+
+test("parseCommandTokens tolerates empty input and unterminated quotes without throwing", () => {
+    assert.deepEqual(E.parseCommandTokens(""), []);
+    assert.deepEqual(E.parseCommandTokens("   \t\n "), []);
+    assert.deepEqual(E.parseCommandTokens(null), []);
+    assert.deepEqual(E.parseCommandTokens(undefined), []);
+    assert.deepEqual(E.parseCommandTokens(42), []);
+    assert.deepEqual(E.parseCommandTokens('wg-quick up "my iface'), ["wg-quick", "up", "my iface"]);
+    assert.deepEqual(E.parseCommandTokens("wg-quick up 'my iface"), ["wg-quick", "up", "my iface"]);
+    assert.deepEqual(E.parseCommandTokens('"unterminated'), ["unterminated"]);
+});
+
+test("formatCommandTokens quotes empty, spaced and quoted tokens and round-trips parsing", () => {
+    assert.equal(E.formatCommandTokens(["wg-quick", "up", "my iface"]), 'wg-quick up "my iface"');
+    assert.equal(E.formatCommandTokens(["echo", ""]), 'echo ""');
+    assert.equal(E.formatCommandTokens([]), "");
+    assert.equal(E.formatCommandTokens(null), "");
+    assert.equal(E.formatCommandTokens({ values: ["a", "b c"] }), 'a "b c"');
+
+    const tokens = ["pkexec", "wg-quick", "up", "my iface", 'quote"inside', "single'quote", ""];
+    const text = E.formatCommandTokens(tokens);
+    assert.deepEqual(E.parseCommandTokens(text), tokens);
+    assert.deepEqual(E.parseCommandTokens(E.formatCommandTokens(["path with\\backslash", 'say "hi"'])), [
+        "path with\\backslash", 'say "hi"'
+    ]);
+});
+
+test("parseOptionValue parses finite numbers and booleans and keeps other text as strings", () => {
+    assert.strictEqual(E.parseOptionValue("0"), 0);
+    assert.strictEqual(E.parseOptionValue("1.5"), 1.5);
+    assert.strictEqual(E.parseOptionValue(" -2 "), -2);
+    assert.strictEqual(E.parseOptionValue("1e3"), 1000);
+    assert.strictEqual(E.parseOptionValue(".5"), 0.5);
+    assert.strictEqual(E.parseOptionValue("true"), true);
+    assert.strictEqual(E.parseOptionValue("false"), false);
+    assert.strictEqual(E.parseOptionValue(" true "), true);
+    assert.strictEqual(E.parseOptionValue("hello"), "hello");
+    assert.strictEqual(E.parseOptionValue("  hello  "), "hello");
+    assert.strictEqual(E.parseOptionValue(""), "");
+    assert.strictEqual(E.parseOptionValue("   "), "");
+    assert.strictEqual(E.parseOptionValue(null), "");
+    assert.strictEqual(E.parseOptionValue(undefined), "");
+    for (const text of ["NaN", "Infinity", "-Infinity", "0x10", "TRUE", "12abc", "1,2"]) {
+        assert.strictEqual(E.parseOptionValue(text), text, `expected string for ${JSON.stringify(text)}`);
+    }
+    assert.strictEqual(E.parseOptionValue(5), 5);
+    assert.strictEqual(E.parseOptionValue(true), true);
 });
 
 test("StringListEditor imports required modules, exposes props and uses SettingsEditors helpers", () => {

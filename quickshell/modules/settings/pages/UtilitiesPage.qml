@@ -8,9 +8,10 @@ import qs.modules.settings
 import "utilities"
 import "../SettingsDefaults.js" as Defaults
 
-// Utilities settings: general behaviour, quick toggles and status toasts.
-// Per-monitor rows edit the active scope via SettingsScope.config; status
-// toasts stay global-only and bind Config directly.
+// Utilities settings: general behaviour, quick toggles, VPN providers, game
+// mode option overrides and status toasts. Per-monitor rows edit the active
+// scope via SettingsScope.config; VPN, game mode and status toasts stay
+// global-only and bind Config directly.
 ColumnLayout {
     id: root
     readonly property var cfg: SettingsScope.config
@@ -33,6 +34,10 @@ ColumnLayout {
             Config.utilities.cards.recorder = utilities.cards.recorder;
             Config.utilities.cards.quickToggles = utilities.cards.quickToggles;
             Config.utilities.quickToggles = utilities.quickToggles;
+            Config.utilities.vpn.enabled = utilities.vpn.enabled;
+            Config.utilities.vpn.selectedProvider = utilities.vpn.selectedProvider;
+            Config.utilities.vpn.providers = utilities.vpn.providers;
+            Config.utilities.gameMode.options = utilities.gameMode.options;
             Config.utilities.toasts.fullscreen = utilities.toasts.fullscreen;
             Config.utilities.toasts.configLoaded = utilities.toasts.configLoaded;
             Config.utilities.toasts.chargingChanged = utilities.toasts.chargingChanged;
@@ -54,6 +59,14 @@ ColumnLayout {
     }
 
     UtilitiesQuickTogglesCard {
+        Layout.fillWidth: true
+    }
+
+    UtilitiesVpnCard {
+        Layout.fillWidth: true
+    }
+
+    UtilitiesGameModeCard {
         Layout.fillWidth: true
     }
 

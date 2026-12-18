@@ -70,6 +70,8 @@ var entries = [
     { page: "utilities", title: "Utility cards", description: "Show or hide the keep awake, recorder and quick toggle cards", keywords: "utilities cards keep awake recorder quick toggles show hide" },
     { page: "utilities", title: "Quick toggles", description: "Enable, disable and reorder quick toggles in the utilities panel", keywords: "quick toggles order reorder wifi bluetooth microphone mic settings game mode wallpaper playback dnd do not disturb vpn" },
     { page: "utilities", title: "Status toasts", description: "Global fullscreen behaviour and event flags for status toasts", keywords: "status toasts global fullscreen off important all config loaded charging changed game mode dnd audio output input caps lock num lock keyboard layout limit vpn changed now playing" },
+    { page: "utilities", title: "VPN", description: "Global VPN enable switch, selected provider and provider profiles with interfaces and connect and disconnect commands", keywords: "vpn provider providers wireguard warp netbird tailscale profile interface connect disconnect command tokens global quick toggle" },
+    { page: "utilities", title: "Game mode options", description: "Global Hyprland option overrides applied by GameMode", keywords: "game mode gamemode hyprland options overrides map animations blur gaps rounding border tearing shadows values global" },
 
     { page: "osd", title: "OSD enabled", description: "Enable the on-screen display for volume and brightness changes", keywords: "osd on screen display enabled volume brightness" },
     { page: "osd", title: "OSD hide delay", description: "Milliseconds before the OSD hides itself", keywords: "osd hide delay timeout milliseconds" },
