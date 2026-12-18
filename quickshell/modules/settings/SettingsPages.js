@@ -148,9 +148,9 @@ var pages = [
         perScreen: true,
         section: "Features",
         title: "Dashboard",
-        subtitle: "Weather location, units, resource rings and poll interval",
+        subtitle: "Per-monitor dashboard behaviour, tabs, weather, resources, performance widgets and media GIF",
         icon: "dashboard",
-        keywords: "dashboard tabs media performance weather calendar clock seconds lyrics visualiser profile uptime weather city location latitude longitude lat lon units metric imperial celsius fahrenheit refresh forecast resources interval poll cpu ram storage disk network battery rings bar module",
+        keywords: "dashboard scope global per monitor per-monitor enabled disable open on hover openOnHover show on hover showOnHover drag threshold dragThreshold tabs media performance weather calendar clock seconds showClockSeconds lyrics visualiser profile uptime media update interval mediaUpdateInterval weather city location latitude longitude lat lon coordinates units metric imperial celsius fahrenheit refresh forecast location override weatherLocation precedence fallback resources interval poll intervalMs cpu ram storage disk network battery rings sparklines sparkline bar module barModule media gif mediaGif speed adjustment mediaGifSpeedAdjustment beat bpm divisor",
         implemented: true
     },
     {
