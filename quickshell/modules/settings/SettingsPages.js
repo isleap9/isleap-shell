@@ -118,9 +118,9 @@ var pages = [
         perScreen: true,
         section: "Shell",
         title: "Notifications",
-        subtitle: "Toast position, timeout and do not disturb",
+        subtitle: "Toast position, timeout, popup policy, do not disturb and sidebar grouping",
         icon: "notifications",
-        keywords: "notifications toast timeout dnd do not disturb position",
+        keywords: "notifications toast timeout dismiss dnd do not disturb position corner expire fullscreen action click actionOnClick swipe clear threshold expand drag group preview open expanded grouping gestures policy",
         implemented: true
     },
     {
